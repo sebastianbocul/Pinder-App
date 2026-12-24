@@ -44,6 +44,7 @@ import com.pinder.app.models.TagsObject;
 import com.pinder.app.notifications.Token;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
 import com.pinder.app.util.Constants;
+import com.pinder.app.util.GeoFireLocation;
 import com.pinder.app.util.MultiTaskHandler;
 import com.pinder.app.util.Resource;
 import com.pinder.app.util.SendFirebaseNotification;
@@ -577,9 +578,7 @@ public class MainFirebase {
                             if (snapshot.exists()) {
                                 Log.d("updateLocation", "onDataChange: " + snapshot);
                                 Log.d("updateLocation", "onDataChange: " + snapshot.getKey());
-                                double lon = (Double.parseDouble(snapshot.child("0").getValue().toString()));
-                                double lat = (Double.parseDouble(snapshot.child("1").getValue().toString()));
-                                myLoc = new LatLng(lat, lon);
+                                myLoc = GeoFireLocation.toLatLng(snapshot);
                                 updateMyTagsAndPreferences();
                             }
                         }
