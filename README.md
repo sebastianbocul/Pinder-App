@@ -11,12 +11,17 @@ Pinder is an Android app for meeting people nearby who share your interests. You
 <details>
 <summary>More screenshots</summary>
 
-| | | | |
+| Sign in | Registration | Matches | A match's profile |
 |---|---|---|---|
-| <img src="screenshots/login.png" width="190" alt="Login" /> | <img src="screenshots/register.png" width="190" alt="Registration" /> | <img src="screenshots/mainphoto.png" width="190" alt="Photo on a card" /> | <img src="screenshots/matches.png" width="190" alt="List of matches" /> |
-| <img src="screenshots/populartags.png" width="190" alt="Popular tags" /> | <img src="screenshots/map.png" width="190" alt="Map" /> | <img src="screenshots/profile.png" width="190" alt="My profile" /> | <img src="screenshots/userprofile.png" width="190" alt="Another user's profile" /> |
+| <img src="screenshots/login.png" width="190" alt="Sign in screen" /> | <img src="screenshots/register.png" width="190" alt="Registration form" /> | <img src="screenshots/matches.png" width="190" alt="List of matches" /> | <img src="screenshots/userprofile.png" width="190" alt="Profile of a match" /> |
+
+| Popular tags | My profile |
+|---|---|
+| <img src="screenshots/populartags.png" width="190" alt="Popular tags" /> | <img src="screenshots/profile.png" width="190" alt="My profile" /> |
 
 </details>
+
+The people in the screenshots are drawings, and the data is made up.
 
 ## Features
 
@@ -84,7 +89,7 @@ Start the app in the Android Emulator. After registering, run `./config/local-fi
 
 ### Database rules
 
-`config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running.
+`config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running. GitHub Actions runs the same checks for every pull request.
 
 With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, because matching happens in the app. That is why the app saves only the area someone is in, rounded to about 1 km, and no address.
 
