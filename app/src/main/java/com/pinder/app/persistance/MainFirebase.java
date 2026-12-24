@@ -1,11 +1,9 @@
 package com.pinder.app.persistance;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
@@ -16,7 +14,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -24,6 +21,7 @@ import com.firebase.geofire.GeoFire;
 import com.firebase.geofire.GeoLocation;
 import com.firebase.geofire.GeoQuery;
 import com.firebase.geofire.GeoQueryEventListener;
+import com.pinder.app.util.LocationPermission;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.model.LatLng;
@@ -36,11 +34,10 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
-import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.pinder.app.MainPopUpActivity;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.TagsObject;
-import com.pinder.app.notifications.Token;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
 import com.pinder.app.util.Constants;
 import com.pinder.app.util.GeoFireLocation;
@@ -479,12 +476,9 @@ public class MainFirebase {
 
     public void updateToken() {
         Log.d("FIREBASEMESSAGE", "updateToken: ");
-        String token = FirebaseInstanceId.getInstance().getToken();
-        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("Tokens");
-        Token mToken = new Token(token);
-        Log.d("FIREBASEMESSAGE", "token: " + token);
-        Log.d("FIREBASEMESSAGE", "mUID: " + mUID);
-        ref.child(mUID).setValue(mToken);
+        FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> FirebaseDatabase.getInstance().getReference("Tokens").child(mUID).child("token").setValue(token))
+                .addOnFailureListener(e -> Log.w(TAG, "updateToken: ", e));
     }
 
     public void checkUserStatus(Context context) {
@@ -515,8 +509,8 @@ public class MainFirebase {
         DatabaseReference geofire = FirebaseDatabase.getInstance().getReference().child("Geofire");
         DatabaseReference geofireUser = geofire.child(currentUID);
         FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context);
-        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions((Activity) context, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, Constants.requestLocationPermission);
+        if (!LocationPermission.isGranted(context)) {
+            LocationPermission.request((Activity) context);
         }
         fusedLocationProviderClient.getLastLocation().addOnCompleteListener(new OnCompleteListener<Location>() {
             @Override

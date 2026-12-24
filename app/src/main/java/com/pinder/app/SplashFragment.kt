@@ -1,8 +1,6 @@
 package com.pinder.app
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.provider.Settings
@@ -14,9 +12,9 @@ import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.LinearLayout
-import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
+import com.pinder.app.util.LocationPermission
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuth.AuthStateListener
 import com.google.firebase.database.DataSnapshot
@@ -100,7 +98,7 @@ class SplashFragment : Fragment() {
                                     logoLayout!!.clearAnimation()
                                     Log.d(TAG, "SUCCESS");
                                     if (it.data!!) {
-                                        if (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                                        if (LocationPermission.isGranted(requireActivity())) {
                                             val intent = Intent(activity, MainFragmentManager::class.java)
                                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                                             startActivity(intent)

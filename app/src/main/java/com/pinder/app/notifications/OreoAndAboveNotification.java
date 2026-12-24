@@ -85,7 +85,7 @@ public class OreoAndAboveNotification extends ContextWrapper {
         intent.putExtra("matchImageUrl", profileImageUrl);
         intent.putExtra("fromActivity", "notification");
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pIntent = PendingIntent.getActivity(this, i, intent, PendingIntent.FLAG_ONE_SHOT);
+        PendingIntent pIntent = PendingIntent.getActivity(this, i, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
         Uri defSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         if (profileImageUrl.equals("default")) {
             Bitmap resource = BitmapFactory.decodeResource(getApplicationContext().getResources(),

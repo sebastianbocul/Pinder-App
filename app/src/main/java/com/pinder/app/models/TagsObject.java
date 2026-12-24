@@ -2,9 +2,7 @@ package com.pinder.app.models;
 
 import androidx.annotation.Nullable;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class TagsObject {
     private String tagName;
     private String gender;

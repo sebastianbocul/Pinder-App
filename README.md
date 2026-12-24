@@ -62,7 +62,7 @@ The matching rules are in [`ValidateUserByPreferences`](app/src/main/java/com/pi
 
 ## Building
 
-You need Android Studio with its bundled JDK, or JDK 21, and the Android SDK. The app runs on Android 6.0 and newer.
+You need Android Studio with its bundled JDK, or JDK 21, and the Android SDK. The app runs on Android 7.0 and newer.
 
 Two files with project keys are not in the repository. To compile the app and run the unit tests, copy the placeholders:
 
@@ -99,7 +99,7 @@ Before deploying them:
 Google, Facebook and phone sign-in, maps, ads and push notifications need real keys. Replace:
 
 - `app/google-services.json` with the file from a Firebase project that has an Android app `com.pinder.app`
-- in `strings.xml`: `map_key` (Google Maps), `facebook_app_id` and `fb_login_protocol_scheme` (Facebook Login), `banner_ad` and `full_screen_ad` (AdMob)
+- in `strings.xml`: `map_key` (Google Maps), `facebook_app_id`, `facebook_client_token` and `fb_login_protocol_scheme` (Facebook Login), `banner_ad` and `full_screen_ad` (AdMob)
 
 ## Project status
 
@@ -107,7 +107,7 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 
 - [x] Current build tools, working unit tests and continuous integration
 - [x] Chat moved to MVVM
-- [ ] Update the Firebase, AdMob and Facebook SDKs and raise `targetSdk` (now 29)
+- [x] Current Firebase, AdMob and Facebook SDKs, `targetSdk` 36 (Android 7 or newer)
 - [ ] Send push notifications from a backend; the app can currently only receive them
 - [ ] Move the remaining direct Firebase calls out of activities and fragments
 

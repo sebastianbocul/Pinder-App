@@ -1,16 +1,14 @@
 package com.pinder.app;
 
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 
+import com.pinder.app.util.LocationPermission;
 import com.pinder.app.util.Constants;
 import com.pinder.app.util.PaintText;
 
@@ -34,13 +32,13 @@ public class RequestLocationPermissionActivity extends AppCompatActivity {
 
     private void setButtons() {
         requestPermission.setOnClickListener(v -> {
-            if (ActivityCompat.checkSelfPermission(RequestLocationPermissionActivity.this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            if (LocationPermission.isGranted(this)) {
                 Intent intent = new Intent(RequestLocationPermissionActivity.this, MainFragmentManager.class);
                 startActivity(intent);
                 finish();
                 return;
             }
-            ActivityCompat.requestPermissions(RequestLocationPermissionActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, Constants.requestLocationPermission);
+            LocationPermission.request(this);
         });
     }
 
@@ -49,7 +47,7 @@ public class RequestLocationPermissionActivity extends AppCompatActivity {
         try {
             switch (requestCode) {
                 case Constants.requestLocationPermission:
-                    if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    if (LocationPermission.isGranted(this)) {
                         Intent intent = new Intent(RequestLocationPermissionActivity.this, MainFragmentManager.class);
                         startActivity(intent);
                         finish();

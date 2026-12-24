@@ -104,7 +104,6 @@ public class MatchesFragment extends Fragment {
         sortByTextView = getView().findViewById(R.id.sortByText);
         myRecyclerView = getView().findViewById(R.id.recyclerView);
         myRecyclerView.setNestedScrollingEnabled(false);
-        myRecyclerView.setHasFixedSize(true);
         mMatchesLayoutManager = new LinearLayoutManager(getContext());
         myRecyclerView.setLayoutManager(mMatchesLayoutManager);
         recyclerView = getView().findViewById(R.id.tagsRecyclerViewMatches);

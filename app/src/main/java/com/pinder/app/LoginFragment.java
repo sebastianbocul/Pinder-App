@@ -1,11 +1,9 @@
 package com.pinder.app;
 
-import android.Manifest;
 import android.app.Application;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -26,17 +24,16 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
 import com.facebook.AccessToken;
 import com.facebook.CallbackManager;
 import com.facebook.FacebookCallback;
 import com.facebook.FacebookException;
-import com.facebook.FacebookSdk;
 import com.facebook.appevents.AppEventsLogger;
 import com.facebook.login.LoginManager;
 import com.facebook.login.LoginResult;
+import com.pinder.app.util.LocationPermission;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -175,7 +172,6 @@ public class LoginFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         setObjectsById();
         mAuth = FirebaseAuth.getInstance();
-        FacebookSdk.sdkInitialize(application);
         AppEventsLogger.activateApp(application);
         callbackManager = CallbackManager.Factory.create();
         setOnClickListeners();
@@ -306,7 +302,7 @@ public class LoginFragment extends Fragment {
                             final Handler handler = new Handler();
                             if (dataSnapshot.exists()) {
                                 Log.d(TAG,"USER ID : " + user.getUid());
-                                if (ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                                if (LocationPermission.isGranted(getActivity())) {
                                     intent = new Intent(getActivity(), MainFragmentManager.class);
                                 } else {
                                     intent = new Intent(getActivity(), RequestLocationPermissionActivity.class);

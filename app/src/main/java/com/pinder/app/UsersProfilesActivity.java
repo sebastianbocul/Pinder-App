@@ -57,7 +57,7 @@ public class UsersProfilesActivity extends AppCompatActivity {
         viewPager = findViewById(R.id.viewPager);
         ImageView backArrowImage = findViewById(R.id.back_arrow);
         BuildVariantsHelper.disableButton(backArrowImage);
-        backArrowImage.setOnClickListener(v -> onBackPressed());
+        backArrowImage.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         // The main screen already has the whole card, other screens pass only the id
         Card card = getIntent().getParcelableExtra("user");

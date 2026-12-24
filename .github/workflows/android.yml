@@ -33,11 +33,10 @@ jobs:
           cp config/placeholder/google-services.json app/google-services.json
           cp config/placeholder/strings.xml app/src/main/res/values/strings.xml
 
-      # lintVitalRelease is skipped until targetSdk is raised to what Google Play requires
       - name: Build and run unit tests
         run: >
           ./gradlew :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
-          :app:compileDebugAndroidTestSources -x lintVitalRelease --continue
+          :app:compileDebugAndroidTestSources --continue
 
       - name: Upload test report
         if: failure()
