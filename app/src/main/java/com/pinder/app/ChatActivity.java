@@ -28,7 +28,6 @@ import com.google.firebase.database.ValueEventListener;
 import com.pinder.app.adapters.ChatAdapter;
 import com.pinder.app.models.ChatObject;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
-import com.pinder.app.util.SendFirebaseNotification;
 import com.pinder.app.utils.BuildVariantsHelper;
 
 import java.util.ArrayList;
@@ -41,7 +40,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class ChatActivity extends AppCompatActivity {
     DatabaseReference mDatabaseUserChat, mDatabaseChat, mDatabaseUser;
-    boolean notify = false;
     private RecyclerView myRecyclerView;
     private ChatAdapter mChatAdapter;
     private RecyclerView.LayoutManager mChatLayoutManager;
@@ -53,7 +51,6 @@ public class ChatActivity extends AppCompatActivity {
     private String matchId;
     private String chatId;
     private String profileImageUrl, myProfileImageUrl;
-    private String myName;
     private String fromActivity = "";
     private ArrayList<ChatObject> resultChat = new ArrayList<ChatObject>();
     private ImageView backArrowImage;
@@ -97,7 +94,6 @@ public class ChatActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 sendMessage();
-                notify = true;
             }
         });
     }
@@ -172,22 +168,6 @@ public class ChatActivity extends AppCompatActivity {
                 newMessage.put("createdByUser", currentUserID);
                 newMessage.put("text", sendMessageText);
                 newMessageDb.setValue(newMessage);
-                String msg = sendMessageText;
-                DatabaseReference database = FirebaseDatabase.getInstance().getReference().child("Users").child(currentUserID);
-                database.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                        myName = dataSnapshot.child("name").getValue().toString();
-                        if (notify) {
-                            SendFirebaseNotification.sendNotification(matchId, currentUserID, myProfileImageUrl, myName, getApplicationContext().getString(R.string.notification_body_message));
-                        }
-                        notify = false;
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError databaseError) {
-                    }
-                });
             } else {
                 Toast.makeText(this, "Looks like you are not a match anymore :(", Toast.LENGTH_SHORT).show();
             }
