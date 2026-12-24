@@ -27,3 +27,9 @@
   public static *** w(...);
   public static *** e(...);
 }
+
+# GeoFire reads locations through a GenericTypeIndicator, which needs its type argument at runtime.
+# Without it every location looks missing and the main screen crashes.
+-keepattributes Signature
+-keep class com.google.firebase.database.GenericTypeIndicator
+-keep class * extends com.google.firebase.database.GenericTypeIndicator
