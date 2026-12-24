@@ -13,6 +13,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -39,6 +40,7 @@ import com.pinder.app.MainPopUpActivity;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.TagsObject;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
+import com.pinder.app.util.ApproximateLocation;
 import com.pinder.app.util.Constants;
 import com.pinder.app.util.GeoFireLocation;
 import com.pinder.app.util.MultiTaskHandler;
@@ -518,39 +520,11 @@ public class MainFirebase {
                 Location location = task.getResult();
                 Log.d("updateLocation", "location: " + location);
                 if (location != null) {
-                    try {
-                        Geocoder geocoder = new Geocoder(context, Locale.getDefault());
-                        List<Address> addresses = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 1);
-                        myLoc = new LatLng(addresses.get(0).getLatitude(), addresses.get(0).getLongitude());
-                        myRef.child("longitude").setValue(addresses.get(0).getLongitude());
-                        myRef.child("latitude").setValue(addresses.get(0).getLatitude());
-                        Log.d("updateLocation", "myLatitude updateLocation: " + myLoc.latitude);
-                        Log.d("updateLocation", "myLongitude updateLocation: " + myLoc.longitude);
-                        GeoFire geoFire = new GeoFire(geofire);
-                        geoFire.setLocation(geofireUser.getKey(), new GeoLocation(myLoc.latitude, myLoc.longitude), new GeoFire.CompletionListener() {
-                            @Override
-                            public void onComplete(String key, DatabaseError error) {
-                            }
-                        });
-                        if (addresses.get(0).getCountryName() != null) {
-                            myRef.child("countryName").setValue(addresses.get(0).getCountryName());
-                        } else {
-                            myRef.child("countryName").setValue("Not found");
-                        }
-                        if (addresses.get(0).getLocality() != null) {
-                            myRef.child("locality").setValue(addresses.get(0).getLocality());
-                        } else {
-                            myRef.child("locality").setValue("Not found");
-                        }
-                        if (addresses.get(0).getAddressLine(0) != null) {
-                            myRef.child("address").setValue(addresses.get(0).getAddressLine(0));
-                        } else {
-                            myRef.child("address").setValue("Not found");
-                        }
-                        updateMyTagsAndPreferences();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
+                    myLoc = ApproximateLocation.round(location.getLatitude(), location.getLongitude());
+                    new GeoFire(geofire).setLocation(currentUID, new GeoLocation(myLoc.latitude, myLoc.longitude), (key, error) -> {
+                    });
+                    myRef.updateChildren(locationUpdates(myLoc, findPlace(context, location)));
+                    updateMyTagsAndPreferences();
                 } else {
                     geofireUser.child("l").addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
@@ -571,6 +545,28 @@ public class MainFirebase {
             }
         });
     }
+    @Nullable
+    private static Address findPlace(Context context, Location location) {
+        try {
+            List<Address> places = new Geocoder(context, Locale.getDefault()).getFromLocation(location.getLatitude(), location.getLongitude(), 1);
+            return places == null || places.isEmpty() ? null : places.get(0);
+        } catch (IOException e) {
+            Log.w(TAG, "findPlace: ", e);
+            return null;
+        }
+    }
+
+    static Map<String, Object> locationUpdates(LatLng area, @Nullable Address place) {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("latitude", area.latitude);
+        updates.put("longitude", area.longitude);
+        updates.put("countryName", place == null || place.getCountryName() == null ? "Not found" : place.getCountryName());
+        updates.put("locality", place == null || place.getLocality() == null ? "Not found" : place.getLocality());
+        // Earlier versions saved the street address, which every user could read
+        updates.put("address", null);
+        return updates;
+    }
+
     public String getSortByDistance(){
         return sortByDistance;
     }

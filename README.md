@@ -86,7 +86,7 @@ Start the app in the Android Emulator. After registering, run `./config/local-fi
 
 `config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running.
 
-With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, including the exact location, because matching happens in the app. Hiding that needs matching on a server.
+With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, because matching happens in the app. That is why the app saves only the area someone is in, rounded to about 1 km, and no address.
 
 Before deploying them:
 
