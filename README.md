@@ -80,7 +80,7 @@ With the placeholders, debug builds use Firebase emulators on your computer, so 
 ./config/local-firebase/start.sh
 ```
 
-Start the app in the Android Emulator. You can browse the data at http://127.0.0.1:4000. Stop the script with Ctrl+C to keep it for next time. The rules in `config/local-firebase` are for local use only; do not deploy them.
+Start the app in the Android Emulator. After registering, run `./config/local-firebase/seed.py <your email>` to add made-up people to match and chat with. You can browse the data at http://127.0.0.1:4000. Stop the script with Ctrl+C to keep it for next time. The rules in `config/local-firebase` are for local use only; do not deploy them.
 
 ### Using a real Firebase project
 
