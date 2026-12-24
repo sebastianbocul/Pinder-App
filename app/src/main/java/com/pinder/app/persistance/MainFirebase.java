@@ -351,16 +351,6 @@ public class MainFirebase {
             double maxSearchDistance = Double.parseDouble(myTagsList.get(myTagsList.size() - 1).getmDistance());
             Log.d(TAG, "getUsersFromDb: " + maxSearchDistance);
             DatabaseReference geoFireDatabaseReference = FirebaseDatabase.getInstance().getReference().child("Geofire");
-            geoFireDatabaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    Log.d("usersInGeoFire", "usersIngeofire: " + snapshot.getChildrenCount());
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                }
-            });
             GeoFire geoFire = new GeoFire(geoFireDatabaseReference);
             GeoQuery geoQuery = geoFire.queryAtLocation(new GeoLocation(myLoc.latitude, myLoc.longitude), maxSearchDistance);
             ArrayList<String> usersIdGeoFire = new ArrayList<>();
@@ -452,10 +442,11 @@ public class MainFirebase {
                 if (dataSnapshot.exists()) {
                     Toast.makeText(con, "New connection!", Toast.LENGTH_LONG).show();
                     String key = FirebaseDatabase.getInstance().getReference().child("Chat").push().getKey();
-                    usersDatabaseReference.child(dataSnapshot.getKey()).child("connections").child("matches").child(currentUID).child("ChatId").setValue(key);
-                    usersDatabaseReference.child(currentUID).child("connections").child("matches").child(dataSnapshot.getKey()).child("ChatId").setValue(key);
-                    usersDatabaseReference.child(dataSnapshot.getKey()).child("connections").child("matches").child(currentUID).child("mutualTags").updateChildren(obj.getMutualTagsMap());
-                    usersDatabaseReference.child(currentUID).child("connections").child("matches").child(dataSnapshot.getKey()).child("mutualTags").updateChildren(obj.getMutualTagsMap());
+                    FirebaseDatabase.getInstance().getReference().updateChildren(matchUpdates(currentUID, userId, key, obj.getMutualTagsMap()), (error, reference) -> {
+                        if (error != null) {
+                            Log.e(TAG, "isConnectionMatch: " + error);
+                        }
+                    });
                     //popactivity when matched
                     Intent i = new Intent(con, MainPopUpActivity.class);
                     i.putExtra("matchUser", obj);
@@ -467,6 +458,23 @@ public class MainFirebase {
             public void onCancelled(@NonNull DatabaseError databaseError) {
             }
         });
+    }
+
+    /**
+     * ChatMembers lets the database rules open the chat only to these two users.
+     */
+    static Map<String, Object> matchUpdates(String currentUserId, String userId, String chatId, Map mutualTags) {
+        Map<String, Object> match = new HashMap<>();
+        match.put("ChatId", chatId);
+        match.put("mutualTags", mutualTags);
+        Map<String, Object> members = new HashMap<>();
+        members.put(currentUserId, true);
+        members.put(userId, true);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("ChatMembers/" + chatId, members);
+        updates.put("Users/" + currentUserId + "/connections/matches/" + userId, match);
+        updates.put("Users/" + userId + "/connections/matches/" + currentUserId, match);
+        return updates;
     }
 
     public void updateToken() {

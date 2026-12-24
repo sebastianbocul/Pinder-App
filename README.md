@@ -80,7 +80,19 @@ With the placeholders, debug builds use Firebase emulators on your computer, so 
 ./config/local-firebase/start.sh
 ```
 
-Start the app in the Android Emulator. After registering, run `./config/local-firebase/seed.py <your email>` to add made-up people to match and chat with. You can browse the data at http://127.0.0.1:4000. Stop the script with Ctrl+C to keep it for next time. The rules in `config/local-firebase` are for local use only; do not deploy them.
+Start the app in the Android Emulator. After registering, run `./config/local-firebase/seed.py <your email>` to add made-up people to match and chat with. You can browse the data at http://127.0.0.1:4000. Stop the script with Ctrl+C to keep it for next time. It uses the draft rules described below.
+
+### Database rules
+
+`config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running.
+
+With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, including the exact location, because matching happens in the app. Hiding that needs matching on a server.
+
+Before deploying them:
+
+1. Save a copy of the current rules and export the database to a JSON file in the Firebase console.
+2. Run `./config/firebase/chat_members.py export.json > members.json` and import `members.json` at `/ChatMembers`. Without this nobody can open existing chats.
+3. Make sure nobody uses an app version from before these rules: its matches would be rejected.
 
 ### Using a real Firebase project
 

@@ -212,34 +212,34 @@ public class SettingsFirebase implements SettingsFirebaseDao {
             updates.put(theirs + "yes/" + userId, null);
             if (match.getValue() != null) {
                 updates.put("Chat/" + match.getValue(), null);
+                updates.put("ChatMembers/" + match.getValue(), null);
             }
         }
         return updates;
     }
 
     public void restartMatches() {
-        FirebaseAuth mAuth = FirebaseAuth.getInstance();
-        String userId = mAuth.getCurrentUser().getUid();
-        DatabaseReference users = FirebaseDatabase.getInstance().getReference().child("Users");
-        users.child(userId).child("connections").child("matches").removeValue();
-        users.addListenerForSingleValueEvent(new ValueEventListener() {
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference database = FirebaseDatabase.getInstance().getReference();
+        // Everyone who can be matched has a location. Locations can be read only as a search
+        database.child("Geofire").orderByChild("g").startAt("").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                Map<String, Object> updates = new HashMap<>();
                 for (DataSnapshot ds : dataSnapshot.getChildren()) {
-                    if (ds.child("connections").child("matches").child(userId).exists()) {
-                        users.child(ds.getKey()).child("connections").child("matches").child(userId).removeValue();
-                    }
-                    if (ds.child("connections").child("yes").child(userId).exists()) {
-                        users.child(ds.getKey()).child("connections").child("yes").child(userId).removeValue();
-                    }
-                    if (ds.child("connections").child("nope").child(userId).exists()) {
-                        users.child(ds.getKey()).child("connections").child("nope").child(userId).removeValue();
-                    }
+                    if (ds.getKey().equals(userId)) continue;
+                    updates.put("Users/" + userId + "/connections/matches/" + ds.getKey(), null);
+                    String theirs = "Users/" + ds.getKey() + "/connections/";
+                    updates.put(theirs + "matches/" + userId, null);
+                    updates.put(theirs + "yes/" + userId, null);
+                    updates.put(theirs + "nope/" + userId, null);
                 }
+                database.updateChildren(updates);
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e(TAG, "restartMatches: " + databaseError);
             }
         });
     }

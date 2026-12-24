@@ -20,7 +20,7 @@ class SettingsFirebaseTest {
 
         assertEquals(new HashSet<>(Arrays.asList(
                 "Users/me", "Geofire/me", "Tokens/me", "Tags/default/me", "Tags/bike/me",
-                "Users/adam/connections/matches/me", "Users/adam/connections/yes/me", "Chat/chat1")), updates.keySet());
+                "Users/adam/connections/matches/me", "Users/adam/connections/yes/me", "Chat/chat1", "ChatMembers/chat1")), updates.keySet());
         assertEquals(Collections.singleton(null), new HashSet<>(updates.values()));
     }
 

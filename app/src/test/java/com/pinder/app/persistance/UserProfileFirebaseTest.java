@@ -74,6 +74,7 @@ class UserProfileFirebaseTest {
     void unmatch_removesMatchAndChatForBothUsers() {
         Map<String, Object> expected = new HashMap<>();
         expected.put("Chat/chat1", null);
+        expected.put("ChatMembers/chat1", null);
         expected.put("Users/me/connections/matches/adam", null);
         expected.put("Users/me/connections/yes/adam", null);
         expected.put("Users/me/connections/nope/adam", true);

@@ -102,6 +102,7 @@ public class UserProfileFirebase {
         Map<String, Object> updates = new HashMap<>();
         if (chatId != null) {
             updates.put("Chat/" + chatId, null);
+            updates.put("ChatMembers/" + chatId, null);
         }
         String mine = "Users/" + currentUserId + "/connections/";
         String theirs = "Users/" + userId + "/connections/";
