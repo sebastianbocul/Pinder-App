@@ -1,5 +1,7 @@
 package com.pinder.app.persistance;
 
+import com.google.android.gms.maps.model.LatLng;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -8,6 +10,8 @@ import java.util.HashSet;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MainFirebaseTest {
     @Test
@@ -20,5 +24,15 @@ class MainFirebaseTest {
         Map<?, ?> match = (Map<?, ?>) updates.get("Users/me/connections/matches/adam");
         assertEquals("chat1", match.get("ChatId"));
         assertEquals(Collections.singletonMap("bike", true), match.get("mutualTags"));
+    }
+
+    @Test
+    void savedLocation_hasNoStreetAddress() {
+        Map<String, Object> updates = MainFirebase.locationUpdates(new LatLng(52.23, 21.01), null);
+
+        assertEquals(52.23, updates.get("latitude"));
+        assertEquals("Not found", updates.get("locality"));
+        assertTrue(updates.containsKey("address"));
+        assertNull(updates.get("address"));
     }
 }

@@ -10,6 +10,13 @@
         "$field": {
           ".write": "auth != null && auth.uid === $uid"
         },
+        "location": {
+          ".write": "auth != null && auth.uid === $uid",
+          // Older app versions saved the street address
+          "address": {
+            ".validate": false
+          }
+        },
         "connections": {
           // yes/B under A means that B likes A
           "yes": {

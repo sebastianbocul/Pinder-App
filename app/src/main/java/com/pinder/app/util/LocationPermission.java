@@ -9,19 +9,14 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 public class LocationPermission {
-    // Since Android 12 the user can choose the approximate location, so both have to be requested together
-    private static final String[] PERMISSIONS = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+    // Only the area is saved, so the exact location is not needed
+    private static final String PERMISSION = Manifest.permission.ACCESS_COARSE_LOCATION;
 
     public static boolean isGranted(Context context) {
-        for (String permission : PERMISSIONS) {
-            if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-                return true;
-            }
-        }
-        return false;
+        return ContextCompat.checkSelfPermission(context, PERMISSION) == PackageManager.PERMISSION_GRANTED;
     }
 
     public static void request(Activity activity) {
-        ActivityCompat.requestPermissions(activity, PERMISSIONS, Constants.requestLocationPermission);
+        ActivityCompat.requestPermissions(activity, new String[]{PERMISSION}, Constants.requestLocationPermission);
     }
 }

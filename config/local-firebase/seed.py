@@ -65,12 +65,12 @@ def main():
         updates[f"Users/{me}/connections/nope/{uid}"] = None
         updates[f"Users/{me}/connections/yes/{uid}"] = True if likes_me else None
 
-        latitude, longitude = location["latitude"] + offset, location["longitude"] + offset
+        latitude, longitude = (round(location[key] + offset, 2) for key in ("latitude", "longitude"))
         updates[f"Users/{uid}"] = {
             "name": name, "sex": sex, "dateOfBirth": born, "description": description,
             "profileImageUrl": "default", "showMyLocation": True,
             "location": {"latitude": latitude, "longitude": longitude, "locality": "Test City",
-                         "countryName": "Test Country", "address": "1 Test Street"},
+                         "countryName": "Test Country"},
             "tags": {"default": {"gender": looks_for, "minAge": "50" if uid == "test-jan" else "18",
                                  "maxAge": "99", "maxDistance": "100000"}},
         }

@@ -25,6 +25,7 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.pinder.app.models.MapUser;
+import com.pinder.app.util.ApproximateLocation;
 import com.pinder.app.util.CalculateDistance;
 import com.pinder.app.utils.BuildVariantsHelper;
 import com.pinder.app.viewmodels.MapViewModel;
@@ -82,7 +83,7 @@ public class LocationActivity extends FragmentActivity implements OnMapReadyCall
     private void showMyMarker(MapUser me) {
         LatLng position = new LatLng(me.getLatitude(), me.getLongitude());
         if (myMarker == null) {
-            myGoogleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(position, 15));
+            myGoogleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(position, 13));
             myMarker = myGoogleMap.addMarker(new MarkerOptions()
                     .position(position)
                     .title("I'm here")
@@ -115,7 +116,7 @@ public class LocationActivity extends FragmentActivity implements OnMapReadyCall
             @Override
             public void onResourceReady(@NonNull Bitmap picture, @Nullable Transition<? super Bitmap> transition) {
                 Marker marker = myGoogleMap.addMarker(new MarkerOptions()
-                        .position(new LatLng(match.getLatitude(), match.getLongitude()))
+                        .position(ApproximateLocation.getMarkerPosition(match.getUserId(), match.getLatitude(), match.getLongitude()))
                         .title(match.getName() + "\r" + Math.round(distance) + "km")
                         .icon(BitmapDescriptorFactory.fromBitmap(picture)));
                 marker.setTag(match);
