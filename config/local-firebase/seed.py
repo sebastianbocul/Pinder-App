@@ -60,6 +60,7 @@ def main():
         chat = connections.get("matches", {}).get(uid, {}).get("ChatId")
         if chat:
             updates[f"Chat/{chat}"] = None
+            updates[f"ChatMembers/{chat}"] = None
         updates[f"Users/{me}/connections/matches/{uid}"] = None
         updates[f"Users/{me}/connections/nope/{uid}"] = None
         updates[f"Users/{me}/connections/yes/{uid}"] = True if likes_me else None

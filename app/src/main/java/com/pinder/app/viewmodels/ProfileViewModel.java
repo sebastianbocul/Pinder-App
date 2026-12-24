@@ -31,10 +31,21 @@ public class ProfileViewModel extends ViewModel {
         return profileRepository.getImages();
     }
 
+    /**
+     * Saves the profile if it was edited. Before the profile is loaded there is nothing to compare
+     * with, and saving would replace it with empty fields.
+     */
     public void saveUserInformation(String nameEdt, String descriptionEdt) {
-        if (nameEdt.length() != 0 || descriptionEdt.length()!=0) {
-            profileRepository.saveUserInformation(nameEdt, descriptionEdt);
-        }
+        String savedName = getData(getName());
+        String savedDescription = getData(getDescription());
+        if (savedName == null) return;
+        if (nameEdt.equals(savedName) && descriptionEdt.equals(savedDescription == null ? "" : savedDescription)) return;
+        profileRepository.saveUserInformation(nameEdt, descriptionEdt);
+    }
+
+    private static String getData(LiveData<Resource<String>> liveData) {
+        Resource<String> resource = liveData.getValue();
+        return resource == null ? null : resource.data;
     }
 
     public void deleteImage(Context context) {

@@ -1,0 +1,109 @@
+{
+  // Draft, not deployed to the real project. Read "Database rules" in README.md first.
+  "rules": {
+    "Users": {
+      "$uid": {
+        // Matching happens in the app, so it needs the whole profile of people nearby
+        ".read": "auth != null",
+        // The owner can delete the whole profile, but not write all of it at once: see connections
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "$field": {
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "connections": {
+          // yes/B under A means that B likes A
+          "yes": {
+            "$other": {
+              ".write": "auth != null && (auth.uid === $other || (auth.uid === $uid && !newData.exists()))",
+              ".validate": "newData.val() === true"
+            }
+          },
+          "nope": {
+            "$other": {
+              ".write": "auth != null && (auth.uid === $other || (auth.uid === $uid && newData.val() === true))",
+              ".validate": "newData.val() === true"
+            }
+          },
+          // Either of the two can remove a match, but creating one needs a like from both
+          "matches": {
+            "$other": {
+              ".write": "auth != null && (auth.uid === $uid || auth.uid === $other) && (!newData.exists() || (!data.exists() && root.child('Users').child($uid).child('connections/yes').child($other).val() === true && root.child('Users').child($other).child('connections/yes').child($uid).val() === true))",
+              ".validate": "newData.child('ChatId').isString() && newData.parent().parent().parent().parent().parent().child('ChatMembers').child(newData.child('ChatId').val()).hasChildren([$uid, $other])"
+            }
+          },
+          "$unknown": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    // Says who may read a chat. Written together with the match and never changed later
+    "ChatMembers": {
+      "$chatId": {
+        ".write": "auth != null && ((!data.exists() && !root.child('Chat').child($chatId).exists() && newData.child(auth.uid).val() === true) || (!newData.exists() && data.child(auth.uid).val() === true))",
+        "$uid": {
+          ".validate": "newData.val() === true && ($uid === auth.uid || (root.child('Users').child(auth.uid).child('connections/yes').child($uid).val() === true && root.child('Users').child($uid).child('connections/yes').child(auth.uid).val() === true))"
+        }
+      }
+    },
+    "Chat": {
+      "$chatId": {
+        ".read": "auth != null && root.child('ChatMembers').child($chatId).child(auth.uid).val() === true",
+        ".write": "auth != null && !newData.exists() && root.child('ChatMembers').child($chatId).child(auth.uid).val() === true",
+        "$message": {
+          ".write": "auth != null && !data.exists() && root.child('ChatMembers').child($chatId).child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['createdByUser', 'text'])",
+          "createdByUser": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "$unknown": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "Geofire": {
+      // Only searches by location, not a download of the whole list
+      ".read": "auth != null && query.orderByChild === 'g'",
+      ".indexOn": "g",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "Tags": {
+      // The list of popular tags counts the users of each tag
+      ".read": "auth != null",
+      "$tag": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "Tokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    // Users can only add reports. They are read in the Firebase console
+    "Reports": {
+      "$reported": {
+        "$report": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.child('reportedBy').val() === auth.uid && newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('date').isString()"
+        }
+      }
+    },
+    "BugsAndImprovements": {
+      "$report": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.child('reportedBy').val() === auth.uid && newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('date').isString()"
+      }
+    }
+  }
+}

@@ -1,7 +1,0 @@
-{
-  // For the local emulator only. Never deploy: any signed-in user can read and write everything.
-  "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null"
-  }
-}

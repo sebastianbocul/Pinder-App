@@ -45,8 +45,8 @@ public class SettingsViewModel extends ViewModel {
         settingsRepository.setShowMyLocation(bool);
     }
 
-    public void deleteWithRxJava(String userId) {
-        settingsRepository.deleteWithRxJava(userId);
+    public void deleteAccount() {
+        settingsRepository.deleteAccount();
     }
 
     public void restartMatches() {

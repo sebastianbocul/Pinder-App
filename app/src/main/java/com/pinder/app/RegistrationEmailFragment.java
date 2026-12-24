@@ -26,6 +26,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.pinder.app.util.RegistrationError;
 import com.pinder.app.util.StringDateToAge;
 import com.pinder.app.viewmodels.AuthViewModel;
 
@@ -238,7 +239,7 @@ public class RegistrationEmailFragment extends Fragment {
                 @Override
                 public void onComplete(@NonNull Task<AuthResult> task) {
                     if (!task.isSuccessful()) {
-                        Toast.makeText(getContext(), "User with that email already exists!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), RegistrationError.getMessage(task.getException()), Toast.LENGTH_SHORT).show();
                     } else {
                         String userId = mAuth.getCurrentUser().getUid();
                         DatabaseReference currentUserDb = FirebaseDatabase.getInstance().getReference().child("Users").child(userId);

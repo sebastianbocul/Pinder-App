@@ -17,6 +17,9 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.pinder.app.R;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class BugsAndImprovementsDialog extends AppCompatDialogFragment {
     private String myId;
     private EditText editText;
@@ -49,12 +52,18 @@ public class BugsAndImprovementsDialog extends AppCompatDialogFragment {
                         if (editText != null) {
                             message = editText.getText().toString().trim();
                         }
+                        if (message.isEmpty()) {
+                            Toast.makeText(getContext(), "Not sent: the message was empty", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
                         Toast.makeText(getContext(), "Message sent!", Toast.LENGTH_SHORT).show();
                         long millis = System.currentTimeMillis();
                         java.sql.Date date = new java.sql.Date(millis);
-                        reference.child("reportedBy").setValue(myId);
-                        reference.child("message").setValue(message);
-                        reference.child("date").setValue(date.toString());
+                        Map<String, Object> report = new HashMap<>();
+                        report.put("reportedBy", myId);
+                        report.put("message", message);
+                        report.put("date", date.toString());
+                        reference.setValue(report);
                     }
                 });
         return builder.create();

@@ -102,9 +102,17 @@ public class ChatFirebase {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Log.d(TAG, "onCancelled: " + error);
+                ChatFirebase.this.onCancelled(error);
             }
         });
+    }
+
+    private void onCancelled(DatabaseError error) {
+        Log.d(TAG, "onCancelled: " + error);
+        // After unmatching the database no longer lets anyone read the chat
+        if (!stopped && error.getCode() == DatabaseError.PERMISSION_DENIED) {
+            messagesLD.setValue(Resource.emptydata(readOnlyMessages()));
+        }
     }
 
     private void checkIfChatStillExists() {
@@ -118,7 +126,7 @@ public class ChatFirebase {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Log.d(TAG, "onCancelled: " + error);
+                ChatFirebase.this.onCancelled(error);
             }
         });
     }
