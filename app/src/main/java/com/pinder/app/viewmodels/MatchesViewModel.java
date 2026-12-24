@@ -1,6 +1,5 @@
 package com.pinder.app.viewmodels;
 
-import androidx.hilt.lifecycle.ViewModelInject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -20,7 +19,6 @@ public class MatchesViewModel extends ViewModel {
     LiveData<Resource<ArrayList<MatchesObject>>> oryginalMatchesLiveData = new MutableLiveData<>();
     public MutableLiveData<String> tagLD;
 
-    @ViewModelInject
     public MatchesViewModel(MatchesRepository matchesRepository) {
         this.matchesRepository = matchesRepository;
         if (tagLD == null) {

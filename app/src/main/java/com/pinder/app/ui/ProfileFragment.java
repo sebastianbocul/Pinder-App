@@ -16,7 +16,6 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager.widget.ViewPager;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -103,7 +102,6 @@ public class ProfileFragment extends Fragment {
         setDefaultButton = getView().findViewById(R.id.setDefaultButton);
         viewPager = getView().findViewById(R.id.viewPager);
         progressBar = getView().findViewById(R.id.profile_progress_bar);
-        profileViewModel = new ViewModelProvider(getActivity()).get(ProfileViewModel.class);
         setObservers();
         profileViewModel.loadImages();
         setButtons();

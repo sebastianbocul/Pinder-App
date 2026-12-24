@@ -1,6 +1,5 @@
 package com.pinder.app.viewmodels;
 
-import androidx.hilt.lifecycle.ViewModelInject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -16,7 +15,6 @@ public class TagsViewModel extends ViewModel {
     public int REQUEST_MODE = 1;
     public int position;
 
-    @ViewModelInject
     public TagsViewModel(TagsRepository tagsRepository) {
         this.tagsRepository = tagsRepository;
     }

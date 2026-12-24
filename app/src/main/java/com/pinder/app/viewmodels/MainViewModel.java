@@ -3,7 +3,6 @@ package com.pinder.app.viewmodels;
 import android.content.Context;
 import android.util.Log;
 
-import androidx.hilt.lifecycle.ViewModelInject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -24,7 +23,6 @@ public class MainViewModel extends ViewModel {
     MediatorLiveData<Resource<ArrayList<Card>>> mediatorLiveData = new MediatorLiveData<>();
     private static final String TAG = "MainViewModel";
 
-    @ViewModelInject
     public MainViewModel(MainRepository mainRepository) {
         this.mainRepository = mainRepository;
     }

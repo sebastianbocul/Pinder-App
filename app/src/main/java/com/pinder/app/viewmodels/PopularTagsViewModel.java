@@ -2,7 +2,6 @@ package com.pinder.app.viewmodels;
 
 import android.os.Build;
 
-import androidx.hilt.lifecycle.ViewModelInject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.Observer;
@@ -19,7 +18,6 @@ import java.util.List;
 public class PopularTagsViewModel extends ViewModel {
     private final PopularTagsRepository popularTagsRepository;
 
-    @ViewModelInject
     public PopularTagsViewModel(PopularTagsRepository popularTagsRepository) {
         this.popularTagsRepository = popularTagsRepository;
     }
