@@ -1,37 +1,97 @@
-# Pinder App 
-<img src="screenshots/landscapelogo.png" width="800" />
+<img src="screenshots/landscapelogo.png" width="800" alt="Pinder" />
 
- Screenshots: \
-<img src="screenshots/login.png" width="200" />
-<img src="screenshots/register.png" width="200" />
-<img src="screenshots/mytags.png" width="200" />
-<img src="screenshots/populartags.png" width="200" />
-<img src="screenshots/main.png" width="200" />
-<img src="screenshots/mainphoto.png" width="200" />
-<img src="screenshots/match.png" width="200" />
-<img src="screenshots/matches.png" width="200" />
-<img src="screenshots/chat.png" width="200" />
-<img src="screenshots/map.png" width="200" />
-<img src="screenshots/profile.png" width="200" />
-<img src="screenshots/userprofile.png" width="200" />
-\
-# Links:
-web: https://seba23495.wixsite.com/pinder \
-google play store: https://play.google.com/store/apps/details?id=com.pinder.app
+[![Android](https://github.com/sebastianbocul/Pinder-App/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/sebastianbocul/Pinder-App/actions/workflows/android.yml)
 
-# Questions:
-# seba23495@gmail.com
+Pinder is an Android app for meeting people nearby who share your interests. You describe what you are looking for with tags, and each tag has its own preferences. The same person can look for a date within 20 km and a running partner of any gender within 5 km.
 
-\
-Repository made public to improve the recruitment process. \
-It does not have a specific license, which means:
+| Swipe | Match | Chat | My tags |
+|---|---|---|---|
+| <img src="screenshots/main.png" width="190" alt="Swiping through people nearby" /> | <img src="screenshots/match.png" width="190" alt="A new match" /> | <img src="screenshots/chat.png" width="190" alt="Chat with a match" /> | <img src="screenshots/mytags.png" width="190" alt="List of my tags" /> |
 
+<details>
+<summary>More screenshots</summary>
 
-# [No License.](https://choosealicense.com/no-permission/)
+| | | | |
+|---|---|---|---|
+| <img src="screenshots/login.png" width="190" alt="Login" /> | <img src="screenshots/register.png" width="190" alt="Registration" /> | <img src="screenshots/mainphoto.png" width="190" alt="Photo on a card" /> | <img src="screenshots/matches.png" width="190" alt="List of matches" /> |
+| <img src="screenshots/populartags.png" width="190" alt="Popular tags" /> | <img src="screenshots/map.png" width="190" alt="Map" /> | <img src="screenshots/profile.png" width="190" alt="My profile" /> | <img src="screenshots/userprofile.png" width="190" alt="Another user's profile" /> |
 
+</details>
+
+## Features
+
+- Sign in with email, phone number, Google or Facebook
+- Tags with separate gender, age and distance preferences
+- Cards with people nearby who share a tag, where both sides' preferences have to match
+- Matches, filtered by tag, and real-time chat
+- Popular tags, a map of matches, and a profile with photos
+
+## Tech stack
+
+| Area | Used |
+|---|---|
+| Languages | Java, Kotlin |
+| Architecture | MVVM, repositories, LiveData, RxJava 3 |
+| Dependency injection | Hilt |
+| Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
+| Location | GeoFire, Google Maps, Play services location |
+| Tests | JUnit 5, Mockito, Espresso, MockK |
+| Build | Gradle 9, Android Gradle Plugin 9, KSP, GitHub Actions |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Activity / Fragment"] -->|user actions| VM[ViewModel]
+    VM -->|LiveData| UI
+    VM --> R[Repository]
+    R --> F["Firebase data source"]
+    F --> DB[("Firebase")]
 ```
-If you find software that doesn’t have a license, that generally means you have no permission from 
-the creators of the software to use,modify, or share the software. Although a code host such as GitHub
-may allow you to view and fork the code, this does not imply that you are permitted to use, modify,
-or share the software for any purpose.
+
+| Package | Contents |
+|---|---|
+| `ui`, `adapters` | Fragments, dialogs and list adapters. Activities are in the root package. |
+| `viewmodels` | Screen state and logic |
+| `repository` | What the ViewModels use to reach data |
+| `persistance` | Firebase data sources |
+| `di` | Hilt modules |
+| `util` | Matching rules, distance, age and sorting |
+
+The matching rules are in [`ValidateUserByPreferences`](app/src/main/java/com/pinder/app/util/ValidateUserByPreferences.java). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/viewmodels/ChatViewModel.java).
+
+## Building
+
+You need Android Studio with its bundled JDK, or JDK 21, and the Android SDK. The app runs on Android 6.0 and newer.
+
+Two files with project keys are not in the repository. To compile the app and run the unit tests, copy the placeholders:
+
+```bash
+cp config/placeholder/google-services.json app/google-services.json
+cp config/placeholder/strings.xml app/src/main/res/values/strings.xml
+./gradlew assembleDebug testDebugUnitTest
 ```
+
+With placeholders the app starts, but signing in and maps do not work. For those, replace:
+
+- `app/google-services.json` with the file from a Firebase project that has an Android app `com.pinder.app`
+- in `strings.xml`: `map_key` (Google Maps), `facebook_app_id` and `fb_login_protocol_scheme` (Facebook Login), `banner_ad` and `full_screen_ad` (AdMob)
+
+## Project status
+
+The app was written in 2020 and is being modernised on the `develop` branch.
+
+- [x] Current build tools, working unit tests and continuous integration
+- [x] Chat moved to MVVM
+- [ ] Update the Firebase, AdMob and Facebook SDKs and raise `targetSdk` (now 29)
+- [ ] Send push notifications from a backend; the app can currently only receive them
+- [ ] Move the remaining direct Firebase calls out of activities and fragments
+
+## Links and contact
+
+Website: https://seba23495.wixsite.com/pinder \
+Questions: seba23495@gmail.com
+
+## License
+
+The repository is public to support recruitment. It has [no license](https://choosealicense.com/no-permission/), so you may view the code and fork it on GitHub, but not use, modify or share it for other purposes.
