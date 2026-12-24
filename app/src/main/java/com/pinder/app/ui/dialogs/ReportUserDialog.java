@@ -13,27 +13,31 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDialogFragment;
 
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 import com.pinder.app.R;
+import com.pinder.app.viewmodels.ReportViewModel;
 
-import java.util.HashMap;
-import java.util.Map;
+import javax.inject.Inject;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class ReportUserDialog extends AppCompatDialogFragment {
-    private String myId;
-    private String reporetedUserId;
+    private static final String USER_ID = "userId";
+    @Inject
+    public ReportViewModel reportViewModel;
     private EditText editText;
 
-    public ReportUserDialog(String myId, String reporetedUserId) {
-        this.myId = myId;
-        this.reporetedUserId = reporetedUserId;
+    public static ReportUserDialog newInstance(String userId) {
+        Bundle arguments = new Bundle();
+        arguments.putString(USER_ID, userId);
+        ReportUserDialog dialog = new ReportUserDialog();
+        dialog.setArguments(arguments);
+        return dialog;
     }
 
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        DatabaseReference reference = FirebaseDatabase.getInstance().getReference().child("Reports").child(reporetedUserId);
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         LayoutInflater inflater = getActivity().getLayoutInflater();
         View view = inflater.inflate(R.layout.dialog_report, null);
@@ -50,22 +54,8 @@ public class ReportUserDialog extends AppCompatDialogFragment {
                 .setPositiveButton("ok", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        String message = "";
-                        if (editText != null) {
-                            message = editText.getText().toString().trim();
-                        }
-                        if (message.isEmpty()) {
-                            Toast.makeText(getContext(), "Not sent: the message was empty", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        Toast.makeText(getContext(), "User reported :(", Toast.LENGTH_SHORT).show();
-                        long millis = System.currentTimeMillis();
-                        java.sql.Date date = new java.sql.Date(millis);
-                        Map<String, Object> report = new HashMap<>();
-                        report.put("reportedBy", myId);
-                        report.put("message", message);
-                        report.put("date", date.toString());
-                        reference.push().setValue(report);
+                        boolean sent = reportViewModel.reportUser(getArguments().getString(USER_ID), editText.getText().toString());
+                        Toast.makeText(getContext(), sent ? "User reported :(" : "Not sent: the message was empty", Toast.LENGTH_SHORT).show();
                     }
                 });
         return builder.create();

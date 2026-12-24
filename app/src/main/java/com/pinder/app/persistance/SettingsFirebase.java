@@ -6,6 +6,9 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.firebase.geofire.GeoFire;
+import com.firebase.geofire.GeoLocation;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.TaskCompletionSource;
 import com.google.android.gms.tasks.Tasks;
@@ -20,6 +23,7 @@ import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.pinder.app.models.SettingInfoObject;
+import com.pinder.app.util.ApproximateLocation;
 import com.pinder.app.util.Resource;
 
 import java.util.ArrayList;
@@ -240,6 +244,48 @@ public class SettingsFirebase implements SettingsFirebaseDao {
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
                 Log.e(TAG, "restartMatches: " + databaseError);
+            }
+        });
+    }
+
+    public void signOut() {
+        FirebaseAuth.getInstance().signOut();
+    }
+
+    /**
+     * Debug helper for accounts created before GeoFire was used. The draft database rules do not allow it.
+     */
+    public void addMissingGeofireLocations() {
+        DatabaseReference database = FirebaseDatabase.getInstance().getReference();
+        GeoFire geoFire = new GeoFire(database.child("Geofire"));
+        database.child("Users").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot users) {
+                for (DataSnapshot user : users.getChildren()) {
+                    Object latitude = user.child("location").child("latitude").getValue();
+                    Object longitude = user.child("location").child("longitude").getValue();
+                    if (latitude == null || longitude == null) continue;
+                    LatLng area = ApproximateLocation.round(Double.parseDouble(latitude.toString()), Double.parseDouble(longitude.toString()));
+                    database.child("Geofire").child(user.getKey()).addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot saved) {
+                            if (!saved.exists()) {
+                                geoFire.setLocation(user.getKey(), new GeoLocation(area.latitude, area.longitude), (key, error) -> {
+                                });
+                            }
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            Log.e(TAG, "addMissingGeofireLocations: " + error);
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "addMissingGeofireLocations: " + error);
             }
         });
     }

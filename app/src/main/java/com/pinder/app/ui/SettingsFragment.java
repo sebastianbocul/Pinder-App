@@ -26,16 +26,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 
 import com.facebook.login.LoginManager;
-import com.firebase.geofire.GeoFire;
-import com.firebase.geofire.GeoLocation;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 import com.pinder.app.R;
 import com.pinder.app.StartActivity;
 import com.pinder.app.ui.dialogs.BugsAndImprovementsDialog;
@@ -71,8 +61,6 @@ public class SettingsFragment extends Fragment {
     // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
-    FirebaseAuth mAuth = FirebaseAuth.getInstance();
-    String userId = mAuth.getCurrentUser().getUid();
     private Button logoutUser, deleteUser, privacyPolicyButton, termsButton, licenceButton;
     private Switch mapLocationSwitch, sortUsersByDistanceSwitch;
     private EditText date;
@@ -289,42 +277,7 @@ public class SettingsFragment extends Fragment {
         moveUsersLocToGeoFire.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-                DatabaseReference databaseReference = FirebaseDatabase.getInstance().getReference().child("Users");
-                DatabaseReference geoFireReference = FirebaseDatabase.getInstance().getReference().child("Geofire");
-                databaseReference.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        for (DataSnapshot dataSnapshot : snapshot.getChildren()) {
-                            geoFireReference.child(dataSnapshot.getKey()).addListenerForSingleValueEvent(new ValueEventListener() {
-                                @Override
-                                public void onDataChange(@NonNull DataSnapshot ds) {
-                                    if (ds.getValue() == null) {
-                                        if (dataSnapshot.child("location").exists()) {
-                                            LatLng loc = new LatLng(Double.parseDouble(dataSnapshot.child("location").child("latitude").getValue().toString()), Double.parseDouble(dataSnapshot.child("location").child("longitude").getValue().toString()));
-                                            Log.d("moveUsersToGeoloc", "users in geoLoc: " + dataSnapshot.getKey() + "latlng:" + loc.toString());
-                                            DatabaseReference geofire = FirebaseDatabase.getInstance().getReference().child("Geofire");
-                                            GeoFire geoFire = new GeoFire(geofire);
-                                            geoFire.setLocation(dataSnapshot.getKey(), new GeoLocation(loc.latitude, loc.longitude), new GeoFire.CompletionListener() {
-                                                @Override
-                                                public void onComplete(String key, DatabaseError error) {
-                                                }
-                                            });
-                                        }
-                                    }
-                                }
-
-                                @Override
-                                public void onCancelled(@NonNull DatabaseError error) {
-                                }
-                            });
-                        }
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                    }
-                });
+                settingsViewModel.addMissingGeofireLocations();
             }
         });
     }
@@ -446,7 +399,7 @@ public class SettingsFragment extends Fragment {
         Intent intent = new Intent(context, StartActivity.class);
         LoginManager.getInstance().logOut();
         //settingsViewModel.clearInstances();
-        mAuth.signOut();
+        settingsViewModel.signOut();
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         UserStatus = NOT_LOGGED;
         startActivity(intent);
@@ -478,8 +431,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void openReportDialog() {
-        String myId = mAuth.getCurrentUser().getUid();
-        BugsAndImprovementsDialog bugsAndImprovementsDialog = new BugsAndImprovementsDialog(myId);
+        BugsAndImprovementsDialog bugsAndImprovementsDialog = new BugsAndImprovementsDialog();
         bugsAndImprovementsDialog.show(getActivity().getSupportFragmentManager(), "Bugs and improvements");
     }
 }

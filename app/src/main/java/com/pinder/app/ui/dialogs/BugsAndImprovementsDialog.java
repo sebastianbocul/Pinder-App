@@ -13,25 +13,22 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDialogFragment;
 
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 import com.pinder.app.R;
+import com.pinder.app.viewmodels.ReportViewModel;
 
-import java.util.HashMap;
-import java.util.Map;
+import javax.inject.Inject;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class BugsAndImprovementsDialog extends AppCompatDialogFragment {
-    private String myId;
+    @Inject
+    public ReportViewModel reportViewModel;
     private EditText editText;
-
-    public BugsAndImprovementsDialog(String myId) {
-        this.myId = myId;
-    }
 
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        DatabaseReference reference = FirebaseDatabase.getInstance().getReference().child("BugsAndImprovements").push();
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         LayoutInflater inflater = getActivity().getLayoutInflater();
         View view = inflater.inflate(R.layout.dialog_bugs_improvements, null);
@@ -48,22 +45,8 @@ public class BugsAndImprovementsDialog extends AppCompatDialogFragment {
                 .setPositiveButton("ok", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        String message = "";
-                        if (editText != null) {
-                            message = editText.getText().toString().trim();
-                        }
-                        if (message.isEmpty()) {
-                            Toast.makeText(getContext(), "Not sent: the message was empty", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        Toast.makeText(getContext(), "Message sent!", Toast.LENGTH_SHORT).show();
-                        long millis = System.currentTimeMillis();
-                        java.sql.Date date = new java.sql.Date(millis);
-                        Map<String, Object> report = new HashMap<>();
-                        report.put("reportedBy", myId);
-                        report.put("message", message);
-                        report.put("date", date.toString());
-                        reference.setValue(report);
+                        boolean sent = reportViewModel.reportProblem(editText.getText().toString());
+                        Toast.makeText(getContext(), sent ? "Message sent!" : "Not sent: the message was empty", Toast.LENGTH_SHORT).show();
                     }
                 });
         return builder.create();
