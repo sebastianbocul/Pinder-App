@@ -47,8 +47,8 @@ public class SettingsRepository implements SettingsFirebaseDao {
         settingsFirebase.setShowMyLocation(bool);
     }
 
-    public void deleteWithRxJava(String userId) {
-        settingsFirebase.deleteWithRxJava(userId);
+    public void deleteAccount() {
+        settingsFirebase.deleteAccount();
     }
 
     public void restartMatches() {

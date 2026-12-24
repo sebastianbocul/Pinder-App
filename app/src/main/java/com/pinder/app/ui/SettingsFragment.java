@@ -29,8 +29,6 @@ import com.facebook.login.LoginManager;
 import com.firebase.geofire.GeoFire;
 import com.firebase.geofire.GeoLocation;
 import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -372,6 +370,14 @@ public class SettingsFragment extends Fragment {
                             }
                             progressBar.setVisibility(View.GONE);
                             break;
+                        case ERROR:
+                            progressBar.setVisibility(View.GONE);
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Account not deleted")
+                                    .setMessage(integerResource.message)
+                                    .setPositiveButton("Ok", null)
+                                    .show();
+                            break;
                         default:
                             progressBar.setVisibility(View.GONE);
                             break;
@@ -452,7 +458,7 @@ public class SettingsFragment extends Fragment {
                 .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        deleteUser();
+                        settingsViewModel.deleteAccount();
                     }
                 })
                 .setNegativeButton("No", new DialogInterface.OnClickListener() {
@@ -462,32 +468,6 @@ public class SettingsFragment extends Fragment {
                 });
         AlertDialog alertDialog = builder.create();
         alertDialog.show();
-    }
-
-    private void deleteUser() {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        String userId = user.getUid();
-        user.delete()
-                .addOnCompleteListener(new OnCompleteListener<Void>() {
-                    @Override
-                    public void onComplete(@NonNull Task<Void> task) {
-                        if (task.isSuccessful()) {
-                            Toast.makeText(getContext(), "User account deleted.", Toast.LENGTH_LONG).show();
-                            settingsViewModel.deleteWithRxJava(userId);
-                        } else {
-                            AlertDialog.Builder error = new AlertDialog.Builder(getContext());
-                            error.setMessage("Due to safety reasons please re-login and try again").setCancelable(false)
-                                    .setTitle("Credentials too old")
-                                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface dialog, int which) {
-                                        }
-                                    });
-                            AlertDialog alertDialog = error.create();
-                            alertDialog.show();
-                        }
-                    }
-                });
     }
 
     private void updateMyDb(int logoutFlag) {

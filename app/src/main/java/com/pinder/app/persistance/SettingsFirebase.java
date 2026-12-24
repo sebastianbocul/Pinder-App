@@ -6,27 +6,26 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.TaskCompletionSource;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.ListResult;
 import com.google.firebase.storage.StorageReference;
 import com.pinder.app.models.SettingInfoObject;
 import com.pinder.app.util.Resource;
 
-import java.util.Arrays;
-
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.core.Observer;
-import io.reactivex.rxjava3.core.Single;
-import io.reactivex.rxjava3.disposables.Disposable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class SettingsFirebase implements SettingsFirebaseDao {
     private static final String TAG = "SettingsFirebase";
@@ -119,177 +118,103 @@ public class SettingsFirebase implements SettingsFirebaseDao {
         logoutLiveData.postValue(Resource.success(logoutFlag));
     }
 
-    public void deleteWithRxJava(String userId) {
-        logoutLiveData.postValue(Resource.loading(0));
-        //delete Tags
-        Observable<Object> deleteUserTagsObservable = Single.create(emitter -> {
-            DatabaseReference usersTagReference = FirebaseDatabase.getInstance().getReference().child("Users").child(userId).child("tags");
-            DatabaseReference tagsReference = FirebaseDatabase.getInstance().getReference().child("Tags");
-            usersTagReference.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                    for (DataSnapshot ds : dataSnapshot.getChildren()) {
-                        Log.d(TAG, "delete: Tags/images/" + ds.getKey() + "/" + userId);
-                        tagsReference.child(ds.getKey()).child(userId).removeValue();
+    /**
+     * Deletes the user's data and then the account. Once the account is gone the app has no access
+     * to the data any more, so the order matters.
+     */
+    public void deleteAccount() {
+        logoutLiveData.setValue(Resource.loading(0));
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String userId = user.getUid();
+        user.getIdToken(true)
+                .onSuccessTask(token -> {
+                    // Firebase deletes only accounts that signed in recently. Check it before any data is removed
+                    if (!isSignInRecent(token.getAuthTimestamp(), token.getIssuedAtTimestamp())) {
+                        throw new FirebaseAuthRecentLoginRequiredException("ERROR_REQUIRES_RECENT_LOGIN", "Sign in again");
                     }
-                    emitter.onSuccess("finished");
-                }
+                    return deleteImages(userId);
+                })
+                .onSuccessTask(done -> deleteDatabaseData(userId))
+                .onSuccessTask(done -> user.delete())
+                .addOnSuccessListener(done -> logoutLiveData.setValue(Resource.success(1)))
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "deleteAccount: ", e);
+                    logoutLiveData.setValue(Resource.error(e instanceof FirebaseAuthRecentLoginRequiredException
+                            ? "Due to safety reasons please re-login and try again"
+                            : "Account could not be deleted. Check your internet connection and try again", 0));
+                });
+    }
 
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
-                }
-            });
-        }).toObservable();
-        //delete Storage images
-        Observable<Object> deleteStorageObservable = Single.create(emitter -> {
-            StorageReference storageRef = FirebaseStorage.getInstance().getReference().child("images").child(userId);
-            // Delete the userStorage
-            storageRef.listAll()
-                    .addOnSuccessListener(new OnSuccessListener<ListResult>() {
-                        @Override
-                        public void onSuccess(ListResult listResult) {
-                            for (StorageReference item : listResult.getItems()) {
-                                Log.d(TAG, "delete: Storage/images/" + userId + "/" + item.getName());
-                                // All the items under listRef.
-                                item.delete();
-                            }
-                            emitter.onSuccess("finished");
-                        }
-                    })
-                    .addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-                            // Uh-oh, an error occurred!
-                        }
-                    });
-        }).toObservable();
-        Observable<Object> deleteMatchesObservable = Single.create(emitter -> {
-            DatabaseReference users = FirebaseDatabase.getInstance().getReference().child("Users");
-            users.child(userId).child("connections").child("matches").addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                    for (DataSnapshot ds : dataSnapshot.getChildren()) {
-                        try {
-                            Log.d(TAG, "delete: Users/" + ds.getKey() + "/connections/matches/" + userId);
-                            Log.d(TAG, "delete: Users/" + ds.getKey() + "/connections/yes/" + userId);
-                            users.child(ds.getKey()).child("connections").child("matches").child(userId).removeValue();
-                            users.child(ds.getKey()).child("connections").child("yes").child(userId).removeValue();
-                        } catch (Exception e) {
-                            //   Toast.makeText(getContext(), "Oooops something went wrong", Toast.LENGTH_SHORT).show();
-                        }
+    /**
+     * Firebase allows 5 minutes. One is left for deleting the data.
+     */
+    static boolean isSignInRecent(long signInSeconds, long nowSeconds) {
+        return nowSeconds - signInSeconds < 4 * 60;
+    }
+
+    private Task<Void> deleteImages(String userId) {
+        return FirebaseStorage.getInstance().getReference().child("images").child(userId).listAll()
+                .onSuccessTask(images -> {
+                    List<Task<Void>> deletions = new ArrayList<>();
+                    for (StorageReference image : images.getItems()) {
+                        deletions.add(image.delete());
                     }
-                    emitter.onSuccess("finished");
-                }
+                    return Tasks.whenAll(deletions);
+                });
+    }
 
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
+    private Task<Void> deleteDatabaseData(String userId) {
+        DatabaseReference database = FirebaseDatabase.getInstance().getReference();
+        TaskCompletionSource<Void> result = new TaskCompletionSource<>();
+        database.child("Users").child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot user) {
+                List<String> tags = new ArrayList<>();
+                for (DataSnapshot tag : user.child("tags").getChildren()) {
+                    tags.add(tag.getKey());
                 }
-            });
-        }).toObservable();
-        //remove geofire
-        Observable<Object> deleteUserGooFire = Single.create(emitter -> {
-            DatabaseReference geoFireRef = FirebaseDatabase.getInstance().getReference().child("Geofire");
-            geoFireRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                    if (dataSnapshot.child(userId).exists()) {
-                        Log.d(TAG, "delete: Geofire/" + userId);
-                        geoFireRef.child(userId).removeValue();
-                    }
-                    emitter.onSuccess("finished");
+                Map<String, String> chatIds = new HashMap<>();
+                for (DataSnapshot match : user.child("connections").child("matches").getChildren()) {
+                    Object chatId = match.child("ChatId").getValue();
+                    chatIds.put(match.getKey(), chatId == null ? null : chatId.toString());
                 }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
-                }
-            });
-        }).toObservable();
-        //remove token
-        Observable<Object> deleteTokensObservable = Single.create(emitter -> {
-            DatabaseReference tokenRef = FirebaseDatabase.getInstance().getReference().child("Tokens");
-            tokenRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                    if (dataSnapshot.child(userId).exists()) {
-                        Log.d(TAG, "delete: Tokens/" + userId);
-                        tokenRef.child(userId).removeValue();
-                    }
-                    emitter.onSuccess("finished");
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
-                }
-            });
-        }).toObservable();
-        //delete chat mess
-        Observable<Object> deleteChatObservable = Single.create(emitter -> {
-            DatabaseReference users = FirebaseDatabase.getInstance().getReference().child("Users");
-            DatabaseReference chat = FirebaseDatabase.getInstance().getReference().child("Chat");
-            users.child(userId).child("connections").child("matches").addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                    for (DataSnapshot ds : dataSnapshot.getChildren()) {
-                        try {
-                            Log.d(TAG, "delete: Chat/" + ds.child("ChatId").getValue().toString());
-                            chat.child(ds.child("ChatId").getValue().toString()).removeValue();
-                        } catch (Exception e) {
-                            //   Toast.makeText(getContext(), "Oooops something went wrong", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                    emitter.onSuccess("finished");
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
-                }
-            });
-        }).toObservable();
-        Observable<Object> observable = Observable.merge(Arrays.asList(deleteUserTagsObservable,
-                deleteMatchesObservable,
-                deleteStorageObservable,
-                deleteUserGooFire,
-                deleteTokensObservable,
-                deleteChatObservable));
-        //remove user
-        Observable<Object> deleteUserObservable = Single.create(emitter -> {
-            DatabaseReference mUserDatabase = FirebaseDatabase.getInstance().getReference().child("Users").child(userId);
-            mUserDatabase.addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                    Log.d(TAG, "delete: User/" + userId);
-                    if (dataSnapshot.exists()) {
-                        mUserDatabase.removeValue();
-                    }
-                    emitter.onSuccess("finished");
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
-                }
-            });
-        }).toObservable();
-        //remove data + user
-        Observable.concat(observable, deleteUserObservable)
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(new Observer<Object>() {
-                    @Override
-                    public void onSubscribe(@io.reactivex.rxjava3.annotations.NonNull Disposable d) {
-                    }
-
-                    @Override
-                    public void onNext(@io.reactivex.rxjava3.annotations.NonNull Object o) {
-                    }
-
-                    @Override
-                    public void onError(@io.reactivex.rxjava3.annotations.NonNull Throwable e) {
-                    }
-
-                    @Override
-                    public void onComplete() {
-                        logoutLiveData.postValue(Resource.success(1));
+                database.updateChildren(accountDeletionUpdates(userId, tags, chatIds), (error, reference) -> {
+                    if (error == null) {
+                        result.setResult(null);
+                    } else {
+                        result.setException(error.toException());
                     }
                 });
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                result.setException(error.toException());
+            }
+        });
+        return result.getTask();
+    }
+
+    /**
+     * @param chatIds chat id, which may be null, for the id of each match
+     */
+    static Map<String, Object> accountDeletionUpdates(String userId, List<String> tags, Map<String, String> chatIds) {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("Users/" + userId, null);
+        updates.put("Geofire/" + userId, null);
+        updates.put("Tokens/" + userId, null);
+        for (String tag : tags) {
+            updates.put("Tags/" + tag + "/" + userId, null);
+        }
+        for (Map.Entry<String, String> match : chatIds.entrySet()) {
+            String theirs = "Users/" + match.getKey() + "/connections/";
+            updates.put(theirs + "matches/" + userId, null);
+            updates.put(theirs + "yes/" + userId, null);
+            if (match.getValue() != null) {
+                updates.put("Chat/" + match.getValue(), null);
+            }
+        }
+        return updates;
     }
 
     public void restartMatches() {
