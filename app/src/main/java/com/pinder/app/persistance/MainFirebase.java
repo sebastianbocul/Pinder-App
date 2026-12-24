@@ -38,7 +38,6 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.iid.FirebaseInstanceId;
 import com.pinder.app.MainPopUpActivity;
-import com.pinder.app.R;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.TagsObject;
 import com.pinder.app.notifications.Token;
@@ -47,7 +46,6 @@ import com.pinder.app.util.Constants;
 import com.pinder.app.util.GeoFireLocation;
 import com.pinder.app.util.MultiTaskHandler;
 import com.pinder.app.util.Resource;
-import com.pinder.app.util.SendFirebaseNotification;
 import com.pinder.app.util.StringDateToAge;
 
 import java.io.IOException;
@@ -458,26 +456,6 @@ public class MainFirebase {
                     usersDatabaseReference.child(currentUID).child("connections").child("matches").child(dataSnapshot.getKey()).child("ChatId").setValue(key);
                     usersDatabaseReference.child(dataSnapshot.getKey()).child("connections").child("matches").child(currentUID).child("mutualTags").updateChildren(obj.getMutualTagsMap());
                     usersDatabaseReference.child(currentUID).child("connections").child("matches").child(dataSnapshot.getKey()).child("mutualTags").updateChildren(obj.getMutualTagsMap());
-                    String matchId = dataSnapshot.getKey();
-                    DatabaseReference database = FirebaseDatabase.getInstance().getReference().child("Users").child(currentUID);
-                    database.addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                            String myName = " ";
-                            if (dataSnapshot.child("name").exists()) {
-                                myName = dataSnapshot.child("name").getValue().toString();
-                            }
-                            String myProfileImageUrl = "default";
-                            if (dataSnapshot.child("profileImageUrl").exists()) {
-                                myProfileImageUrl = dataSnapshot.child("profileImageUrl").getValue().toString();
-                            }
-                            SendFirebaseNotification.sendNotification(matchId, currentUID, myProfileImageUrl, myName, context.getString(R.string.notification_body_match));
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError databaseError) {
-                        }
-                    });
                     //popactivity when matched
                     Intent i = new Intent(con, MainPopUpActivity.class);
                     i.putExtra("matchUser", obj);
