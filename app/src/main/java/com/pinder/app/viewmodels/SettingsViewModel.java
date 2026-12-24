@@ -53,6 +53,14 @@ public class SettingsViewModel extends ViewModel {
         settingsRepository.restartMatches();
     }
 
+    public void signOut() {
+        settingsRepository.signOut();
+    }
+
+    public void addMissingGeofireLocations() {
+        settingsRepository.addMissingGeofireLocations();
+    }
+
     public LiveData<Resource<Integer>> getLogoutLiveData() {
         return settingsRepository.getLogoutLiveData();
     }

@@ -145,7 +145,7 @@ public class UsersProfilesActivity extends AppCompatActivity {
     }
 
     private void openReportDialog() {
-        ReportUserDialog reportUserDialog = new ReportUserDialog(userProfileViewModel.getCurrentUserId(), userId);
+        ReportUserDialog reportUserDialog = ReportUserDialog.newInstance(userId);
         reportUserDialog.show(getSupportFragmentManager(), "Report User Dialog");
     }
 }

@@ -55,6 +55,14 @@ public class SettingsRepository implements SettingsFirebaseDao {
         settingsFirebase.restartMatches();
     }
 
+    public void signOut() {
+        settingsFirebase.signOut();
+    }
+
+    public void addMissingGeofireLocations() {
+        settingsFirebase.addMissingGeofireLocations();
+    }
+
     public LiveData<Resource<Integer>> getLogoutLiveData() {
         return settingsFirebase.getLogoutLiveData();
     }
