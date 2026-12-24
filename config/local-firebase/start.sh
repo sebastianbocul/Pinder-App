@@ -7,4 +7,18 @@ if [ -z "$JAVA_HOME" ] && [ -d "$STUDIO_JDK" ]; then JAVA_HOME="$STUDIO_JDK"; fi
 if [ -n "$JAVA_HOME" ]; then export JAVA_HOME; PATH="$JAVA_HOME/bin:$PATH"; fi
 export PATH
 mkdir -p .local-firebase
-exec firebase emulators:start --project demo-pinder --import .local-firebase --export-on-exit .local-firebase
+
+# The database tells the app to reconnect to 127.0.0.1:9000, so forward that port from every connected device
+ADB="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
+[ -x "$ADB" ] || ADB=$(command -v adb) || { echo "adb not found: set ANDROID_HOME" >&2; exit 1; }
+while :; do
+  for device in $("$ADB" devices | awk '$2 == "device" { print $1 }'); do
+    "$ADB" -s "$device" reverse tcp:9000 tcp:9000 >/dev/null 2>&1
+  done
+  sleep 5
+done &
+FORWARDER=$!
+trap 'kill $FORWARDER 2>/dev/null' EXIT
+trap : INT TERM
+
+firebase emulators:start --project demo-pinder --import .local-firebase --export-on-exit .local-firebase
