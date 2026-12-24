@@ -29,6 +29,13 @@ allprojects {
         jcenter()
         mavenCentral()
         maven { url "https://oss.jfrog.org/libs-snapshot" }
+        maven {
+            url "https://jitpack.io"
+            content {
+                includeGroup "com.github.lopspower"
+                includeGroup "com.github.syedowaisali"
+            }
+        }
     }
 }
 
