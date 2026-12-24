@@ -150,6 +150,10 @@ dependencies {
     //implementation 'com.google.firebase:firebase-auth:20.0.1'
     implementation 'com.google.firebase:firebase-auth:19.4.0'
 
+    //first versions that can use the local Firebase emulators, see LocalFirebaseProvider
+    debugImplementation 'com.google.firebase:firebase-auth:20.0.0'
+    debugImplementation 'com.google.firebase:firebase-storage:20.0.0'
+
     //observable fields
     implementation group: 'androidx.databinding', name: 'databinding-common', version: '4.2.0-alpha16'
 

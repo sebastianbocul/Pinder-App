@@ -72,7 +72,19 @@ cp config/placeholder/strings.xml app/src/main/res/values/strings.xml
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-With placeholders the app starts, but signing in and maps do not work. For those, replace:
+### Running with a local Firebase
+
+With the placeholders, debug builds use Firebase emulators on your computer, so you can register and sign in with email without a Firebase project. Install the [Firebase CLI](https://firebase.google.com/docs/cli), then run:
+
+```bash
+./config/local-firebase/start.sh
+```
+
+Start the app in the Android Emulator. You can browse the data at http://127.0.0.1:4000. Stop the script with Ctrl+C to keep it for next time. The rules in `config/local-firebase` are for local use only; do not deploy them.
+
+### Using a real Firebase project
+
+Google, Facebook and phone sign-in, maps, ads and push notifications need real keys. Replace:
 
 - `app/google-services.json` with the file from a Firebase project that has an Android app `com.pinder.app`
 - in `strings.xml`: `map_key` (Google Maps), `facebook_app_id` and `fb_login_protocol_scheme` (Facebook Login), `banner_ad` and `full_screen_ad` (AdMob)

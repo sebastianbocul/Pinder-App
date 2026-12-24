@@ -1,9 +1,9 @@
 {
   "project_info": {
     "project_number": "000000000000",
-    "firebase_url": "https://pinder-fake.firebaseio.com",
-    "project_id": "pinder-fake",
-    "storage_bucket": "pinder-fake.appspot.com"
+    "firebase_url": "http://10.0.2.2:9000?ns=demo-pinder-default-rtdb",
+    "project_id": "demo-pinder",
+    "storage_bucket": "demo-pinder.appspot.com"
   },
   "client": [
     {
@@ -14,7 +14,7 @@
       "oauth_client": [
         { "client_id": "000000000000-fake.apps.googleusercontent.com", "client_type": 3 }
       ],
-      "api_key": [ { "current_key": "FAKE_API_KEY" } ],
+      "api_key": [ { "current_key": "A00000000000000000000000000000000000000" } ],
       "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
     }
   ],

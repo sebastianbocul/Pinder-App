@@ -1,0 +1,9 @@
+// For the local emulator only. Never deploy: any signed-in user can read and write everything.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{path=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
