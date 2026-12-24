@@ -1,6 +1,5 @@
 package com.pinder.app.viewmodels;
 
-import android.content.Context;
 import android.net.Uri;
 
 import androidx.lifecycle.LiveData;
@@ -9,6 +8,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.pinder.app.persistance.ProfileFirebase;
 import com.pinder.app.repository.ProfileRepository;
+import com.pinder.app.models.ProfileMessage;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 
 import java.util.ArrayList;
@@ -48,8 +49,8 @@ public class ProfileViewModel extends ViewModel {
         return resource == null ? null : resource.data;
     }
 
-    public void deleteImage(Context context) {
-        profileRepository.deleteImage(context);
+    public void deleteImage() {
+        profileRepository.deleteImage();
     }
 
     public void setImagePosition(int position) {
@@ -60,12 +61,16 @@ public class ProfileViewModel extends ViewModel {
         profileRepository.loadImages();
     }
 
-    public void setDefault(Context context) {
-        profileRepository.setDefault(context);
+    public void setDefault() {
+        profileRepository.setDefault();
     }
 
-    public void addImage(Context context, Uri resultUri) {
-        profileRepository.addImage(context, resultUri);
+    public void addImage(Uri resultUri) {
+        profileRepository.addImage(resultUri);
+    }
+
+    public LiveData<Event<ProfileMessage>> getMessage() {
+        return profileRepository.getMessage();
     }
 
     public MutableLiveData<Boolean> getShowProgressBar() {

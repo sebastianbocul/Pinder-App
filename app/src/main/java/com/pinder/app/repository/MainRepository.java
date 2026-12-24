@@ -1,10 +1,10 @@
 package com.pinder.app.repository;
 
-import android.content.Context;
 import androidx.lifecycle.LiveData;
 
 import com.pinder.app.models.Card;
 import com.pinder.app.persistance.MainFirebase;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 
 import java.util.ArrayList;
@@ -24,20 +24,24 @@ public class MainRepository {
         mainFirebase.fetchDataOrUpdateLocationAndFetchData();
     }
 
-    public void isConnectionMatch(Card obj, Context con) {
-        mainFirebase.isConnectionMatch(obj, con);
+    public void like(Card card) {
+        mainFirebase.like(card);
+    }
+
+    public LiveData<Event<Card>> getNewMatch() {
+        return mainFirebase.getNewMatch();
     }
 
     public void updateToken() {
         mainFirebase.updateToken();
     }
 
-    public void checkUserStatus(Context context) {
-        mainFirebase.checkUserStatus(context);
+    public void checkUserStatus() {
+        mainFirebase.checkUserStatus();
     }
 
-    public void onLeftCardExit(Card dataObject) {
-        mainFirebase.onLeftCardExit(dataObject);
+    public void dislike(Card card) {
+        mainFirebase.dislike(card);
     }
 
     public String getSortByDistanceString(){

@@ -1,11 +1,12 @@
 package com.pinder.app.repository;
-import android.content.Context;
 import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.pinder.app.persistance.ProfileFirebase;
+import com.pinder.app.models.ProfileMessage;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 import java.util.ArrayList;
 
@@ -31,8 +32,8 @@ public class ProfileRepository {
         profileFirebase.saveUserInformation(nameEdt, descriptionEdt);
     }
 
-    public void deleteImage(Context context) {
-        profileFirebase.deleteImage(context);
+    public void deleteImage() {
+        profileFirebase.deleteImage();
     }
 
     public void setImagePosition(int position) {
@@ -43,12 +44,16 @@ public class ProfileRepository {
         profileFirebase.loadImages();
     }
 
-    public void setDefault(Context context) {
-        profileFirebase.setDefault(context);
+    public void setDefault() {
+        profileFirebase.setDefault();
     }
 
-    public void addImage(Context context, Uri resultUri) {
-        profileFirebase.addImage(context, resultUri);
+    public void addImage(Uri resultUri) {
+        profileFirebase.addImage(resultUri);
+    }
+
+    public LiveData<Event<ProfileMessage>> getMessage() {
+        return profileFirebase.getMessage();
     }
 
     public MutableLiveData<Boolean> getShowProgressBar() {
