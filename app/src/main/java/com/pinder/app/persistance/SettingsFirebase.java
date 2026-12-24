@@ -108,13 +108,11 @@ public class SettingsFirebase implements SettingsFirebaseDao {
                 bufferInfo.setSortByDistance(result);
             }
         }
-        if (date.getValue() == null) return;
         if (!dateValid) {
+            // An unfinished date is not saved, but must not stop the user from signing out
             date.setValue(Resource.success(bufferInfo.getDate()));
-            return;
-        }
-        String dateOfBirth = date.getValue().data;
-        if (!dateOfBirth.equals(bufferInfo.getDate())) {
+        } else if (date.getValue() != null && !date.getValue().data.equals(bufferInfo.getDate())) {
+            String dateOfBirth = date.getValue().data;
             myDatabaseReference.child("dateOfBirth").setValue(dateOfBirth);
             bufferInfo.setDate(dateOfBirth);
         }
