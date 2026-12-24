@@ -3,7 +3,6 @@ package com.pinder.app.viewmodels;
 import android.content.Context;
 import android.net.Uri;
 
-import androidx.hilt.lifecycle.ViewModelInject;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -17,7 +16,6 @@ import java.util.ArrayList;
 public class ProfileViewModel extends ViewModel {
     private ProfileRepository profileRepository;
 
-    @ViewModelInject
     public ProfileViewModel(ProfileRepository profileRepository) {
         this.profileRepository = profileRepository;
     }

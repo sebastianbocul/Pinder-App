@@ -120,6 +120,9 @@ class SplashFragment : Fragment() {
                             LOADING -> {
                                 Log.d(TAG, "LOADING");
                             }
+                            EMPTY -> {
+                                Log.d(TAG, "EMPTY");
+                            }
                         }
 
                     }

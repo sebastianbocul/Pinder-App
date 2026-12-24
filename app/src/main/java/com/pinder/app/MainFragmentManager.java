@@ -106,22 +106,17 @@ public class MainFragmentManager extends AppCompatActivity {
         bottomNavigationView.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                switch (item.getItemId()) {
-                    case R.id.nav_settings:
-                        viewPager.setCurrentItem(0);
-                        break;
-                    case R.id.nav_profile:
-                        viewPager.setCurrentItem(1);
-                        break;
-                    case R.id.nav_main:
-                        viewPager.setCurrentItem(2);
-                        break;
-                    case R.id.nav_matches:
-                        viewPager.setCurrentItem(3);
-                        break;
-                    case R.id.nav_tags:
-                        viewPager.setCurrentItem(4);
-                        break;
+                int itemId = item.getItemId();
+                if (itemId == R.id.nav_settings) {
+                    viewPager.setCurrentItem(0);
+                } else if (itemId == R.id.nav_profile) {
+                    viewPager.setCurrentItem(1);
+                } else if (itemId == R.id.nav_main) {
+                    viewPager.setCurrentItem(2);
+                } else if (itemId == R.id.nav_matches) {
+                    viewPager.setCurrentItem(3);
+                } else if (itemId == R.id.nav_tags) {
+                    viewPager.setCurrentItem(4);
                 }
                 return true;
             }
