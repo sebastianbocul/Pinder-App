@@ -1,10 +1,7 @@
 package com.pinder.app
 
-import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
-import android.provider.Settings
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,23 +10,10 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
-import com.pinder.app.util.LocationPermission
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseAuth.AuthStateListener
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.ValueEventListener
-import com.pinder.app.util.Resource.Status.*
+import com.pinder.app.util.Resource.Status.SUCCESS
+import com.pinder.app.util.StartScreen
 import com.pinder.app.viewmodels.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import io.reactivex.rxjava3.core.Scheduler
-import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.schedulers.Schedulers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
-import java.util.*
 import javax.inject.Inject
 
 /**
@@ -45,9 +29,6 @@ class SplashFragment : Fragment() {
     private var mParam2: String? = null
     private var logo: ImageView? = null
     private var logoLayout: LinearLayout? = null
-    private var firebaseAuthStateListener: AuthStateListener? = null
-    private var mAuth: FirebaseAuth? = null
-    private val TAG = "SplashFragment"
 
     @Inject
     lateinit var authViewModel: AuthViewModel
@@ -69,80 +50,33 @@ class SplashFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setObjectsById()
-        mAuth = FirebaseAuth.getInstance()
-        authStateListener()
-        setObjectsById()
         val anim = AnimationUtils.loadAnimation(context, R.anim.rotate)
         anim.repeatCount = Animation.INFINITE
         logo!!.startAnimation(anim)
+        openNextScreen()
     }
 
-    private fun authStateListener() {
-        firebaseAuthStateListener = AuthStateListener {
-            val user = FirebaseAuth.getInstance().currentUser
-            Log.d(TAG, "USER : $user");
-            if (user != null) {
-                Log.d(TAG, "USER!=NULL");
-                authViewModel.fetchUserData().observe(viewLifecycleOwner, Observer {
-                    if (it != null) {
-                        Log.d(TAG, "HANDLER");
-                        Log.d(TAG, "OBSERVER HANDLER it: ${it.status}")
-                        Log.d(TAG, "OBSERVER HANDLER it: ${it.data}")
-                        when (it.status) {
-                            SUCCESS -> {
-                                val animScale = AnimationUtils.loadAnimation(context, R.anim.scale)
-                                logoLayout!!.startAnimation(animScale)
-                                val handler = Handler()
-                                handler.postDelayed({
-                                    logoLayout!!.visibility = View.GONE
-                                    logoLayout!!.clearAnimation()
-                                    Log.d(TAG, "SUCCESS");
-                                    if (it.data!!) {
-                                        if (LocationPermission.isGranted(requireActivity())) {
-                                            val intent = Intent(activity, MainFragmentManager::class.java)
-                                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                            startActivity(intent)
-                                        } else {
-                                            val requestLocationActivity = Intent(activity, RequestLocationPermissionActivity::class.java)
-                                            requestLocationActivity.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                            startActivity(requestLocationActivity)
-                                        }
-                                    } else {
-                                        requireActivity().supportFragmentManager.beginTransaction().replace(R.id.start_fragment_container, LoginFragment()).commit()
-                                    }
-                                }, 300)
-                            }
-                            ERROR -> {
-                                Log.d(TAG, "ERROR");
-                            }
-                            LOADING -> {
-                                Log.d(TAG, "LOADING");
-                            }
-                            EMPTY -> {
-                                Log.d(TAG, "EMPTY");
-                            }
-                        }
-
-                    }
-                })
-
-            }
+    private fun openNextScreen() {
+        if (!authViewModel.isSignedIn()) return
+        authViewModel.fetchUserData().observe(viewLifecycleOwner) { hasProfile ->
+            if (hasProfile.status != SUCCESS) return@observe
+            logoLayout!!.startAnimation(AnimationUtils.loadAnimation(context, R.anim.scale))
+            Handler().postDelayed({
+                val activity = activity ?: return@postDelayed
+                logoLayout!!.visibility = View.GONE
+                logoLayout!!.clearAnimation()
+                if (hasProfile.data!!) {
+                    StartScreen.open(activity)
+                } else {
+                    activity.supportFragmentManager.beginTransaction().replace(R.id.start_fragment_container, LoginFragment()).commit()
+                }
+            }, 300)
         }
     }
 
     private fun setObjectsById() {
         logo = requireView().findViewById(R.id.bigLogo)
         logoLayout = requireView().findViewById(R.id.logoLayout)
-    }
-
-    override fun onStart() {
-        super.onStart()
-        mAuth!!.addAuthStateListener(firebaseAuthStateListener!!)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        mAuth!!.removeAuthStateListener(firebaseAuthStateListener!!)
     }
 
     companion object {
