@@ -8,13 +8,16 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.facebook.login.LoginManager
-import com.google.firebase.auth.FirebaseAuth
 import com.pinder.app.util.PaintText
 import com.pinder.app.utils.BuildVariantsHelper
+import com.pinder.app.viewmodels.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class RegistrationActivity : AppCompatActivity() {
+    @Inject
+    lateinit var authViewModel: AuthViewModel
     private var logoTextView: TextView? = null;
     private var registerType: String? = null
     private var fragment: Fragment? = null
@@ -28,25 +31,20 @@ class RegistrationActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) {
             // The account exists already, but without a profile
             if (registerType == "external" || registerType == "phone") {
-                deleteUser()
-                logoutUser()
+                cancelRegistration()
             }
             finish()
         }
         when (registerType) {
             "email" -> {
-                fragment = RegistrationEmailFragment()
+                fragment = RegistrationFragment.newInstance(true)
             }
-            "phone" -> {
-                fragment = RegistrationPhoneFragment()
-            }
-            "external" -> {
-                fragment = RegistrationExternalFragment()
+            "phone", "external" -> {
+                fragment = RegistrationFragment.newInstance(false)
             }
         }
         if (fragment == null) {
-            deleteUser()
-            logoutUser()
+            cancelRegistration()
         } else {
             supportFragmentManager
                     .beginTransaction()
@@ -64,14 +62,8 @@ class RegistrationActivity : AppCompatActivity() {
         }
     }
 
-    private fun deleteUser() {
-        val user = FirebaseAuth.getInstance().currentUser
-        user!!.delete()
-                .addOnCompleteListener { }
-    }
-
-    fun logoutUser() {
-        FirebaseAuth.getInstance().signOut()
+    private fun cancelRegistration() {
+        authViewModel.cancelRegistration()
         LoginManager.getInstance().logOut()
     }
 }

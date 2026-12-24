@@ -1,7 +1,5 @@
 package com.pinder.app.di;
 
-import android.content.Context;
-
 import com.pinder.app.persistance.AuthFirebase;
 import com.pinder.app.repository.AuthRepository;
 import com.pinder.app.viewmodels.AuthViewModel;
@@ -12,15 +10,14 @@ import dagger.Module;
 import dagger.Provides;
 import dagger.hilt.InstallIn;
 import dagger.hilt.components.SingletonComponent;
-import dagger.hilt.android.qualifiers.ApplicationContext;
 
 @Module
 @InstallIn(SingletonComponent.class)
 class AuthModules {
     @Singleton
     @Provides
-    public static AuthFirebase authFirebase(@ApplicationContext Context context) {
-        return new AuthFirebase(context);
+    public static AuthFirebase authFirebase() {
+        return new AuthFirebase();
     }
 
     @Singleton

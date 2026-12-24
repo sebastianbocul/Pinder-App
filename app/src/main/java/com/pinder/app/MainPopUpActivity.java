@@ -12,12 +12,10 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
-import com.google.firebase.database.DatabaseReference;
 import com.pinder.app.models.Card;
 
 public class MainPopUpActivity extends AppCompatActivity {
     private ImageView profileImage;
-    private DatabaseReference db;
     private LinearLayout linearLayout;
     private TextView nameTextView;
 

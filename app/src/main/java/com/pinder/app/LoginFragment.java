@@ -33,48 +33,28 @@ import com.facebook.FacebookException;
 import com.facebook.appevents.AppEventsLogger;
 import com.facebook.login.LoginManager;
 import com.facebook.login.LoginResult;
-import com.pinder.app.util.LocationPermission;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.ApiException;
-import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.AuthCredential;
-import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FacebookAuthProvider;
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-import com.pinder.app.persistance.MainFirebase;
-import com.pinder.app.persistance.MatchesFirebase;
-import com.pinder.app.persistance.PopularTagsFirebase;
-import com.pinder.app.persistance.ProfileFirebase;
-import com.pinder.app.persistance.SettingsFirebase;
-import com.pinder.app.persistance.TagsFirebase;
-import com.pinder.app.repository.MainRepository;
-import com.pinder.app.repository.MatchesRepository;
-import com.pinder.app.repository.PopularTagsRepository;
-import com.pinder.app.repository.ProfileRepository;
-import com.pinder.app.repository.SettingsRepository;
-import com.pinder.app.repository.TagsRepository;
 import com.pinder.app.ui.dialogs.PrivacyDialog;
 import com.pinder.app.ui.dialogs.TermsDialog;
 import com.pinder.app.util.ExpandCollapseView;
 import com.pinder.app.util.PaintText;
+import com.pinder.app.util.Resource;
+import com.pinder.app.util.StartScreen;
 import com.pinder.app.utils.BuildVariantsHelper;
 import com.pinder.app.viewmodels.AuthViewModel;
 
@@ -110,8 +90,6 @@ public class LoginFragment extends Fragment {
     private Button mLogin;
     private int RC_SIGN_IN = 1001;
     private EditText mEmail, mPassword;
-    private FirebaseAuth mAuth;
-    private FirebaseAuth.AuthStateListener firebaseAuthStateListener;
     private TextView regulationsTextView, registerTextView;
     private LinearLayout myLayout;
     private Button continueFacebook, continueGoogle;
@@ -171,7 +149,6 @@ public class LoginFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         setObjectsById();
-        mAuth = FirebaseAuth.getInstance();
         AppEventsLogger.activateApp(application);
         callbackManager = CallbackManager.Factory.create();
         setOnClickListeners();
@@ -180,9 +157,13 @@ public class LoginFragment extends Fragment {
         prepareGoogleSignIn();
         setRegulationsClickable();
         setRegisterClickable();
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         myLayout.setVisibility(View.VISIBLE);
-        authStateListener();
+        authViewModel.getSignInResult().observe(getViewLifecycleOwner(), event -> {
+            Resource<Boolean> result = event.getContentIfNotHandled();
+            if (result != null) {
+                showSignInResult(result);
+            }
+        });
         BuildVariantsHelper.showLayout(getView().findViewById(R.id.continue_email_layout));
     }
 
@@ -262,15 +243,12 @@ public class LoginFragment extends Fragment {
         });
         sendPhoneAuth.setOnClickListener(v -> {
             String phoneNumber = phoneEditText.getText().toString().trim();
-            // Configure faking the auto-retrieval with the whitelisted numbers.
-//            FirebaseAuthSettings firebaseAuthSettings = mAuth.getFirebaseAuthSettings();
-//            firebaseAuthSettings.setAutoRetrievedSmsCodeForPhoneNumber("+48790712419", "123123");
             if (phoneNumber.length() == 0) {
                 return;
             }
             Log.d("PhoneAuth", "onButtonClicked");
             PhoneAuthOptions options =
-                    PhoneAuthOptions.newBuilder(mAuth)
+                    PhoneAuthOptions.newBuilder()
                             .setPhoneNumber(phoneNumber)       // Phone number to verify
                             .setTimeout(60L, TimeUnit.SECONDS) // Timeout and unit
                             .setActivity(getActivity())                 // Activity (for callback binding)
@@ -288,46 +266,29 @@ public class LoginFragment extends Fragment {
         });
     }
 
-    private void authStateListener() {
-        firebaseAuthStateListener = new FirebaseAuth.AuthStateListener() {
-            @Override
-            public void onAuthStateChanged(@NonNull FirebaseAuth firebaseAuth) {
-                final FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-                if (user != null) {
-                    DatabaseReference dr = FirebaseDatabase.getInstance().getReference().child("Users").child(user.getUid());
-                    dr.addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                            Intent intent;
-                            final Handler handler = new Handler();
-                            if (dataSnapshot.exists()) {
-                                Log.d(TAG,"USER ID : " + user.getUid());
-                                if (LocationPermission.isGranted(getActivity())) {
-                                    intent = new Intent(getActivity(), MainFragmentManager.class);
-                                } else {
-                                    intent = new Intent(getActivity(), RequestLocationPermissionActivity.class);
-                                }
-                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                            } else {
-                                intent = new Intent(getActivity(), RegistrationActivity.class);
-                                intent.putExtra("register_type", registerProvider);
-                            }
-                            handler.postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    disableProgressBars();
-                                    startActivity(intent);
-                                }
-                            }, 300);
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError databaseError) {
-                        }
-                    });
-                }
+    private void showSignInResult(Resource<Boolean> result) {
+        if (result.status == Resource.Status.ERROR) {
+            Toast.makeText(getActivity(), result.message, Toast.LENGTH_SHORT).show();
+            LoginManager.getInstance().logOut();
+            disableProgressBars();
+            return;
+        }
+        if (!authViewModel.isSignedIn()) return;
+        new Handler().postDelayed(() -> {
+            if (getActivity() == null) return;
+            disableProgressBars();
+            if (result.data) {
+                StartScreen.open(getActivity());
+            } else {
+                openRegistration(registerProvider);
             }
-        };
+        }, 300);
+    }
+
+    private void openRegistration(String provider) {
+        Intent intent = new Intent(getActivity(), RegistrationActivity.class);
+        intent.putExtra("register_type", provider);
+        startActivity(intent);
     }
 
     private void clearNotifications() {
@@ -398,10 +359,7 @@ public class LoginFragment extends Fragment {
         ClickableSpan clickableSpan = new ClickableSpan() {
             @Override
             public void onClick(@NonNull View widget) {
-                registerProvider = "email";
-                Intent intent = new Intent(getActivity(), RegistrationActivity.class);
-                intent.putExtra("register_type", registerProvider);
-                startActivity(intent);
+                openRegistration("email");
             }
         };
         ss.setSpan(clickableSpan, 27, 31, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -474,61 +432,37 @@ public class LoginFragment extends Fragment {
     private void handlePhoneAuth(PhoneAuthCredential credential) {
         progressBarPhone.setVisibility(View.VISIBLE);
         registerProvider = "phone";
-        authCredentials(credential);
+        authViewModel.signIn(credential);
     }
 
     private void handleEmailAuth(String email, String password) {
         progressBarEmail.setVisibility(View.VISIBLE);
-        registerProvider = "email";
+        // The email form creates an account, and here it exists already
+        registerProvider = "external";
         AuthCredential credential = EmailAuthProvider.getCredential(email, password);
-        authCredentials(credential);
+        authViewModel.signIn(credential);
     }
 
     private void handleFacebookAuth(AccessToken token) {
         progressBarFacebook.setVisibility(View.VISIBLE);
         registerProvider = "external";
         AuthCredential credential = FacebookAuthProvider.getCredential(token.getToken());
-        authCredentials(credential);
+        authViewModel.signIn(credential);
     }
 
     private void handleGoogleAuth(GoogleSignInAccount account) {
         progressBarGoogle.setVisibility(View.VISIBLE);
         registerProvider = "external";
         AuthCredential authCredential = GoogleAuthProvider.getCredential(account.getIdToken(), null);
-        authCredentials(authCredential);
-    }
-
-    private void authCredentials(AuthCredential credential) {
-        Log.d(TAG, "linkWithCredential: credential" + credential);
-        mAuth = FirebaseAuth.getInstance();
-        mAuth.signInWithCredential(credential)
-                .addOnCompleteListener(getActivity(), new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-                            Log.d(TAG, "linkWithCredential: SUCCESS" + credential);
-                            FirebaseUser user = task.getResult().getUser();
-                        } else {
-                            Log.w("myLog", "linkWithCredential:failure", task.getException());
-                            Toast.makeText(getActivity(), "Authentication failed.",
-                                    Toast.LENGTH_SHORT).show();
-                            LoginManager.getInstance().logOut();
-                            disableProgressBars();
-                        }
-                    }
-                });
+        authViewModel.signIn(authCredential);
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        mAuth.addAuthStateListener(firebaseAuthStateListener);
-    }
-
-    @Override
-    public void onStop() {
-        super.onStop();
-        mAuth.removeAuthStateListener(firebaseAuthStateListener);
+        if (authViewModel.isSignedIn()) {
+            authViewModel.checkProfile();
+        }
     }
 
     @Override

@@ -113,8 +113,8 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Current build tools, working unit tests and continuous integration
 - [x] Chat moved to MVVM
 - [x] Current Firebase, AdMob and Facebook SDKs, `targetSdk` 36 (Android 7 or newer)
+- [x] Screens reach Firebase data and accounts only through ViewModels
 - [ ] Send push notifications from a backend; the app can currently only receive them
-- [ ] Move the remaining direct Firebase calls out of activities and fragments
 
 ## Links and contact
 
