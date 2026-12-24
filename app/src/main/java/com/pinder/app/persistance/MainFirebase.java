@@ -1,16 +1,11 @@
 package com.pinder.app.persistance;
 
-import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Address;
-import android.location.Geocoder;
-import android.location.Location;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,12 +17,7 @@ import com.firebase.geofire.GeoFire;
 import com.firebase.geofire.GeoLocation;
 import com.firebase.geofire.GeoQuery;
 import com.firebase.geofire.GeoQueryEventListener;
-import com.pinder.app.util.LocationPermission;
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -36,23 +26,20 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.messaging.FirebaseMessaging;
-import com.pinder.app.MainPopUpActivity;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.TagsObject;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
-import com.pinder.app.util.ApproximateLocation;
 import com.pinder.app.util.Constants;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.GeoFireLocation;
 import com.pinder.app.util.MultiTaskHandler;
 import com.pinder.app.util.Resource;
 import com.pinder.app.util.StringDateToAge;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
@@ -80,13 +67,17 @@ public class MainFirebase {
     private String mUID;
     private final ArrayList<String> usersIdLikesMe = new ArrayList<>();
 
-    public MainFirebase(Context context) {
+    private final MutableLiveData<Event<Card>> newMatch = new MutableLiveData<>();
+    private final DeviceLocation deviceLocation;
+
+    public MainFirebase(Context context, DeviceLocation deviceLocation) {
         this.context = context;
+        this.deviceLocation = deviceLocation;
     }
 
     public void fetchDataOrUpdateLocationAndFetchData() {
         if (myLoc == null) {
-            updateLocation(context);
+            updateLocation();
         } else {
             updateMyTagsAndPreferences();
         }
@@ -429,7 +420,7 @@ public class MainFirebase {
         return fetchUsersInRangeSingleObs;
     }
 
-    public void isConnectionMatch(Card obj, Context con) {
+    public void like(Card obj) {
         String userId = obj.getUserId();
         String currentUID = FirebaseAuth.getInstance().getCurrentUser().getUid();
         DatabaseReference usersDatabaseReference = FirebaseDatabase.getInstance().getReference().child("Users");
@@ -439,17 +430,13 @@ public class MainFirebase {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 if (dataSnapshot.exists()) {
-                    Toast.makeText(con, "New connection!", Toast.LENGTH_LONG).show();
                     String key = FirebaseDatabase.getInstance().getReference().child("Chat").push().getKey();
                     FirebaseDatabase.getInstance().getReference().updateChildren(matchUpdates(currentUID, userId, key, obj.getMutualTagsMap()), (error, reference) -> {
                         if (error != null) {
-                            Log.e(TAG, "isConnectionMatch: " + error);
+                            Log.e(TAG, "like: " + error);
                         }
                     });
-                    //popactivity when matched
-                    Intent i = new Intent(con, MainPopUpActivity.class);
-                    i.putExtra("matchUser", obj);
-                    con.startActivity(i);
+                    newMatch.setValue(new Event<>(obj));
                 }
             }
 
@@ -483,7 +470,7 @@ public class MainFirebase {
                 .addOnFailureListener(e -> Log.w(TAG, "updateToken: ", e));
     }
 
-    public void checkUserStatus(Context context) {
+    public void checkUserStatus() {
         FirebaseAuth mAuth = FirebaseAuth.getInstance();
         FirebaseUser user = mAuth.getCurrentUser();
         if (user != null) {
@@ -493,7 +480,7 @@ public class MainFirebase {
         }
     }
 
-    public void onLeftCardExit(Card dataObject) {
+    public void dislike(Card dataObject) {
         FirebaseAuth mAuth = FirebaseAuth.getInstance();
         String currentUID = mAuth.getCurrentUser().getUid();
         DatabaseReference usersDb = FirebaseDatabase.getInstance().getReference().child("Users");
@@ -501,59 +488,37 @@ public class MainFirebase {
         usersDb.child(userId).child("connections").child("nope").child(currentUID).setValue(true);
     }
 
-    public void updateLocation(Context context) {
-        FirebaseAuth mAuth = FirebaseAuth.getInstance();
-        DatabaseReference usersDb;
-        String currentUID = mAuth.getCurrentUser().getUid();
-        usersDb = FirebaseDatabase.getInstance().getReference().child("Users");
-        DatabaseReference myRef = usersDb.child(currentUID).child("location");
-        //geofire
-        DatabaseReference geofire = FirebaseDatabase.getInstance().getReference().child("Geofire");
-        DatabaseReference geofireUser = geofire.child(currentUID);
-        FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context);
-        if (!LocationPermission.isGranted(context)) {
-            LocationPermission.request((Activity) context);
-        }
-        fusedLocationProviderClient.getLastLocation().addOnCompleteListener(new OnCompleteListener<Location>() {
-            @Override
-            public void onComplete(@NonNull Task<Location> task) {
-                Location location = task.getResult();
-                Log.d("updateLocation", "location: " + location);
-                if (location != null) {
-                    myLoc = ApproximateLocation.round(location.getLatitude(), location.getLongitude());
-                    new GeoFire(geofire).setLocation(currentUID, new GeoLocation(myLoc.latitude, myLoc.longitude), (key, error) -> {
-                    });
-                    myRef.updateChildren(locationUpdates(myLoc, findPlace(context, location)));
-                    updateMyTagsAndPreferences();
-                } else {
-                    geofireUser.child("l").addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            if (snapshot.exists()) {
-                                Log.d("updateLocation", "onDataChange: " + snapshot);
-                                Log.d("updateLocation", "onDataChange: " + snapshot.getKey());
-                                myLoc = GeoFireLocation.toLatLng(snapshot);
-                                updateMyTagsAndPreferences();
-                            }
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                        }
-                    });
-                }
+    private void updateLocation() {
+        String currentUID = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        DatabaseReference database = FirebaseDatabase.getInstance().getReference();
+        deviceLocation.getLastLocation((area, place) -> {
+            if (area == null) {
+                useSavedLocation(database.child("Geofire").child(currentUID).child("l"));
+                return;
             }
+            myLoc = area;
+            new GeoFire(database.child("Geofire")).setLocation(currentUID, new GeoLocation(area.latitude, area.longitude), (key, error) -> {
+            });
+            database.child("Users").child(currentUID).child("location").updateChildren(locationUpdates(area, place));
+            updateMyTagsAndPreferences();
         });
     }
-    @Nullable
-    private static Address findPlace(Context context, Location location) {
-        try {
-            List<Address> places = new Geocoder(context, Locale.getDefault()).getFromLocation(location.getLatitude(), location.getLongitude(), 1);
-            return places == null || places.isEmpty() ? null : places.get(0);
-        } catch (IOException e) {
-            Log.w(TAG, "findPlace: ", e);
-            return null;
-        }
+
+    private void useSavedLocation(DatabaseReference savedLocation) {
+        savedLocation.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    myLoc = GeoFireLocation.toLatLng(snapshot);
+                    updateMyTagsAndPreferences();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "useSavedLocation: " + error);
+            }
+        });
     }
 
     static Map<String, Object> locationUpdates(LatLng area, @Nullable Address place) {
@@ -570,6 +535,11 @@ public class MainFirebase {
     public String getSortByDistance(){
         return sortByDistance;
     }
+
+    public LiveData<Event<Card>> getNewMatch() {
+        return newMatch;
+    }
+
     public LiveData<Resource<ArrayList<Card>>> getCardsArrayLD() {
         return cardsArrayLD;
     }

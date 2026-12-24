@@ -1,5 +1,6 @@
 package com.pinder.app.di;
 import android.content.Context;
+import com.pinder.app.persistance.DeviceLocation;
 import com.pinder.app.persistance.MainFirebase;
 import com.pinder.app.repository.MainRepository;
 import com.pinder.app.viewmodels.MainViewModel;
@@ -16,7 +17,7 @@ class MainModules {
     @ActivityRetainedScoped
     @Provides
     public static MainFirebase mainFirebase(@ApplicationContext Context context) {
-        return new MainFirebase(context);
+        return new MainFirebase(context, new DeviceLocation(context));
     }
     @ActivityRetainedScoped
     @Provides

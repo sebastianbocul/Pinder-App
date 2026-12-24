@@ -1,6 +1,5 @@
 package com.pinder.app.viewmodels;
 
-import android.content.Context;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
@@ -10,6 +9,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.pinder.app.models.Card;
 import com.pinder.app.repository.MainRepository;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 
 import java.util.ArrayList;
@@ -55,8 +55,8 @@ public class MainViewModel extends ViewModel {
         mainRepository.fetchDataOrUpdateLocationAndFetchData();
     }
 
-    public void isConnectionMatch(Card obj, Context con) {
-        mainRepository.isConnectionMatch(obj, con);
+    public void like(Card card) {
+        mainRepository.like(card);
     }
 
     public void removeFirstObjectInAdapter() {
@@ -70,15 +70,19 @@ public class MainViewModel extends ViewModel {
         }
     }
 
+    public LiveData<Event<Card>> getNewMatch() {
+        return mainRepository.getNewMatch();
+    }
+
     public void updateToken() {
         mainRepository.updateToken();
     }
 
-    public void checkUserStatus(Context context) {
-        mainRepository.checkUserStatus(context);
+    public void checkUserStatus() {
+        mainRepository.checkUserStatus();
     }
 
-    public void onLeftCardExit(Card dataObject) {
-        mainRepository.onLeftCardExit(dataObject);
+    public void dislike(Card card) {
+        mainRepository.dislike(card);
     }
 }

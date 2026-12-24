@@ -23,6 +23,7 @@ import com.pinder.app.R;
 import com.pinder.app.adapters.ImageAdapter;
 import com.pinder.app.persistance.ProfileFirebase;
 import com.pinder.app.util.Resource;
+import com.pinder.app.models.ProfileMessage;
 import com.pinder.app.viewmodels.ProfileViewModel;
 
 import javax.inject.Inject;
@@ -162,7 +163,28 @@ public class ProfileFragment extends Fragment {
         });
     }
 
+    private static String getText(ProfileMessage message) {
+        switch (message) {
+            case IMAGE_ADDED:
+                return "Upload successful";
+            case IMAGE_NOT_ADDED:
+                return "Upload unsuccessful";
+            case IMAGE_DELETED:
+                return "File deleted successfully";
+            case PROFILE_PICTURE_CHANGED:
+                return "Profile picture has been changed";
+            default:
+                return "Uh-oh, an error occurred!";
+        }
+    }
+
     private void setObservers() {
+        profileViewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
+            ProfileMessage message = event.getContentIfNotHandled();
+            if (message != null) {
+                Toast.makeText(getContext(), getText(message), Toast.LENGTH_SHORT).show();
+            }
+        });
         profileViewModel.getShowProgressBar().observe(getActivity(), new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean aBoolean) {
@@ -212,14 +234,14 @@ public class ProfileFragment extends Fragment {
 
     private void setDefaultPicture() {
         if (viewPager.getAdapter().getCount() != 0) {
-            profileViewModel.setDefault(getContext());
+            profileViewModel.setDefault();
         } else
             Toast.makeText(getContext(), "Add images first!", Toast.LENGTH_SHORT).show();
     }
 
     private void deleteImage() {
         if (viewPager.getAdapter().getCount() != 0) {
-            profileViewModel.deleteImage(getActivity());
+            profileViewModel.deleteImage();
         } else
             Toast.makeText(getContext(), "Add images first!", Toast.LENGTH_SHORT).show();
     }
@@ -233,7 +255,7 @@ public class ProfileFragment extends Fragment {
             Toast.makeText(getContext(), "Uploading image...", Toast.LENGTH_SHORT).show();
         }
         if (resultUri != null) {
-            profileViewModel.addImage(getActivity(), resultUri);
+            profileViewModel.addImage(resultUri);
         } else {
             return;
         }

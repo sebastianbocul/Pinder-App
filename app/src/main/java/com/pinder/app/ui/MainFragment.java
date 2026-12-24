@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.lorentzos.flingswipe.SwipeFlingAdapterView;
 import com.pinder.app.MainFragmentManager;
+import com.pinder.app.MainPopUpActivity;
 import com.pinder.app.R;
 import com.pinder.app.UsersProfilesActivity;
 import com.pinder.app.adapters.CardsAdapter;
@@ -117,7 +118,7 @@ public class MainFragment extends Fragment {
         progressBar = getView().findViewById(R.id.progress_bar);
         linearLayoutBottom = getView().findViewById(R.id.linear_layout_bottom);
         mainViewModel.fetchDataOrUpdateLocationAndFetchData();
-        mainViewModel.checkUserStatus(getActivity());
+        mainViewModel.checkUserStatus();
         mainViewModel.updateToken();
         setAdapters();
         setObservers();
@@ -132,6 +133,12 @@ public class MainFragment extends Fragment {
     }
 
     private void setObservers() {
+        mainViewModel.getNewMatch().observe(getViewLifecycleOwner(), event -> {
+            Card match = event.getContentIfNotHandled();
+            if (match != null) {
+                showNewMatch(match);
+            }
+        });
         mainViewModel.getCardsArrayLD().observe(getViewLifecycleOwner(), new Observer<Resource<ArrayList<Card>>>() {
             @Override
             public void onChanged(Resource<ArrayList<Card>> cards) {
@@ -181,6 +188,13 @@ public class MainFragment extends Fragment {
         });
     }
 
+    private void showNewMatch(Card match) {
+        Toast.makeText(getContext(), "New connection!", Toast.LENGTH_LONG).show();
+        Intent intent = new Intent(getContext(), MainPopUpActivity.class);
+        intent.putExtra("matchUser", match);
+        startActivity(intent);
+    }
+
     private void setButtonListeners() {
         likeButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -213,14 +227,14 @@ public class MainFragment extends Fragment {
                 //Do something on the left!
                 //You also have access to the original object.
                 //If you want to use it just cast it (String) dataObject
-                mainViewModel.onLeftCardExit((Card) dataObject);
+                mainViewModel.dislike((Card) dataObject);
                 Toast.makeText(getContext(), "Disliked!", Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onRightCardExit(Object dataObject) {
                 Toast.makeText(getContext(), "Liked!", Toast.LENGTH_SHORT).show();
-                displayAd(() -> mainViewModel.isConnectionMatch((Card) dataObject, requireContext()));
+                displayAd(() -> mainViewModel.like((Card) dataObject));
             }
 
             @Override
@@ -328,7 +342,7 @@ public class MainFragment extends Fragment {
     @Override
     public void onResume() {
         Log.d(TAG, "onResume: ");
-        mainViewModel.checkUserStatus(getActivity());
+        mainViewModel.checkUserStatus();
         super.onResume();
     }
 }

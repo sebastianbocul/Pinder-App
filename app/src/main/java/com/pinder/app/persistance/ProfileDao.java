@@ -1,6 +1,5 @@
 package com.pinder.app.persistance;
 
-import android.content.Context;
 import android.net.Uri;
 
 import androidx.lifecycle.MutableLiveData;
@@ -22,9 +21,9 @@ public interface ProfileDao {
 
     void saveUserInformation(String nameEdt, String descriptionEdt);
 
-    void deleteImage(Context context);
+    void deleteImage();
 
-    void setDefault(Context context);
+    void setDefault();
 
-    void addImage(Context context, Uri resultUri);
+    void addImage(Uri resultUri);
 }

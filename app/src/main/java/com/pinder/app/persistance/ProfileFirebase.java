@@ -7,11 +7,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.exifinterface.media.ExifInterface;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.google.android.gms.tasks.OnFailureListener;
@@ -25,6 +25,8 @@ import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
+import com.pinder.app.models.ProfileMessage;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 
 import java.io.ByteArrayOutputStream;
@@ -35,6 +37,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ProfileFirebase implements ProfileDao {
+    private final Context context;
+    private final MutableLiveData<Event<ProfileMessage>> message = new MutableLiveData<>();
     private FirebaseAuth mAuth = FirebaseAuth.getInstance();
     private String userId = mAuth.getCurrentUser().getUid();
     private DatabaseReference mImageDatabase = FirebaseDatabase.getInstance().getReference().child("Users").child(userId).child("images");
@@ -46,7 +50,8 @@ public class ProfileFirebase implements ProfileDao {
     private MutableLiveData<Integer> imagePosition = new MutableLiveData<>();
     private MutableLiveData<Boolean> showProgressBar = new MutableLiveData<>(false);
 
-    public ProfileFirebase() {
+    public ProfileFirebase(Context context) {
+        this.context = context;
         Log.d("ProfileFirebase", "constructor: ");
         imagePosition.setValue(0);
         sortImagesDatabase();
@@ -127,7 +132,7 @@ public class ProfileFirebase implements ProfileDao {
         }
     }
 
-    public void deleteImage(Context context) {
+    public void deleteImage() {
         StorageReference filePath = FirebaseStorage.getInstance().getReference().child("images").child(userId);
         // Create a reference to the file to delete
         if (imageName.getValue() == null) {
@@ -138,13 +143,13 @@ public class ProfileFirebase implements ProfileDao {
         desertRef.delete().addOnSuccessListener(new OnSuccessListener<Void>() {
             @Override
             public void onSuccess(Void aVoid) {
-                Toast.makeText(context, "File deleted successfully", Toast.LENGTH_SHORT).show();
+                message.setValue(new Event<>(ProfileMessage.IMAGE_DELETED));
                 // File deleted successfully
             }
         }).addOnFailureListener(new OnFailureListener() {
             @Override
             public void onFailure(@NonNull Exception exception) {
-                Toast.makeText(context, "Uh-oh, an error occurred!", Toast.LENGTH_SHORT).show();
+                message.setValue(new Event<>(ProfileMessage.IMAGE_NOT_DELETED));
                 // Uh-oh, an error occurred!
             }
         });
@@ -174,7 +179,7 @@ public class ProfileFirebase implements ProfileDao {
     }
 
     @Override
-    public void setDefault(Context context) {
+    public void setDefault() {
         mImageDatabase.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
@@ -184,7 +189,7 @@ public class ProfileFirebase implements ProfileDao {
                 mImageDatabase.child("0").setValue(defaultBufor.getValue());
                 mImageDatabase.child(String.valueOf(imagePosition.getValue())).setValue(bufor.getValue());
                 mUserDatabase.child("profileImageUrl").setValue(defaultBufor.child("uri").getValue());
-                Toast.makeText(context, "Profile picture has been changed", Toast.LENGTH_SHORT).show();
+                message.setValue(new Event<>(ProfileMessage.PROFILE_PICTURE_CHANGED));
                 setImagePosition(0);
                 loadImages();
             }
@@ -196,7 +201,7 @@ public class ProfileFirebase implements ProfileDao {
     }
 
     @Override
-    public void addImage(Context context, Uri resultUri) {
+    public void addImage(Uri resultUri) {
         String imageStorageKey = mImageDatabase.push().getKey();
         StorageReference filePath = FirebaseStorage.getInstance().getReference().child("images").child(userId).child(imageStorageKey);
         Bitmap bitmap = null;
@@ -242,6 +247,11 @@ public class ProfileFirebase implements ProfileDao {
             e.printStackTrace();
         }
         bitmap = rotatedBitmap;
+        if (bitmap == null) {
+            showProgressBar.setValue(false);
+            message.setValue(new Event<>(ProfileMessage.IMAGE_NOT_ADDED));
+            return;
+        }
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.JPEG, 20, baos);
         byte[] data2 = baos.toByteArray();
@@ -249,6 +259,7 @@ public class ProfileFirebase implements ProfileDao {
         uploadTask.addOnFailureListener(new OnFailureListener() {
             @Override
             public void onFailure(@NonNull Exception e) {
+                message.setValue(new Event<>(ProfileMessage.IMAGE_NOT_ADDED));
                 showProgressBar.setValue(false);
             }
         });
@@ -270,7 +281,7 @@ public class ProfileFirebase implements ProfileDao {
                         imgInfo.put("name", imageStorageKey);
                         newImage.put((size), imgInfo);
                         mImageDatabase.updateChildren(newImage);
-                        Toast.makeText(context, "Upload successful", Toast.LENGTH_SHORT).show();
+                        message.setValue(new Event<>(ProfileMessage.IMAGE_ADDED));
                         loadImages();
                         getUserInfo();
                         showProgressBar.setValue(false);
@@ -279,7 +290,7 @@ public class ProfileFirebase implements ProfileDao {
                 }).addOnFailureListener(new OnFailureListener() {
                     @Override
                     public void onFailure(@NonNull Exception exception) {
-                        Toast.makeText(context, "Upload unsuccessful", Toast.LENGTH_SHORT).show();
+                        message.setValue(new Event<>(ProfileMessage.IMAGE_NOT_ADDED));
                         showProgressBar.setValue(false);
                         return;
                     }
@@ -349,6 +360,10 @@ public class ProfileFirebase implements ProfileDao {
             public void onCancelled(@NonNull DatabaseError databaseError) {
             }
         });
+    }
+
+    public LiveData<Event<ProfileMessage>> getMessage() {
+        return message;
     }
 
     public MutableLiveData<Boolean> getShowProgressBar() {
