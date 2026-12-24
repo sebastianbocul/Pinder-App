@@ -69,6 +69,9 @@ public class AddEditTagDialog extends AppCompatDialogFragment {
         mRadioGroup = view.findViewById(R.id.radioGroup);
         maxDistanceSeeker.setMinStartValue(1000);
         maxDistanceSeeker.apply();
+        ageRangeSeeker.setMinStartValue(18);
+        ageRangeSeeker.setMaxStartValue(99);
+        ageRangeSeeker.apply();
         String dialogTitle = "Add search tag";
         String possitiveButtonText = "add";
         //set data from tag
