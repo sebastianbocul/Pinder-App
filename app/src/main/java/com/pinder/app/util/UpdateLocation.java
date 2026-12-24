@@ -94,9 +94,7 @@ public class UpdateLocation {
                             if (snapshot.exists()) {
                                 Log.d("updateLocation", "onDataChange: " + snapshot);
                                 Log.d("updateLocation", "onDataChange: " + snapshot.getKey());
-                                double lon = (Double.parseDouble(snapshot.child("0").getValue().toString()));
-                                double lat = (Double.parseDouble(snapshot.child("1").getValue().toString()));
-                                loc = new LatLng(lat,lon);
+                                loc = GeoFireLocation.toLatLng(snapshot);
                                 locLiveData.postValue(loc);
                             }
                         }

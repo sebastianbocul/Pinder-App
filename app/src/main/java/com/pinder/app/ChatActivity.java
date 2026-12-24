@@ -68,10 +68,11 @@ public class ChatActivity extends AppCompatActivity {
         userNameTextView = findViewById(R.id.userName);
         mSendEditText = findViewById(R.id.message);
         mSendButton = findViewById(R.id.button_send);
+        // Messages can only be sent once the chat id is known
+        setSendingEnabled(false);
         matchId = getIntent().getExtras().getString("matchId");
         currentUserID = FirebaseAuth.getInstance().getCurrentUser().getUid();
         mDatabaseUserChat = FirebaseDatabase.getInstance().getReference().child("Users").child(currentUserID).child("connections").child("matches").child(matchId).child("ChatId");
-        mDatabaseChat = FirebaseDatabase.getInstance().getReference().child("Chat");
         mDatabaseUser = FirebaseDatabase.getInstance().getReference().child("Users");
         fillImagesAndName();
         if (getIntent().getExtras().getString("fromActivity") != null) {
@@ -157,6 +158,11 @@ public class ChatActivity extends AppCompatActivity {
         getChatId();
     }
 
+    private void setSendingEnabled(boolean enabled) {
+        mSendButton.setEnabled(enabled);
+        mSendButton.setAlpha(enabled ? 1f : 0.4f);
+    }
+
     private void sendMessage() {
         String sendMessageText = mSendEditText.getText().toString().trim();
         if (!sendMessageText.isEmpty()) {
@@ -195,9 +201,12 @@ public class ChatActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 if (dataSnapshot.exists()) {
                     chatId = dataSnapshot.getValue().toString();
-                    mDatabaseChat = mDatabaseChat.child(chatId);
+                    mDatabaseChat = FirebaseDatabase.getInstance().getReference().child("Chat").child(chatId);
                     getChatMessages();
+                } else {
+                    chatRoomExists = false;
                 }
+                setSendingEnabled(true);
             }
 
             @Override
