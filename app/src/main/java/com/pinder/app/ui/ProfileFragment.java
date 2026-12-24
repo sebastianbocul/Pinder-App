@@ -239,11 +239,26 @@ public class ProfileFragment extends Fragment {
         }
     }
 
+    // Called when another tab is selected
     @Override
-    public void onDetach() {
+    public void setUserVisibleHint(boolean isVisibleToUser) {
+        super.setUserVisibleHint(isVisibleToUser);
+        if (!isVisibleToUser) {
+            saveUserInformation();
+        }
+    }
+
+    // Called when the app goes to the background, which may be the last chance to save
+    @Override
+    public void onPause() {
+        saveUserInformation();
+        super.onPause();
+    }
+
+    private void saveUserInformation() {
+        if (getView() == null) return;
         String nameEdt = mNameField.getText().toString();
         String descriptionEdt = descriptionEditText.getText().toString().trim();
         profileViewModel.saveUserInformation(nameEdt, descriptionEdt);
-        super.onDetach();
     }
 }
