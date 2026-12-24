@@ -174,6 +174,6 @@ public class LocationActivity extends FragmentActivity implements OnMapReadyCall
     public void handleBackArrow() {
         ImageView backArrowImage = findViewById(R.id.back_arrow);
         BuildVariantsHelper.disableButton(backArrowImage);
-        backArrowImage.setOnClickListener(v -> onBackPressed());
+        backArrowImage.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
     }
 }

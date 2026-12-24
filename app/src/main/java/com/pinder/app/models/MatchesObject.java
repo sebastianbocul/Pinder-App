@@ -2,13 +2,10 @@ package com.pinder.app.models;
 
 import androidx.annotation.NonNull;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.ArrayList;
 import java.util.Objects;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class MatchesObject {
     private String userId;
     private String name;

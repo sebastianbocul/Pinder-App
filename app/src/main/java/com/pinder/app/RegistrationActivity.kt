@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.facebook.login.LoginManager
@@ -24,6 +25,14 @@ class RegistrationActivity : AppCompatActivity() {
         logoTextView = findViewById(R.id.logo_text_view)
         PaintText.paintLogo(logoTextView, "Pinder")
         handleBackArrow()
+        onBackPressedDispatcher.addCallback(this) {
+            // The account exists already, but without a profile
+            if (registerType == "external" || registerType == "phone") {
+                deleteUser()
+                logoutUser()
+            }
+            finish()
+        }
         when (registerType) {
             "email" -> {
                 fragment = RegistrationEmailFragment()
@@ -44,14 +53,6 @@ class RegistrationActivity : AppCompatActivity() {
                     .replace(R.id.register_frame, fragment!!)
                     .commit()
         }
-    }
-
-    override fun onBackPressed() {
-        if (registerType.equals("external") || registerType.equals("phone")) {
-            deleteUser()
-            logoutUser()
-        }
-        super.onBackPressed()
     }
 
     fun handleBackArrow() {

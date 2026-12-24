@@ -11,19 +11,22 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager.widget.ViewPager;
 
-import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.InterstitialAd;
+import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.initialization.InitializationStatus;
 import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.pinder.app.adapters.MainFragmentManagerPagerAdapter;
 import com.pinder.app.util.ExpandCollapseView;
@@ -43,7 +46,7 @@ public class MainFragmentManager extends AppCompatActivity {
     private FrameLayout adContainerView;
     private AdView adView;
     boolean mKeyboardVisible = false;
-    private InterstitialAd mFullScreenAd;
+    private InterstitialAd fullScreenAd;
 
     @RequiresApi(api = Build.VERSION_CODES.KITKAT_WATCH)
     @Override
@@ -61,8 +64,7 @@ public class MainFragmentManager extends AppCompatActivity {
                 fromActivity = getIntent().getExtras().getString("fromActivity");
             }
         }
-        Log.d(TAG, "  bottomNavigationView.getMaxItemCount(): " + bottomNavigationView.getMaxItemCount());
-        MainFragmentManagerPagerAdapter adapter = new MainFragmentManagerPagerAdapter(getSupportFragmentManager(), bottomNavigationView.getMaxItemCount());
+        MainFragmentManagerPagerAdapter adapter = new MainFragmentManagerPagerAdapter(getSupportFragmentManager(), bottomNavigationView.getMenu().size());
         viewPager.setAdapter(adapter);
         if (fromActivity.equals("chatActivity")) {
             viewPager.setCurrentItem(3);
@@ -124,7 +126,13 @@ public class MainFragmentManager extends AppCompatActivity {
 
         initAdmob();
         initAdaptiveAd();
-        initFullScreenAdd();
+        loadFullScreenAd();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                moveTaskToBack(true);
+            }
+        });
     }
     
 
@@ -150,13 +158,8 @@ public class MainFragmentManager extends AppCompatActivity {
     }
 
     private void loadBanner() {
-        // Create an ad request. Check your logcat output for the hashed device ID
-        // to get test ads on a physical device, e.g.,
-        // "Use AdRequest.Builder.addTestDevice("ABCDE0123") to get test ads on this
-        // device."
-        AdRequest adRequest =
-                new AdRequest.Builder().addTestDevice(AdRequest.DEVICE_ID_EMULATOR)
-                        .build();
+        // Emulators get test ads automatically
+        AdRequest adRequest = new AdRequest.Builder().build();
         AdSize adSize = getAdSize();
         // Step 4 - Set the adaptive ad size on the ad view.
         adView.setAdSize(adSize);
@@ -176,27 +179,43 @@ public class MainFragmentManager extends AppCompatActivity {
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, adWidth);
     }
 
-    private void initFullScreenAdd() {
-        mFullScreenAd = new InterstitialAd(this);
-        mFullScreenAd.setAdUnitId(getString(R.string.full_screen_ad));
-        mFullScreenAd.loadAd(new AdRequest.Builder().build());
-        mFullScreenAd.setAdListener(new AdListener() {
+    private void loadFullScreenAd() {
+        InterstitialAd.load(this, getString(R.string.full_screen_ad), new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
             @Override
-            public void onAdClosed() {
-                // Load the next interstitial.
-                mFullScreenAd.loadAd(new AdRequest.Builder().build());
+            public void onAdLoaded(@NonNull InterstitialAd ad) {
+                fullScreenAd = ad;
             }
         });
     }
 
-    public InterstitialAd getmFullScreenAd() {
-        return mFullScreenAd;
-    }
-
-    public void showFullScreenAd() {
-        if (mFullScreenAd != null) {
-            mFullScreenAd.show();
+    /**
+     * Shows a full screen ad if one is loaded.
+     *
+     * @param afterAd runs when the ad is closed, or at once when there is no ad to show
+     */
+    public void showFullScreenAd(Runnable afterAd) {
+        InterstitialAd ad = fullScreenAd;
+        // An ad can be shown only once
+        fullScreenAd = null;
+        if (ad == null) {
+            loadFullScreenAd();
+            afterAd.run();
+            return;
         }
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                loadFullScreenAd();
+                afterAd.run();
+            }
+
+            @Override
+            public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
+                loadFullScreenAd();
+                afterAd.run();
+            }
+        });
+        ad.show(this);
     }
 
     @Override
@@ -251,10 +270,6 @@ public class MainFragmentManager extends AppCompatActivity {
         super.onDestroy();
     }
 
-    @Override
-    public void onBackPressed() {
-        moveTaskToBack(true);
-    }
 }
 
 

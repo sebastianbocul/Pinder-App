@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -162,23 +163,21 @@ public class ChatActivity extends AppCompatActivity {
         mSendEditText.setText(null);
     }
 
-    @Override
-    public void onBackPressed() {
-        if (fromActivity.equals("notification")) {
-            Intent intent = new Intent(this, MainFragmentManager.class);
-            intent.putExtra("fromActivity", "chatActivity");
-            startActivity(intent);
-            finish();
-        } else {
-            super.onBackPressed();
-        }
-    }
-
     public void handleBackArrow() {
+        // Opened from a notification there is no screen to go back to
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(fromActivity.equals("notification")) {
+            @Override
+            public void handleOnBackPressed() {
+                Intent intent = new Intent(ChatActivity.this, MainFragmentManager.class);
+                intent.putExtra("fromActivity", "chatActivity");
+                startActivity(intent);
+                finish();
+            }
+        });
         backArrowImage = findViewById(R.id.back_arrow);
         BuildVariantsHelper.disableButton(backArrowImage);
         backArrowImage.setOnClickListener(v -> {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
         });
     }
 }
