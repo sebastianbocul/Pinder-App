@@ -9,16 +9,13 @@ class SharedPreferencesHelperTest {
 
     @Test
     fun nothingSaved_returnsDefaults() {
-        assertEquals("None", SharedPreferencesHelper.getCurrentUserID(fake.context))
         assertEquals("default", SharedPreferencesHelper.getCurrentProfilePicture(fake.context))
     }
 
     @Test
     fun savedValues_areReadBack() {
-        SharedPreferencesHelper.setCurrentUserID(fake.context, "adam")
         SharedPreferencesHelper.setCurrentProfilePicture(fake.context, "https://example.com/1.jpg")
 
-        assertEquals("adam", SharedPreferencesHelper.getCurrentUserID(fake.context))
         assertEquals("https://example.com/1.jpg", SharedPreferencesHelper.getCurrentProfilePicture(fake.context))
     }
 }

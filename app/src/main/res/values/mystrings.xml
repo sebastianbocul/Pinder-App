@@ -181,6 +181,9 @@
     <string name="look_quest">Heart quest</string>
     <string name="look_quest_no">Walk away</string>
     <string name="look_quest_yes">Invite to the party</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
     <string name="settings_report">Report a bug or an idea</string>
     <string name="settings_report_hint">What should be better?</string>
     <string name="settings_reported">Thank you, the message was sent</string>
@@ -208,6 +211,12 @@
     <string name="matches_new">New, say hi!</string>
     <string name="matches_messages">Messages</string>
     <string name="matches_my_message">You: %1$s</string>
+    <string name="notifications_question">Know when somebody writes?</string>
+    <string name="notifications_reason">You will get a notification about new messages and matches.</string>
+    <string name="notifications_turn_on">Turn on</string>
+    <string name="notifications_skip">Not now</string>
+    <string name="notifications_channel">Messages and matches</string>
+    <string name="notifications_match">You like each other. Say hi!</string>
     <string name="matches_unanswered">Waiting for your reply</string>
     <string name="chat_open_profile">Open profile</string>
     <string name="chat_message_hint">Message</string>

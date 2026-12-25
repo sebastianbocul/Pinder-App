@@ -86,8 +86,10 @@ class FirebaseAccountRepositoryTest {
     }
 
     @Test
-    fun signOut_endsTheSession() {
+    fun signOut_endsTheSession_andNotificationsOnThisPhone() {
+        firebase.set("Tokens/me/token", "token1")
         account.signOut()
+        assertFalse(firebase.exists("Tokens/me"))
         assertNull(firebase.auth.currentUser)
         assertTrue(firebase.exists("Users/me"))
     }

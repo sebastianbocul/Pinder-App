@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same as in Look.LINE, for windows before Compose draws in them -->
+    <!-- The same as in Look.CLOSER, for windows before Compose draws in them -->
     <color name="primary">#BF2039</color>
     <color name="background">#FFFAF5</color>
 

@@ -1,210 +1,133 @@
 package com.pinder.app.notifications
 
+import android.Manifest
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.Context
-import android.content.Intent
-import android.content.res.Resources
 import android.graphics.Bitmap
-import androidx.core.app.NotificationCompat
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.RequestManager
-import com.bumptech.glide.request.target.CustomTarget
-import com.google.firebase.messaging.RemoteMessage
-import com.pinder.app.AndroidVersion
 import com.pinder.app.BaseApplication
-import com.pinder.app.FakeFirebase
-import com.pinder.app.FakePreferences
-import com.pinder.app.PartialMock
-import com.pinder.app.anything
 import com.pinder.app.main.MainActivity
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
-import org.mockito.ArgumentMatchers.any
-import org.mockito.ArgumentMatchers.anyInt
-import org.mockito.ArgumentMatchers.anyString
-import org.mockito.ArgumentMatchers.eq
-import org.mockito.MockedStatic
-import org.mockito.Mockito.RETURNS_SELF
-import org.mockito.Mockito.doAnswer
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.mockConstruction
-import org.mockito.Mockito.mockStatic
-import org.mockito.Mockito.never
-import org.mockito.Mockito.verify
-import org.mockito.Mockito.`when` as whenever
-import org.mockito.Mockito.withSettings
+import com.pinder.app.main.Route
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
-/**
- * A message from another user, on phones before and since Android 8, which have separate code.
- */
+/** A message or a match, which comes when the app is closed. */
+@RunWith(RobolectricTestRunner::class)
 class NotificationsTest {
-    private val SENDER = "aB1cD2"
-    private lateinit var firebase: FakeFirebase
-    private val phone = FakePreferences()
-    private val manager = mock(NotificationManager::class.java)
-    private val context = mutableMapOf<String, Any?>()
-    private val data = mutableMapOf<String, String>()
-    private val openedWith = mutableMapOf<String, Any?>()
-    private val openedScreens = mutableListOf<Any?>()
-    private val titles = mutableListOf<Any?>()
-    private val mocks = mutableListOf<AutoCloseable>()
-    private var loadedPicture: String? = null
+    private val context: Application = RuntimeEnvironment.getApplication()
+    private val manager = context.getSystemService(NotificationManager::class.java)
+    private val pictures = mutableListOf<String>()
+    private var picture: Bitmap? = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    private val notifications = Notifications(context) {
+        pictures += it
+        picture
+    }
+    private val message = mapOf("sent" to "me", "user" to "aB1cD2", "title" to "Adam", "body" to "Hi", "profileImageUrl" to "https://example.com/adam.jpg")
 
-    @BeforeEach
+    @Before
     fun setup() {
-        firebase = FakeFirebase("me")
         BaseApplication.inForeground = false
-        data["sent"] = "me"
-        data["user"] = SENDER
-        data["title"] = "Adam"
-        data["body"] = "Hi"
-        data["profileImageUrl"] = "default"
-
-        val application = mock(Application::class.java)
-        whenever(application.resources).thenReturn(mock(Resources::class.java))
-        context["getApplicationContext"] = application
-        context["getApplication"] = application
-        context["getSystemService"] = manager
-        context["getSharedPreferences"] = phone.preferences
-
-        mocks.add(mockConstruction(Intent::class.java) { intent, call ->
-            openedScreens.add(call.arguments()[1])
-            doAnswer { openedWith.put(it.getArgument(0), it.getArgument(1)) }.`when`(intent).putExtra(anyString(), anyString())
-        })
-        mocks.add(mockStatic(PendingIntent::class.java))
-        mocks.add(mockConstruction(Notification.Builder::class.java, withSettings().defaultAnswer(RETURNS_SELF)) { builder, _ ->
-            doAnswer {
-                titles.add(it.getArgument(0))
-                builder
-            }.`when`(builder).setContentTitle(any())
-        })
-        mocks.add(mockConstruction(NotificationCompat.Builder::class.java, withSettings().defaultAnswer(RETURNS_SELF)) { builder, _ ->
-            doAnswer {
-                titles.add(it.getArgument(0))
-                builder
-            }.`when`(builder).setContentTitle(any())
-        })
-        val glide: MockedStatic<Glide> = mockStatic(Glide::class.java)
-        glide.`when`<Any> { Glide.with(any(Context::class.java)) }.thenAnswer { pictureLoader() }
-        mocks.add(glide)
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        shadowOf(manager).setNotificationsEnabled(true)
     }
 
-    @AfterEach
+    @After
     fun tearDown() {
-        for (mock in mocks) mock.close()
-        AndroidVersion.set(0)
-        firebase.close()
+        BaseApplication.inForeground = false
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = [24, 26, 36])
-    fun message_isShown_andOpensTheChat(androidVersion: Int) {
-        receive(androidVersion)
-
-        verify(manager).notify(eq(SENDER.hashCode()), any())
-        assertEquals(listOf("Adam"), titles)
-        assertEquals(listOf(MainActivity::class.java), openedScreens)
-        assertEquals(mapOf("matchId" to SENDER, "matchName" to "Adam", "matchImageUrl" to "default"), openedWith)
+    @Test
+    fun message_showsWhoWroteAndWhat() {
+        val shown = receive(message)!!
+        assertEquals("Adam", shown.title)
+        assertEquals("Hi", shown.text)
+        assertEquals(listOf("https://example.com/adam.jpg"), pictures)
+        assertNotNull(shown.getLargeIcon())
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = [24, 36])
-    fun pictureOfTheSender_isLoadedFirst(androidVersion: Int) {
-        data["profileImageUrl"] = "https://example.com/adam.jpg"
-        receive(androidVersion)
-
-        assertEquals("https://example.com/adam.jpg", loadedPicture)
-        verify(manager).notify(eq(SENDER.hashCode()), any())
+    @Test
+    fun match_hasATextFromTheApp() {
+        assertEquals("You like each other. Say hi!", receive(message - "body")!!.text)
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = [24, 36])
-    fun openApp_showsNoNotifications(androidVersion: Int) {
+    @Test
+    fun tap_opensTheChat() {
+        val intent = shadowOf(receive(message)!!.contentIntent).savedIntent
+        assertEquals(MainActivity::class.java.name, intent.component?.className)
+        assertEquals(Route.Chat("aB1cD2", "Adam", "https://example.com/adam.jpg"), Route.Chat.from(intent))
+    }
+
+    @Test
+    fun withoutAPhoto_nothingIsLoaded() {
+        assertNull(receive(message + ("profileImageUrl" to "default"))!!.getLargeIcon())
+        assertTrue(pictures.isEmpty())
+    }
+
+    @Test
+    fun photoWhichCannotBeLoaded_doesNotHideTheMessage() {
+        picture = null
+        assertEquals("Hi", receive(message)!!.text)
+    }
+
+    @Test
+    fun somebodyWithoutAName_isNotAnEmptyTitle() {
+        assertEquals("Pinder", receive(message + ("title" to ""))!!.title)
+    }
+
+    @Test
+    fun eachPerson_hasOneNotification() {
+        receive(message)
+        receive(message + ("body" to "Are you there?"))
+        receive(message + mapOf("user" to "a99999999999", "title" to "Ewa"))
+        assertEquals(2, shadowOf(manager).size())
+    }
+
+    @Test
+    fun channel_hasANameForTheSettingsOfThePhone() {
+        receive(message)
+        assertEquals(listOf("Messages and matches"), manager.notificationChannels.map { it.name })
+    }
+
+    @Test
+    fun openApp_showsNoNotifications() {
         BaseApplication.inForeground = true
-        receive(androidVersion)
-        nothingIsShown()
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = [24, 36])
-    fun messageForAnotherAccount_isNotShown(androidVersion: Int) {
-        data["sent"] = "ewa"
-        receive(androidVersion)
-        nothingIsShown()
+        assertNull(receive(message))
     }
 
     @Test
-    fun afterSigningOut_nothingIsShown() {
-        firebase.auth.signOut()
-        receive(36)
-        nothingIsShown()
+    fun messageForAnotherAccount_isNotShown() {
+        assertNull(receive(message + ("sent" to "ewa")))
+        assertNull(receive(message, myId = null))
     }
 
     @Test
-    fun myOwnMessage_isNotShown() {
-        phone.values["CURRENT_USERID"] = SENDER
-        receive(36)
-        nothingIsShown()
+    fun myOwnOrUnsignedMessage_isNotShown() {
+        assertNull(receive(message + ("user" to "me")))
+        assertNull(receive(message - "user"))
     }
 
     @Test
-    fun newerPhones_needAChannel() {
-        receive(36)
-        verify(manager).createNotificationChannel(any())
+    fun turnedOffNotifications_areNotShown() {
+        shadowOf(manager).setNotificationsEnabled(false)
+        assertNull(receive(message))
+        assertTrue(pictures.isEmpty())
     }
 
-    @Test
-    fun android8_needsAChannelToo() {
-        receive(26)
-        verify(manager).createNotificationChannel(any())
+    /** @return the newest notification */
+    private fun receive(data: Map<String, String>, myId: String? = "me"): Notification? {
+        notifications.received(data, myId)
+        return shadowOf(manager).allNotifications.lastOrNull()
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = ["abcdef", "a99999999999"])
-    fun anySenderId_isAccepted(sender: String) {
-        data["user"] = sender
-        receive(36)
-        verify(manager).notify(anyInt(), any())
-    }
-
-    private fun receive(androidVersion: Int) {
-        AndroidVersion.set(androidVersion)
-        val message = mock(RemoteMessage::class.java)
-        whenever(message.data).thenReturn(data)
-        // The service creates this object itself, so its Android methods have to be replaced on the way
-        val newer = if (androidVersion < 26) null else PartialMock.create(OreoAndAboveNotification::class.java, context, mock(Context::class.java))
-        mockConstruction(OreoAndAboveNotification::class.java) { created, _ ->
-            doAnswer { newer?.sendOAndAboveNotification(it.getArgument(0)) }.`when`(created).sendOAndAboveNotification(anything())
-        }.use {
-            PartialMock.create(FirebaseMessaging::class.java, context).onMessageReceived(message)
-        }
-    }
-
-    private fun nothingIsShown() {
-        verify(manager, never()).notify(anyInt(), any())
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun pictureLoader(): RequestManager {
-        val request = mock(RequestBuilder::class.java) as RequestBuilder<Bitmap>
-        whenever(request.load(anyString())).thenAnswer {
-            loadedPicture = it.getArgument(0)
-            request
-        }
-        whenever(request.into(any<CustomTarget<Bitmap>>())).thenAnswer {
-            it.getArgument<CustomTarget<Bitmap>>(0).onResourceReady(mock(Bitmap::class.java), null)
-            it.getArgument<CustomTarget<Bitmap>>(0)
-        }
-        val manager = mock(RequestManager::class.java)
-        whenever(manager.asBitmap()).thenReturn(request)
-        return manager
-    }
+    private val Notification.title get() = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+    private val Notification.text get() = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
 }
