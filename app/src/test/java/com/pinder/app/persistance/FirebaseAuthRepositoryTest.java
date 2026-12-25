@@ -8,10 +8,10 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class AuthFirebaseTest {
+class FirebaseAuthRepositoryTest {
     @Test
     void newUser_canBeFoundByTheDefaultTag() {
-        Map<String, Object> updates = AuthFirebase.newUserUpdates("me", new NewUser("Ania", "Female", "14/05/1997"));
+        Map<String, Object> updates = FirebaseAuthRepository.newUserUpdates("me", new NewUser("Ania", "Female", "14/05/1997"));
 
         assertEquals("Ania", updates.get("Users/me/name"));
         assertEquals("Female", updates.get("Users/me/sex"));
@@ -22,7 +22,7 @@ class AuthFirebaseTest {
 
     @Test
     void defaultTag_looksForTheOtherGender() {
-        assertEquals("Female", defaultTag(AuthFirebase.newUserUpdates("me", new NewUser("Adam", "Male", "14/05/1997"))).get("gender"));
+        assertEquals("Female", defaultTag(FirebaseAuthRepository.newUserUpdates("me", new NewUser("Adam", "Male", "14/05/1997"))).get("gender"));
     }
 
     private static Map<?, ?> defaultTag(Map<String, Object> updates) {

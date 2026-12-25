@@ -12,7 +12,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
-import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,15 +25,14 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class SettingsFirebaseSavingTest {
+class FirebaseSettingsRepositorySavingTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final StorageReference image = mock(StorageReference.class);
-    private MockedStatic<FirebaseStorage> storageStatic;
+    private final FirebaseStorage storage = mock(FirebaseStorage.class);
 
     @BeforeEach
     void setup() {
@@ -49,21 +47,17 @@ class SettingsFirebaseSavingTest {
         ListResult images = mock(ListResult.class);
         when(images.getItems()).thenReturn(Collections.singletonList(image));
         when(image.listAll()).thenAnswer(call -> FakeFirebase.done(images));
-        FirebaseStorage storage = mock(FirebaseStorage.class);
         when(storage.getReference()).thenReturn(image);
-        storageStatic = mockStatic(FirebaseStorage.class);
-        storageStatic.when(() -> FirebaseStorage.getInstance()).thenReturn(storage);
     }
 
     @AfterEach
     void tearDown() {
-        storageStatic.close();
         firebase.close();
     }
 
     @Test
     void savedSettings_areLoaded() {
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, storage);
 
         assertEquals("14/05/1997", settings.getDate().getValue().data);
         assertEquals(true, settings.getShowMyLocation().getValue().data);
@@ -73,7 +67,7 @@ class SettingsFirebaseSavingTest {
     @Test
     void missingSettings_getDefaultValues() {
         firebase.set("Users/me", Collections.singletonMap("name", "Ania"));
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, storage);
 
         assertEquals("01/01/2000", settings.getDate().getValue().data);
         assertEquals(false, settings.getShowMyLocation().getValue().data);
@@ -84,7 +78,7 @@ class SettingsFirebaseSavingTest {
 
     @Test
     void changes_areShownAndSavedAtOnce() {
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, storage);
         settings.setDate("01/02/1990");
         settings.setShowMyLocation(false);
         settings.setSortByDistance(true);
@@ -105,7 +99,7 @@ class SettingsFirebaseSavingTest {
         firebase.set("Chat/chat1/m1/text", "Hi");
         signedInSecondsAgo(10);
         when(firebase.user.delete()).thenAnswer(call -> FakeFirebase.done(null));
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, storage);
         settings.deleteAccount();
 
         assertEquals(Resource.Status.SUCCESS, settings.getAccountDeletion().getValue().status);
@@ -118,7 +112,7 @@ class SettingsFirebaseSavingTest {
     @Test
     void afterAnOldSignIn_theAccountIsNotTouched() {
         signedInSecondsAgo(3600);
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, storage);
         settings.deleteAccount();
 
         assertEquals(Resource.Status.ERROR, settings.getAccountDeletion().getValue().status);
@@ -133,7 +127,7 @@ class SettingsFirebaseSavingTest {
     @Test
     void whenDataCannotBeDeleted_theAccountStays() {
         signedInSecondsAgo(10);
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, storage);
         firebase.denyWriting();
         settings.deleteAccount();
 
@@ -151,7 +145,7 @@ class SettingsFirebaseSavingTest {
         firebase.set("Users/adam/connections/yes/me", true);
         firebase.set("Users/adam/connections/nope/me", true);
         firebase.set("Users/adam/connections/nope/ewa", true);
-        new SettingsFirebase().restartMatches();
+        new FirebaseSettingsRepository(firebase.auth, firebase.database, storage).restartMatches();
 
         assertNull(firebase.get("Users/me/connections/matches"));
         // Whom Adam likes is Adam's decision
@@ -169,7 +163,7 @@ class SettingsFirebaseSavingTest {
         List<String> added = new ArrayList<>();
         try (MockedConstruction<GeoFire> ignored = mockConstruction(GeoFire.class, (geoFire, call) ->
                 doAnswer(it -> added.add(it.getArgument(0) + " " + it.getArgument(1))).when(geoFire).setLocation(any(), any(), any()))) {
-            new SettingsFirebase().addMissingGeofireLocations();
+            new FirebaseSettingsRepository(firebase.auth, firebase.database, storage).addMissingGeofireLocations();
         }
 
         assertEquals(1, added.size());
@@ -178,7 +172,7 @@ class SettingsFirebaseSavingTest {
 
     @Test
     void signOut_endsTheSession() {
-        new SettingsFirebase().signOut();
+        new FirebaseSettingsRepository(firebase.auth, firebase.database, storage).signOut();
         assertNull(firebase.auth.getCurrentUser());
         assertTrue(firebase.exists("Users/me"));
     }

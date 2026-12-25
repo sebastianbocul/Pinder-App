@@ -6,6 +6,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.ValueEventListener
 import com.pinder.app.models.MapUser
+import com.pinder.app.repository.MapRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,19 +14,18 @@ import kotlinx.coroutines.flow.StateFlow
  * Reads only what the map shows: a few fields of the current user and of their matches.
  * The location of a match who hides it is never downloaded.
  */
-class MapFirebase(private val usersReference: DatabaseReference, private val currentUserId: String) {
+class FirebaseMapRepository(private val usersReference: DatabaseReference, private val currentUserId: String) : MapRepository {
     private val _currentUser = MutableStateFlow<MapUser?>(null)
     private val _matches = MutableStateFlow<List<MapUser>?>(null)
     private val watchedMatches = LinkedHashMap<String, WatchedUser>()
     private var me: WatchedUser? = null
     private var matchesListener: FieldListener? = null
 
-    val currentUser: StateFlow<MapUser?> get() = _currentUser
+    override val currentUser: StateFlow<MapUser?> get() = _currentUser
 
-    /** Matches who show their location. */
-    val matches: StateFlow<List<MapUser>?> get() = _matches
+    override val matches: StateFlow<List<MapUser>?> get() = _matches
 
-    fun start() {
+    override fun start() {
         if (me != null) return
         // Set before it starts, because the first values can come at once
         WatchedUser(currentUserId, isCurrentUser = true).also {
@@ -126,7 +126,7 @@ class MapFirebase(private val usersReference: DatabaseReference, private val cur
     }
 
     private companion object {
-        const val TAG = "MapFirebase"
+        const val TAG = "MapRepository"
         const val NAME = "name"
         const val IMAGE = "profileImageUrl"
         const val LATITUDE = "location/latitude"

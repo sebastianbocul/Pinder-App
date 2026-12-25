@@ -2,27 +2,30 @@ package com.pinder.app.repository
 
 import android.net.Uri
 import com.pinder.app.models.ProfileMessage
-import com.pinder.app.persistance.ProfileFirebase
 import com.pinder.app.util.Event
 import com.pinder.app.util.Resource
 import kotlinx.coroutines.flow.StateFlow
 
-class ProfileRepository(private val profileFirebase: ProfileFirebase) {
-    val name: StateFlow<Resource<String>?> get() = profileFirebase.name
-    val description: StateFlow<Resource<String>?> get() = profileFirebase.description
-    val images: StateFlow<Resource<ArrayList<String>>?> get() = profileFirebase.images
-    val message: StateFlow<Event<ProfileMessage>?> get() = profileFirebase.message
-    val showProgressBar: StateFlow<Boolean> get() = profileFirebase.showProgressBar
+/** The current user's profile. The first image is the profile picture. */
+interface ProfileRepository {
+    val name: StateFlow<Resource<String>?>
+    val description: StateFlow<Resource<String>?>
+    val images: StateFlow<Resource<ArrayList<String>>?>
+    val message: StateFlow<Event<ProfileMessage>?>
+    val showProgressBar: StateFlow<Boolean>
 
-    fun saveUserInformation(name: String, description: String) = profileFirebase.saveUserInformation(name, description)
+    fun saveUserInformation(name: String, description: String)
 
-    fun deleteImage() = profileFirebase.deleteImage()
+    fun loadImages()
 
-    fun setImagePosition(position: Int) = profileFirebase.setImagePosition(position)
+    fun addImage(picture: Uri)
 
-    fun loadImages() = profileFirebase.loadImages()
+    /** Chooses the image for the two methods below. */
+    fun setImagePosition(position: Int)
 
-    fun setDefault() = profileFirebase.setDefault()
+    /** Deletes the chosen image. */
+    fun deleteImage()
 
-    fun addImage(picture: Uri) = profileFirebase.addImage(picture)
+    /** Makes the chosen image the profile picture. */
+    fun setDefault()
 }

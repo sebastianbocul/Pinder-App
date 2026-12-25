@@ -5,8 +5,8 @@ import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
-import com.google.firebase.database.FirebaseDatabase
 import com.pinder.app.models.ChatObject
+import com.pinder.app.repository.ChatRepository
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
@@ -15,23 +15,18 @@ import java.util.Collections
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class ChatFirebase {
+class FirebaseChatRepository(private val auth: FirebaseAuth, private val database: DatabaseReference) : ChatRepository {
     private val messages = ArrayList<ChatObject>()
     private val readOnlyMessages: List<ChatObject> = Collections.unmodifiableList(messages)
     private val conversation = MutableStateFlow<Resource<List<ChatObject>>?>(null)
-    private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
+    private val currentUserId get() = auth.currentUser!!.uid
     private var chatReference: DatabaseReference? = null
     private var messagesListener: ChildEventListener? = null
     private var stopped = false
 
-    /**
-     * LOADING until the conversation is found, then SUCCESS with every message so far.
-     * EMPTY means the users are not (or no longer) a match.
-     */
-    fun getMessages(matchId: String, matchImageUrl: String?, myImageUrl: String?): StateFlow<Resource<List<ChatObject>>?> {
+    override fun getMessages(matchId: String, matchImageUrl: String?, myImageUrl: String?): StateFlow<Resource<List<ChatObject>>?> {
         conversation.value = Resource.loading(readOnlyMessages)
         val userId = currentUserId
-        val database = FirebaseDatabase.getInstance().reference
         // Asks the server: matches remembered on the phone can be older than this one, e.g. after opening a notification
         database.child("Users").child(userId).child("connections").child("matches").child(matchId).child("ChatId").get()
                 .addOnFailureListener { conversation.value = Resource.error(it.message.orEmpty(), readOnlyMessages) }
@@ -47,7 +42,7 @@ class ChatFirebase {
         return conversation
     }
 
-    fun sendMessage(text: String) {
+    override fun sendMessage(text: String) {
         chatReference?.push()?.setValue(mapOf("createdByUser" to currentUserId, "text" to text))
     }
 

@@ -45,13 +45,13 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class ProfileFirebaseTest {
+class FirebaseProfileRepositoryTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final ContentResolver resolver = mock(ContentResolver.class);
     private final Context context = mock(Context.class);
     private final Uri picture = mock(Uri.class);
     private final List<String> deletedFiles = new ArrayList<>();
-    private MockedStatic<FirebaseStorage> storageStatic;
+    private final FirebaseStorage storage = mock(FirebaseStorage.class);
     private MockedStatic<MediaStore.Images.Media> media;
     private Exception uploadError;
     private Exception addressError;
@@ -62,10 +62,7 @@ class ProfileFirebaseTest {
         firebase.set("Users/me/name", "Ania");
         firebase.set("Users/me/description", "Bio");
         firebase.set("Users/me/images", Arrays.asList(image("a"), image("b")));
-        FirebaseStorage storage = mock(FirebaseStorage.class);
         when(storage.getReference()).thenAnswer(call -> file(""));
-        storageStatic = mockStatic(FirebaseStorage.class);
-        storageStatic.when(() -> FirebaseStorage.getInstance()).thenReturn(storage);
         media = mockStatic(MediaStore.Images.Media.class);
         media.when(() -> MediaStore.Images.Media.getBitmap(any(), any())).thenReturn(mock(Bitmap.class));
         when(context.getContentResolver()).thenReturn(resolver);
@@ -75,13 +72,12 @@ class ProfileFirebaseTest {
     @AfterEach
     void tearDown() {
         media.close();
-        storageStatic.close();
         firebase.close();
     }
 
     @Test
     void savedProfile_isLoaded() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
 
         assertEquals("Ania", profile.getName().getValue().data);
         assertEquals("Bio", profile.getDescription().getValue().data);
@@ -117,7 +113,7 @@ class ProfileFirebaseTest {
 
     @Test
     void editedProfile_isSaved() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.saveUserInformation("Anna", "");
 
         assertEquals("Anna", firebase.get("Users/me/name"));
@@ -127,7 +123,7 @@ class ProfileFirebaseTest {
 
     @Test
     void chosenImage_becomesTheProfilePicture() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.setImagePosition(1);
         profile.setDefault();
 
@@ -139,7 +135,7 @@ class ProfileFirebaseTest {
 
     @Test
     void deletedImage_isRemovedWithItsFile() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.setImagePosition(1);
         profile.deleteImage();
 
@@ -151,7 +147,7 @@ class ProfileFirebaseTest {
 
     @Test
     void deletedProfilePicture_isReplacedWithTheNextImage() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.deleteImage();
 
         assertEquals(Collections.singletonList(image("b")), firebase.get("Users/me/images"));
@@ -161,7 +157,7 @@ class ProfileFirebaseTest {
     @Test
     void withoutImages_thereIsNothingToDelete() {
         firebase.set("Users/me/images", null);
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.deleteImage();
 
         assertEquals(Collections.emptyList(), deletedFiles);
@@ -170,7 +166,7 @@ class ProfileFirebaseTest {
 
     @Test
     void addedImage_isTheLastOne() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.addImage(picture);
 
         assertEquals(Arrays.asList(image("a"), image("b"), image("pushed1")), firebase.get("Users/me/images"));
@@ -200,7 +196,7 @@ class ProfileFirebaseTest {
     @Test
     void fileThatCannotBeDeleted_isReported() {
         deletionError = new Exception("offline");
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.deleteImage();
         assertEquals(ProfileMessage.IMAGE_NOT_DELETED, message(profile));
     }
@@ -209,7 +205,7 @@ class ProfileFirebaseTest {
     @CsvSource({"6, 90", "3, 180", "8, 270"})
     void photoTakenSideways_isRotated(int orientation, float angle) {
         List<Float> angles = new ArrayList<>();
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         try (MockedConstruction<ExifInterface> exif = mockConstruction(ExifInterface.class, (mock, call) ->
                 when(mock.getAttributeInt(any(), anyInt())).thenReturn(orientation));
              MockedConstruction<Matrix> matrix = mockConstruction(Matrix.class, (mock, call) ->
@@ -225,7 +221,7 @@ class ProfileFirebaseTest {
     }
 
     private void checkImageIsNotAdded() {
-        ProfileFirebase profile = load();
+        FirebaseProfileRepository profile = load();
         profile.addImage(picture);
 
         assertEquals(ProfileMessage.IMAGE_NOT_ADDED, message(profile));
@@ -233,13 +229,13 @@ class ProfileFirebaseTest {
         assertEquals(Arrays.asList(image("a"), image("b")), firebase.get("Users/me/images"));
     }
 
-    private ProfileFirebase load() {
-        ProfileFirebase profile = new ProfileFirebase(context);
+    private FirebaseProfileRepository load() {
+        FirebaseProfileRepository profile = new FirebaseProfileRepository(context, firebase.auth, firebase.database, storage);
         profile.loadImages();
         return profile;
     }
 
-    private static ProfileMessage message(ProfileFirebase profile) {
+    private static ProfileMessage message(FirebaseProfileRepository profile) {
         return profile.getMessage().getValue().getContentIfNotHandled();
     }
 

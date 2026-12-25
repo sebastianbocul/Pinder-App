@@ -1,13 +1,14 @@
 package com.pinder.app.persistance
 
 import com.google.firebase.database.DatabaseReference
+import com.pinder.app.repository.ReportRepository
 
-class ReportFirebase(private val databaseReference: DatabaseReference, private val currentUserId: String) {
-    fun reportUser(userId: String, message: String, date: String) {
+class FirebaseReportRepository(private val databaseReference: DatabaseReference, private val currentUserId: String) : ReportRepository {
+    override fun reportUser(userId: String, message: String, date: String) {
         databaseReference.child("Reports").child(userId).push().setValue(report(currentUserId, message, date))
     }
 
-    fun reportProblem(message: String, date: String) {
+    override fun reportProblem(message: String, date: String) {
         databaseReference.child("BugsAndImprovements").push().setValue(report(currentUserId, message, date))
     }
 

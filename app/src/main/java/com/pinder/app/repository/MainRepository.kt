@@ -1,23 +1,26 @@
 package com.pinder.app.repository
 
 import com.pinder.app.models.Card
-import com.pinder.app.persistance.MainFirebase
 import com.pinder.app.util.Event
 import com.pinder.app.util.Resource
 import kotlinx.coroutines.flow.StateFlow
 
-class MainRepository(private val mainFirebase: MainFirebase) {
-    val foundCards: StateFlow<Resource<ArrayList<Card>>?> get() = mainFirebase.foundCards
-    val newMatch: StateFlow<Event<Card>?> get() = mainFirebase.newMatch
-    val sortByDistanceString: String get() = mainFirebase.sortByDistance
+/** Finds people to show on the cards: first those who like me, then others who are near. */
+interface MainRepository {
+    val foundCards: StateFlow<Resource<ArrayList<Card>>?>
+    val newMatch: StateFlow<Event<Card>?>
 
-    fun fetchDataOrUpdateLocationAndFetchData() = mainFirebase.fetchDataOrUpdateLocationAndFetchData()
+    /** "true", "false", or "notFound" when the user has not chosen yet. */
+    val sortByDistance: String
 
-    fun like(card: Card) = mainFirebase.like(card)
+    fun fetchDataOrUpdateLocationAndFetchData()
 
-    fun dislike(card: Card) = mainFirebase.dislike(card)
+    fun like(card: Card)
 
-    fun updateToken() = mainFirebase.updateToken()
+    fun dislike(card: Card)
 
-    fun checkUserStatus() = mainFirebase.checkUserStatus()
+    fun updateToken()
+
+    /** Remembers who is signed in, also on the phone, where notifications check it. */
+    fun checkUserStatus()
 }

@@ -5,33 +5,30 @@ import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.ValueEventListener
 import com.pinder.app.models.NewUser
+import com.pinder.app.repository.AuthRepository
 import com.pinder.app.util.Event
 import com.pinder.app.util.RegistrationError
 import com.pinder.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class AuthFirebase {
-    private val auth get() = FirebaseAuth.getInstance()
-    private val database get() = FirebaseDatabase.getInstance().reference
+class FirebaseAuthRepository(private val auth: FirebaseAuth, private val database: DatabaseReference) : AuthRepository {
     private var checkingProfile = false
 
     private val _signInResult = MutableStateFlow<Event<Resource<Boolean>>?>(null)
     private val _registrationResult = MutableStateFlow<Event<Resource<Boolean>>?>(null)
 
-    /** True when the signed-in user has a profile, false when it still has to be created. */
-    val signInResult: StateFlow<Event<Resource<Boolean>>?> get() = _signInResult
-    val registrationResult: StateFlow<Event<Resource<Boolean>>?> get() = _registrationResult
+    override val signInResult: StateFlow<Event<Resource<Boolean>>?> get() = _signInResult
+    override val registrationResult: StateFlow<Event<Resource<Boolean>>?> get() = _registrationResult
 
-    fun isSignedIn(): Boolean = auth.currentUser != null
+    override fun isSignedIn(): Boolean = auth.currentUser != null
 
-    /** The name from Google or Facebook, if there is one. */
-    fun getDisplayName(): String? = auth.currentUser?.displayName
+    override fun getDisplayName(): String? = auth.currentUser?.displayName
 
-    fun signIn(credential: AuthCredential) {
+    override fun signIn(credential: AuthCredential) {
         auth.signInWithCredential(credential)
                 .addOnSuccessListener { checkProfile() }
                 .addOnFailureListener {
@@ -40,8 +37,7 @@ class AuthFirebase {
                 }
     }
 
-    /** Reports in signInResult whether the signed-in user has a profile. */
-    fun checkProfile() {
+    override fun checkProfile() {
         if (checkingProfile) return
         checkingProfile = true
         readProfileExists {
@@ -50,14 +46,13 @@ class AuthFirebase {
         }
     }
 
-    fun register(email: String, password: String, user: NewUser) {
+    override fun register(email: String, password: String, user: NewUser) {
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener { createProfile(user) }
                 .addOnFailureListener { reportRegistrationError(it) }
     }
 
-    /** For a user who is signed in already but has no profile. */
-    fun createProfile(user: NewUser) {
+    override fun createProfile(user: NewUser) {
         val userId = auth.currentUser?.uid
         if (userId == null) {
             reportRegistrationError(null)
@@ -68,8 +63,7 @@ class AuthFirebase {
                 .addOnFailureListener { reportRegistrationError(it) }
     }
 
-    /** Removes an account that has no profile yet. */
-    fun cancelRegistration() {
+    override fun cancelRegistration() {
         auth.currentUser?.delete()
         auth.signOut()
     }
@@ -94,7 +88,7 @@ class AuthFirebase {
     }
 
     companion object {
-        private const val TAG = "AuthFirebase"
+        private const val TAG = "AuthRepository"
 
         @JvmStatic
         fun newUserUpdates(userId: String, user: NewUser): Map<String, Any> {

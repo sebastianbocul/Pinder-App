@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class ChatFirebaseTest {
+class FirebaseChatRepositoryTest {
     @Test
     void myMessage_usesMyPicture() {
         ChatObject message = convert("Hi", "me");
@@ -44,6 +44,6 @@ class ChatFirebaseTest {
         DataSnapshot message = mock(DataSnapshot.class);
         when(message.child("text")).thenReturn(textSnapshot);
         when(message.child("createdByUser")).thenReturn(authorSnapshot);
-        return ChatFirebase.toChatObject(message, "me", "matchImage", "myImage");
+        return FirebaseChatRepository.toChatObject(message, "me", "matchImage", "myImage");
     }
 }

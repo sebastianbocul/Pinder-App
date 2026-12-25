@@ -22,10 +22,10 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class UserProfileFirebaseTest {
+class FirebaseUserProfileRepositoryTest {
     private final Map<String, Object> database = new HashMap<>();
     private final Set<String> readPaths = new HashSet<>();
-    private final UserProfileFirebase firebase = new UserProfileFirebase(database(), "me");
+    private final FirebaseUserProfileRepository firebase = new FirebaseUserProfileRepository(database(), "me");
 
     @Test
     void profile_isBuiltFromItsFields() {
@@ -79,12 +79,12 @@ class UserProfileFirebaseTest {
         expected.put("Users/adam/connections/yes/me", null);
         expected.put("Users/adam/connections/nope/me", true);
 
-        assertEquals(expected, UserProfileFirebase.unmatchUpdates("me", "adam", "chat1"));
+        assertEquals(expected, FirebaseUserProfileRepository.unmatchUpdates("me", "adam", "chat1"));
     }
 
     @Test
     void unmatch_withoutChatId_neverTouchesAllChats() {
-        assertTrue(UserProfileFirebase.unmatchUpdates("me", "adam", null).keySet().stream()
+        assertTrue(FirebaseUserProfileRepository.unmatchUpdates("me", "adam", null).keySet().stream()
                 .noneMatch(path -> path.startsWith("Chat")));
     }
 

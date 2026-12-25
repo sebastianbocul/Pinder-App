@@ -1,6 +1,8 @@
 package com.pinder.app.di
 
-import com.pinder.app.persistance.ChatFirebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseChatRepository
 import com.pinder.app.repository.ChatRepository
 import com.pinder.app.viewmodels.ChatViewModel
 import dagger.Module
@@ -15,16 +17,12 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object ChatModules {
     @ActivityRetainedScoped
     @Provides
-    fun chatFirebase(lifecycle: ActivityRetainedLifecycle): ChatFirebase {
-        val chatFirebase = ChatFirebase()
+    fun chatRepository(auth: FirebaseAuth, database: DatabaseReference, lifecycle: ActivityRetainedLifecycle): ChatRepository {
+        val repository = FirebaseChatRepository(auth, database)
         // Stop listening for messages when the chat screen is closed for good
-        lifecycle.addOnClearedListener(chatFirebase::stop)
-        return chatFirebase
+        lifecycle.addOnClearedListener(repository::stop)
+        return repository
     }
-
-    @ActivityRetainedScoped
-    @Provides
-    fun chatRepository(chatFirebase: ChatFirebase) = ChatRepository(chatFirebase)
 
     @ActivityRetainedScoped
     @Provides

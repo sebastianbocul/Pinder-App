@@ -1,28 +1,31 @@
 package com.pinder.app.repository
 
-import com.pinder.app.persistance.SettingsFirebase
 import com.pinder.app.util.Resource
 import kotlinx.coroutines.flow.StateFlow
 
-class SettingsRepository(private val settingsFirebase: SettingsFirebase) {
-    val date: StateFlow<Resource<String>?> get() = settingsFirebase.date
-    val sortByDistance: StateFlow<Resource<Boolean>?> get() = settingsFirebase.sortByDistance
-    val showMyLocation: StateFlow<Resource<Boolean>?> get() = settingsFirebase.showMyLocation
-    val accountDeletion: StateFlow<Resource<Boolean>?> get() = settingsFirebase.accountDeletion
+interface SettingsRepository {
+    val date: StateFlow<Resource<String>?>
+    val sortByDistance: StateFlow<Resource<Boolean>?>
+    val showMyLocation: StateFlow<Resource<Boolean>?>
 
-    fun setDate(date: String) = settingsFirebase.setDate(date)
+    /** Loading while the account is being deleted, success when it is gone. Null when nothing happens. */
+    val accountDeletion: StateFlow<Resource<Boolean>?>
 
-    fun setSortByDistance(sort: Boolean) = settingsFirebase.setSortByDistance(sort)
+    fun setDate(date: String)
 
-    fun setShowMyLocation(show: Boolean) = settingsFirebase.setShowMyLocation(show)
+    fun setSortByDistance(sort: Boolean)
 
-    fun deleteAccount() = settingsFirebase.deleteAccount()
+    fun setShowMyLocation(show: Boolean)
 
-    fun closeAccountDeletionError() = settingsFirebase.closeAccountDeletionError()
+    fun deleteAccount()
 
-    fun restartMatches() = settingsFirebase.restartMatches()
+    fun closeAccountDeletionError()
 
-    fun signOut() = settingsFirebase.signOut()
+    /** Forgets everyone's matches with me and their answers to me. */
+    fun restartMatches()
 
-    fun addMissingGeofireLocations() = settingsFirebase.addMissingGeofireLocations()
+    fun signOut()
+
+    /** Debug helper for accounts created before GeoFire was used. The draft database rules do not allow it. */
+    fun addMissingGeofireLocations()
 }

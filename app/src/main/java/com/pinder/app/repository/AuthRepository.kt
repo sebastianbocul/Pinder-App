@@ -2,26 +2,30 @@ package com.pinder.app.repository
 
 import com.google.firebase.auth.AuthCredential
 import com.pinder.app.models.NewUser
-import com.pinder.app.persistance.AuthFirebase
 import com.pinder.app.util.Event
 import com.pinder.app.util.Resource
 import kotlinx.coroutines.flow.StateFlow
 
-class AuthRepository(private val authFirebase: AuthFirebase) {
-    val signInResult: StateFlow<Event<Resource<Boolean>>?> get() = authFirebase.signInResult
-    val registrationResult: StateFlow<Event<Resource<Boolean>>?> get() = authFirebase.registrationResult
+interface AuthRepository {
+    /** True when the signed-in user has a profile, false when it still has to be created. */
+    val signInResult: StateFlow<Event<Resource<Boolean>>?>
+    val registrationResult: StateFlow<Event<Resource<Boolean>>?>
 
-    fun isSignedIn(): Boolean = authFirebase.isSignedIn()
+    fun isSignedIn(): Boolean
 
-    fun getDisplayName(): String? = authFirebase.getDisplayName()
+    /** The name from Google or Facebook, if there is one. */
+    fun getDisplayName(): String?
 
-    fun signIn(credential: AuthCredential) = authFirebase.signIn(credential)
+    fun signIn(credential: AuthCredential)
 
-    fun checkProfile() = authFirebase.checkProfile()
+    /** Reports in signInResult whether the signed-in user has a profile. */
+    fun checkProfile()
 
-    fun register(email: String, password: String, user: NewUser) = authFirebase.register(email, password, user)
+    fun register(email: String, password: String, user: NewUser)
 
-    fun createProfile(user: NewUser) = authFirebase.createProfile(user)
+    /** For a user who is signed in already but has no profile. */
+    fun createProfile(user: NewUser)
 
-    fun cancelRegistration() = authFirebase.cancelRegistration()
+    /** Removes an account that has no profile yet. */
+    fun cancelRegistration()
 }

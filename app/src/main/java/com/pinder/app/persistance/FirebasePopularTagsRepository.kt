@@ -1,22 +1,22 @@
 package com.pinder.app.persistance
 
 import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.PopularTagsObject
+import com.pinder.app.repository.PopularTagsRepository
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class PopularTagsFirebase {
+class FirebasePopularTagsRepository(database: DatabaseReference) : PopularTagsRepository {
     private val tags = ArrayList<PopularTagsObject>()
     private val _allPopularTags = MutableStateFlow<Resource<List<PopularTagsObject>>?>(null)
 
-    /** All tags with the number of people who use them. */
-    val allPopularTags: StateFlow<Resource<List<PopularTagsObject>>?> get() = _allPopularTags
+    override val allPopularTags: StateFlow<Resource<List<PopularTagsObject>>?> get() = _allPopularTags
 
     init {
-        FirebaseDatabase.getInstance().reference.child("Tags").addChildEventListener(object : ChildListener() {
+        database.child("Tags").addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) = update(snapshot)
 
             override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) = update(snapshot)

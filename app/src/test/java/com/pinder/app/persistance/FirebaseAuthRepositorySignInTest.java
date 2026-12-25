@@ -19,11 +19,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class AuthFirebaseSignInTest {
+class FirebaseAuthRepositorySignInTest {
     private static final NewUser ANIA = new NewUser("Ania", "Female", "14/05/1997");
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final AuthCredential credential = mock(AuthCredential.class);
-    private final AuthFirebase auth = new AuthFirebase();
+    private final FirebaseAuthRepository auth = new FirebaseAuthRepository(firebase.auth, firebase.database);
 
     @AfterEach
     void tearDown() {

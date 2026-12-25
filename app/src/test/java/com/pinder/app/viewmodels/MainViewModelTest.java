@@ -39,7 +39,7 @@ class MainViewModelTest {
     void setup() {
         when(repository.getFoundCards()).thenReturn(found);
         when(repository.getNewMatch()).thenReturn(matches);
-        when(repository.getSortByDistanceString()).thenReturn("true");
+        when(repository.getSortByDistance()).thenReturn("true");
         viewModel = new MainViewModel(repository);
         show(viewModel.getState());
         show(viewModel.getNewMatch());
@@ -58,7 +58,7 @@ class MainViewModelTest {
 
     @Test
     void withoutSortingByDistance_othersKeepTheirOrder() {
-        when(repository.getSortByDistanceString()).thenReturn("false");
+        when(repository.getSortByDistance()).thenReturn("false");
         finish(far, near, fan);
         assertEquals(Arrays.asList("fan", "far", "near"), shown());
     }

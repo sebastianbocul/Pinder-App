@@ -47,11 +47,13 @@ import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-class MainFirebaseLoadingTest {
-    private FakeFirebase firebase;
+class FirebaseMainRepositoryLoadingTest {
+    private final FakeFirebase firebase = new FakeFirebase("me");
     private final FakePreferences phone = new FakePreferences();
     private final DeviceLocation deviceLocation = mock(DeviceLocation.class);
-    private final MainFirebase main = new MainFirebase(phone.context, deviceLocation);
+    private final FirebaseMessaging messaging = mock(FirebaseMessaging.class);
+    private final FirebaseMainRepository main = new FirebaseMainRepository(phone.context, deviceLocation,
+            firebase.auth, firebase.database, messaging);
     private final List<Double> searchedDistances = new ArrayList<>();
     private boolean searchFails = false;
     private MockedStatic<PreferenceManager> preferences;
@@ -59,7 +61,6 @@ class MainFirebaseLoadingTest {
 
     @BeforeEach
     void setup() {
-        firebase = new FakeFirebase("me");
         RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
         RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
         preferences = mockStatic(PreferenceManager.class);
@@ -224,13 +225,9 @@ class MainFirebaseLoadingTest {
 
     @Test
     void notificationToken_isSavedForTheCurrentUser() {
-        FirebaseMessaging messaging = mock(FirebaseMessaging.class);
         when(messaging.getToken()).thenAnswer(call -> FakeFirebase.done("token1"));
-        try (MockedStatic<FirebaseMessaging> messagingStatic = mockStatic(FirebaseMessaging.class)) {
-            messagingStatic.when(FirebaseMessaging::getInstance).thenReturn(messaging);
-            main.checkUserStatus();
-            main.updateToken();
-        }
+        main.checkUserStatus();
+        main.updateToken();
 
         assertEquals("token1", firebase.get("Tokens/me/token"));
         assertEquals("me", SharedPreferencesHelper.getCurrentUserID(phone.context));

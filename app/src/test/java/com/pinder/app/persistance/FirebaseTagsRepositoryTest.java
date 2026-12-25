@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class TagsFirebaseTest {
+class FirebaseTagsRepositoryTest {
     private static final TagsObject BIKE = new TagsObject("bike", "Any", "20", "30", "100");
     private final FakeFirebase firebase = new FakeFirebase("me");
 
@@ -36,12 +36,12 @@ class TagsFirebaseTest {
 
     @Test
     void savedTags_areLoaded() {
-        assertEquals(Collections.singletonList(BIKE), shown(new TagsFirebase()));
+        assertEquals(Collections.singletonList(BIKE), shown(new FirebaseTagsRepository(firebase.auth, firebase.database)));
     }
 
     @Test
     void addedTag_isSavedForMeAndInTheListOfTags() {
-        TagsFirebase tags = new TagsFirebase();
+        FirebaseTagsRepository tags = new FirebaseTagsRepository(firebase.auth, firebase.database);
         TagsObject music = new TagsObject("music", "Male", "18", "99", "50");
         tags.addTag(music);
 
@@ -53,7 +53,7 @@ class TagsFirebaseTest {
     @Test
     void deletedTag_disappearsEverywhere_butOnlyForMe() {
         firebase.set("Tags/bike/adam", true);
-        TagsFirebase tags = new TagsFirebase();
+        FirebaseTagsRepository tags = new FirebaseTagsRepository(firebase.auth, firebase.database);
         tags.deleteTag(BIKE);
 
         assertFalse(firebase.exists("Users/me/tags/bike"));
@@ -63,7 +63,7 @@ class TagsFirebaseTest {
 
     @Test
     void tagChangedOnAnotherPhone_isUpdated() {
-        TagsFirebase tags = new TagsFirebase();
+        FirebaseTagsRepository tags = new FirebaseTagsRepository(firebase.auth, firebase.database);
         firebase.set("Users/me/tags/bike", saved("Female", "25", "35", "10"));
 
         assertEquals(Collections.singletonList(new TagsObject("bike", "Female", "25", "35", "10")), shown(tags));
@@ -71,7 +71,7 @@ class TagsFirebaseTest {
 
     @Test
     void tagRemovedAndAddedOnAnotherPhone_isShownOnce() {
-        TagsFirebase tags = new TagsFirebase();
+        FirebaseTagsRepository tags = new FirebaseTagsRepository(firebase.auth, firebase.database);
         firebase.set("Users/me/tags/bike", null);
         assertEquals(Collections.emptyList(), shown(tags));
 
@@ -82,12 +82,12 @@ class TagsFirebaseTest {
     @Test
     void withoutTags_theListIsEmpty_insteadOfLoadingForever() {
         firebase.set("Users/me/tags", null);
-        assertEquals(Collections.emptyList(), shown(new TagsFirebase()));
+        assertEquals(Collections.emptyList(), shown(new FirebaseTagsRepository(firebase.auth, firebase.database)));
     }
 
     @Test
     void tagWithoutUsers_isNotPopularAnyMore() {
-        PopularTagsFirebase tags = new PopularTagsFirebase();
+        FirebasePopularTagsRepository tags = new FirebasePopularTagsRepository(firebase.database);
         firebase.set("Tags/bike", null);
         assertEquals(Collections.emptyMap(), popularity(tags));
     }
@@ -95,7 +95,7 @@ class TagsFirebaseTest {
     @Test
     void popularTags_countTheirUsers_andFollowChanges() {
         firebase.set("Tags/music/adam", true);
-        PopularTagsFirebase tags = new PopularTagsFirebase();
+        FirebasePopularTagsRepository tags = new FirebasePopularTagsRepository(firebase.database);
         assertEquals(popularity(1, 1), popularity(tags));
 
         firebase.set("Tags/bike/adam", true);
@@ -109,12 +109,12 @@ class TagsFirebaseTest {
         return result;
     }
 
-    private static Map<String, Integer> popularity(PopularTagsFirebase tags) {
+    private static Map<String, Integer> popularity(FirebasePopularTagsRepository tags) {
         return tags.getAllPopularTags().getValue().data.stream()
                 .collect(Collectors.toMap(PopularTagsObject::getTagName, PopularTagsObject::getTagPopularity));
     }
 
-    private static List<TagsObject> shown(TagsFirebase tags) {
+    private static List<TagsObject> shown(FirebaseTagsRepository tags) {
         Resource<List<TagsObject>> resource = tags.getAllTags().getValue();
         assertEquals(Resource.Status.SUCCESS, resource.status);
         return resource.data;

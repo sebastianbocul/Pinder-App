@@ -9,8 +9,9 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.storage.FirebaseStorage
+import com.pinder.app.repository.SettingsRepository
 import com.pinder.app.util.ApproximateLocation
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
@@ -18,20 +19,21 @@ import com.pinder.app.util.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class SettingsFirebase {
+class FirebaseSettingsRepository(
+        private val auth: FirebaseAuth,
+        private val database: DatabaseReference,
+        private val storage: FirebaseStorage) : SettingsRepository {
     private val _date = MutableStateFlow<Resource<String>?>(null)
     private val _showMyLocation = MutableStateFlow<Resource<Boolean>?>(null)
     private val _sortByDistance = MutableStateFlow<Resource<Boolean>?>(null)
     private val _accountDeletion = MutableStateFlow<Resource<Boolean>?>(null)
-    private val database get() = FirebaseDatabase.getInstance().reference
-    private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
+    private val currentUserId get() = auth.currentUser!!.uid
 
-    val date: StateFlow<Resource<String>?> get() = _date
-    val showMyLocation: StateFlow<Resource<Boolean>?> get() = _showMyLocation
-    val sortByDistance: StateFlow<Resource<Boolean>?> get() = _sortByDistance
+    override val date: StateFlow<Resource<String>?> get() = _date
+    override val showMyLocation: StateFlow<Resource<Boolean>?> get() = _showMyLocation
+    override val sortByDistance: StateFlow<Resource<Boolean>?> get() = _sortByDistance
 
-    /** Loading while the account is being deleted, success when it is gone. Null when nothing happens. */
-    val accountDeletion: StateFlow<Resource<Boolean>?> get() = _accountDeletion
+    override val accountDeletion: StateFlow<Resource<Boolean>?> get() = _accountDeletion
 
     init {
         loadSettings()
@@ -52,11 +54,11 @@ class SettingsFirebase {
         }
     }
 
-    fun setDate(date: String) = save("dateOfBirth", date, _date)
+    override fun setDate(date: String) = save("dateOfBirth", date, _date)
 
-    fun setSortByDistance(sort: Boolean) = save("sortByDistance", sort, _sortByDistance)
+    override fun setSortByDistance(sort: Boolean) = save("sortByDistance", sort, _sortByDistance)
 
-    fun setShowMyLocation(show: Boolean) = save("showMyLocation", show, _showMyLocation)
+    override fun setShowMyLocation(show: Boolean) = save("showMyLocation", show, _showMyLocation)
 
     private fun <T> save(key: String, value: T, shown: MutableStateFlow<Resource<T>?>) {
         shown.value = Resource.success(value)
@@ -67,9 +69,9 @@ class SettingsFirebase {
      * Deletes the user's data and then the account. Once the account is gone the app has no access
      * to the data any more, so the order matters.
      */
-    fun deleteAccount() {
+    override fun deleteAccount() {
         _accountDeletion.value = Resource.loading(null)
-        val user = FirebaseAuth.getInstance().currentUser!!
+        val user = auth.currentUser!!
         user.getIdToken(true)
                 .onSuccessTask { token ->
                     // Firebase deletes only accounts that signed in recently. Check it before any data is removed
@@ -90,7 +92,7 @@ class SettingsFirebase {
     }
 
     private fun deleteImages(userId: String): Task<Void> =
-            FirebaseStorage.getInstance().reference.child("images").child(userId).listAll()
+            storage.reference.child("images").child(userId).listAll()
                     .onSuccessTask { images -> Tasks.whenAll(images.items.map { it.delete() }) }
 
     private fun deleteDatabaseData(userId: String): Task<Void> {
@@ -105,8 +107,7 @@ class SettingsFirebase {
         return result.task
     }
 
-    /** Forgets everyone's matches with me and their answers to me. */
-    fun restartMatches() {
+    override fun restartMatches() {
         val userId = currentUserId
         // Everyone who can be matched has a location. Locations can be read only as a search
         database.child("Geofire").orderByChild("g").startAt("").readOnce { locations ->
@@ -121,14 +122,13 @@ class SettingsFirebase {
         }
     }
 
-    fun closeAccountDeletionError() {
+    override fun closeAccountDeletionError() {
         _accountDeletion.value = null
     }
 
-    fun signOut() = FirebaseAuth.getInstance().signOut()
+    override fun signOut() = auth.signOut()
 
-    /** Debug helper for accounts created before GeoFire was used. The draft database rules do not allow it. */
-    fun addMissingGeofireLocations() = database.child("Users").readOnce { users ->
+    override fun addMissingGeofireLocations() = database.child("Users").readOnce { users ->
         users.children.forEach(::addMissingGeofireLocation)
     }
 
@@ -144,7 +144,7 @@ class SettingsFirebase {
     }
 
     companion object {
-        private const val TAG = "SettingsFirebase"
+        private const val TAG = "SettingsRepository"
 
         /** Firebase allows 5 minutes. One is left for deleting the data. */
         @JvmStatic

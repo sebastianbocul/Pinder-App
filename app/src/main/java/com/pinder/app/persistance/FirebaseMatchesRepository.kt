@@ -3,8 +3,9 @@ package com.pinder.app.persistance
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.MatchesObject
+import com.pinder.app.repository.MatchesRepository
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.readOnce
@@ -12,16 +13,17 @@ import com.pinder.app.util.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class MatchesFirebase(private val context: Context) {
-    private val currentUserId = FirebaseAuth.getInstance().currentUser!!.uid
-    private val database = FirebaseDatabase.getInstance().reference
+class FirebaseMatchesRepository(
+        private val context: Context,
+        auth: FirebaseAuth,
+        private val database: DatabaseReference) : MatchesRepository {
+    private val currentUserId = auth.currentUser!!.uid
     private val currentUserReference = database.child("Users").child(currentUserId)
     private val matchesReference = currentUserReference.child("connections").child("matches")
     private val loaded = ArrayList<MatchesObject>()
     private val _matches = MutableStateFlow<List<MatchesObject>?>(null)
 
-    /** In no particular order. */
-    val matches: StateFlow<List<MatchesObject>?> get() = _matches
+    override val matches: StateFlow<List<MatchesObject>?> get() = _matches
 
     init {
         loadMatches()

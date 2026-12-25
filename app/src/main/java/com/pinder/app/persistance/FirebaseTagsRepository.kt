@@ -2,8 +2,9 @@ package com.pinder.app.persistance
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.TagsObject
+import com.pinder.app.repository.TagsRepository
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
@@ -11,14 +12,13 @@ import com.pinder.app.util.toTag
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class TagsFirebase {
+class FirebaseTagsRepository(private val auth: FirebaseAuth, private val database: DatabaseReference) : TagsRepository {
     private val tags = ArrayList<TagsObject>()
     private val _allTags = MutableStateFlow<Resource<List<TagsObject>>?>(null)
-    private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
-    private val myTagsReference get() = FirebaseDatabase.getInstance().reference.child("Users").child(currentUserId).child("tags")
+    private val currentUserId get() = auth.currentUser!!.uid
+    private val myTagsReference get() = database.child("Users").child(currentUserId).child("tags")
 
-    /** My tags. */
-    val allTags: StateFlow<Resource<List<TagsObject>>?> get() = _allTags
+    override val allTags: StateFlow<Resource<List<TagsObject>>?> get() = _allTags
 
     init {
         myTagsReference.addChildEventListener(object : ChildListener() {
@@ -43,14 +43,14 @@ class TagsFirebase {
         myTagsReference.readOnce { publish() }
     }
 
-    fun deleteTag(tag: TagsObject) {
+    override fun deleteTag(tag: TagsObject) {
         myTagsReference.child(tag.tagName).removeValue()
         whoUses(tag).removeValue()
         tags.remove(tag)
         publish()
     }
 
-    fun addTag(tag: TagsObject) {
+    override fun addTag(tag: TagsObject) {
         myTagsReference.child(tag.tagName).updateChildren(mapOf(
                 "minAge" to tag.ageMin,
                 "maxAge" to tag.ageMax,
@@ -60,7 +60,7 @@ class TagsFirebase {
     }
 
     private fun whoUses(tag: TagsObject) =
-            FirebaseDatabase.getInstance().reference.child("Tags").child(tag.tagName).child(currentUserId)
+            database.child("Tags").child(tag.tagName).child(currentUserId)
 
     private fun publish() {
         _allTags.value = Resource.success(tags)

@@ -8,9 +8,10 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.exifinterface.media.ExifInterface
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.storage.FirebaseStorage
 import com.pinder.app.models.ProfileMessage
+import com.pinder.app.repository.ProfileRepository
 import com.pinder.app.util.Event
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
@@ -21,9 +22,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** The current user's profile. Images are saved as a list, and the first one is the profile picture. */
-class ProfileFirebase(private val context: Context) {
-    private val userId = FirebaseAuth.getInstance().currentUser!!.uid
-    private val userReference = FirebaseDatabase.getInstance().reference.child("Users").child(userId)
+class FirebaseProfileRepository(
+        private val context: Context,
+        auth: FirebaseAuth,
+        database: DatabaseReference,
+        private val storage: FirebaseStorage) : ProfileRepository {
+    private val userId = auth.currentUser!!.uid
+    private val userReference = database.child("Users").child(userId)
     private val imagesReference = userReference.child("images")
     private val _name = MutableStateFlow<Resource<String>?>(null)
     private val _description = MutableStateFlow<Resource<String>?>(null)
@@ -36,36 +41,35 @@ class ProfileFirebase(private val context: Context) {
     private var chosenPosition = 0
     private var chosenFileName: String? = null
 
-    val name: StateFlow<Resource<String>?> get() = _name
-    val description: StateFlow<Resource<String>?> get() = _description
-    val images: StateFlow<Resource<ArrayList<String>>?> get() = _images
-    val message: StateFlow<Event<ProfileMessage>?> get() = _message
-    val showProgressBar: StateFlow<Boolean> get() = _showProgressBar
+    override val name: StateFlow<Resource<String>?> get() = _name
+    override val description: StateFlow<Resource<String>?> get() = _description
+    override val images: StateFlow<Resource<ArrayList<String>>?> get() = _images
+    override val message: StateFlow<Event<ProfileMessage>?> get() = _message
+    override val showProgressBar: StateFlow<Boolean> get() = _showProgressBar
 
     init {
         removeGapsBetweenImages()
         loadUser()
     }
 
-    fun loadImages() = imagesReference.readOnce { saved ->
+    override fun loadImages() = imagesReference.readOnce { saved ->
         saved.child("$chosenPosition").text("name")?.let { chosenFileName = it }
         fileNames = saved.children.map { it.text("name").orEmpty() }
         _images.value = Resource.success(saved.children.mapTo(ArrayList()) { it.text("uri").orEmpty() })
     }
 
-    fun setImagePosition(position: Int) {
+    override fun setImagePosition(position: Int) {
         chosenPosition = position
         fileNames.getOrNull(position)?.let { chosenFileName = it }
     }
 
-    fun saveUserInformation(name: String, description: String) {
+    override fun saveUserInformation(name: String, description: String) {
         _name.value = Resource.success(name)
         _description.value = Resource.success(description)
         userReference.updateChildren(mapOf("name" to name, "description" to description))
     }
 
-    /** Deletes the chosen image. */
-    fun deleteImage() {
+    override fun deleteImage() {
         val fileName = chosenFileName ?: return
         imageFile(fileName).delete()
                 .addOnSuccessListener { report(ProfileMessage.IMAGE_DELETED) }
@@ -79,8 +83,7 @@ class ProfileFirebase(private val context: Context) {
         }
     }
 
-    /** Makes the chosen image the profile picture. */
-    fun setDefault() = imagesReference.readOnce { saved ->
+    override fun setDefault() = imagesReference.readOnce { saved ->
         val first = saved.child("0")
         val chosen = saved.child("$chosenPosition")
         imagesReference.child("0").setValue(chosen.value)
@@ -91,7 +94,7 @@ class ProfileFirebase(private val context: Context) {
         loadImages()
     }
 
-    fun addImage(picture: Uri) {
+    override fun addImage(picture: Uri) {
         _showProgressBar.value = true
         val bitmap = readBitmap(picture)
         if (bitmap == null) {
@@ -129,7 +132,7 @@ class ProfileFirebase(private val context: Context) {
     }
 
     private fun imageFile(name: String) =
-            FirebaseStorage.getInstance().reference.child("images").child(userId).child(name)
+            storage.reference.child("images").child(userId).child(name)
 
     /** Also makes sure that the first image is the profile picture. */
     private fun loadUser() = userReference.readOnce { user ->
@@ -176,7 +179,7 @@ class ProfileFirebase(private val context: Context) {
     }
 
     private companion object {
-        const val TAG = "ProfileFirebase"
+        const val TAG = "ProfileRepository"
         const val JPEG_QUALITY = 20
     }
 }

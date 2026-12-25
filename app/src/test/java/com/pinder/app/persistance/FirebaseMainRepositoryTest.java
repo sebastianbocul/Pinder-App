@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class MainFirebaseTest {
+class FirebaseMainRepositoryTest {
     @Test
     void match_isSavedForBothUsersTogetherWithChatMembers() {
-        Map<String, Object> updates = MainFirebase.matchUpdates("me", "adam", "chat1", Collections.singletonMap("bike", true));
+        Map<String, Object> updates = FirebaseMainRepository.matchUpdates("me", "adam", "chat1", Collections.singletonMap("bike", true));
 
         assertEquals(new HashSet<>(Arrays.asList("ChatMembers/chat1",
                 "Users/me/connections/matches/adam", "Users/adam/connections/matches/me")), updates.keySet());
@@ -28,7 +28,7 @@ class MainFirebaseTest {
 
     @Test
     void savedLocation_hasNoStreetAddress() {
-        Map<String, Object> updates = MainFirebase.locationUpdates(new LatLng(52.23, 21.01), null);
+        Map<String, Object> updates = FirebaseMainRepository.locationUpdates(new LatLng(52.23, 21.01), null);
 
         assertEquals(52.23, updates.get("latitude"));
         assertEquals("Not found", updates.get("locality"));
