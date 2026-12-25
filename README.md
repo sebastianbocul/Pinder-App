@@ -36,7 +36,7 @@ The people in the screenshots are drawings, and the data is made up.
 | Area | Used |
 |---|---|
 | Languages | Kotlin (logic and new screens), Java (older screens) |
-| UI | Jetpack Compose with Material 3 in the chat; XML layouts elsewhere, being replaced screen by screen |
+| UI | Jetpack Compose with Material 3 in the matches list and the chat; XML layouts elsewhere, being replaced screen by screen |
 | Architecture | MVVM, repositories, LiveData, RxJava 3 |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
@@ -116,7 +116,7 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Current Firebase, AdMob and Facebook SDKs, `targetSdk` 36 (Android 7 or newer)
 - [x] Screens reach Firebase data and accounts only through ViewModels
 - [x] Logic moved to Kotlin
-- [ ] Screens redesigned in Jetpack Compose; the chat is done
+- [ ] Screens redesigned in Jetpack Compose; the matches list and the chat are done
 - [ ] Send push notifications from a backend; the app can currently only receive them
 
 ## Links and contact

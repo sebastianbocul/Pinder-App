@@ -9,7 +9,6 @@ import com.google.firebase.database.FirebaseDatabase
 import com.pinder.app.models.MatchesObject
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper
 import com.pinder.app.util.ChildListener
-import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
 
@@ -18,18 +17,14 @@ class MatchesFirebase(private val context: Context) {
     private val database = FirebaseDatabase.getInstance().reference
     private val currentUserReference = database.child("Users").child(currentUserId)
     private val matchesReference = currentUserReference.child("connections").child("matches")
-    private val myTags = HashSet<String>()
-    private val matches = ArrayList<MatchesObject>()
-    private val tagsLD = MutableLiveData<Resource<ArrayList<String>>>()
-    private val matchesLD = MutableLiveData<Resource<ArrayList<MatchesObject>>>()
+    private val loaded = ArrayList<MatchesObject>()
+    private val matchesLD = MutableLiveData<List<MatchesObject>>()
 
-    /** Tags I have in common with any of my matches. */
-    val tags: LiveData<Resource<ArrayList<String>>> get() = tagsLD
-    val oryginalMatches: LiveData<Resource<ArrayList<MatchesObject>>> get() = matchesLD
+    /** In no particular order. */
+    val matches: LiveData<List<MatchesObject>> get() = matchesLD
 
     init {
         loadMatches()
-        loadTags()
         followMyPicture()
     }
 
@@ -48,70 +43,46 @@ class MatchesFirebase(private val context: Context) {
         })
     }
 
-    private fun loadTags() {
-        myTags.clear()
-        matchesReference.readOnce { matches ->
-            if (!matches.exists()) publishTags()
-            for (match in matches.children) {
-                matchesReference.child(match.key!!).child("mutualTags").readOnce { tags ->
-                    tags.children.mapNotNullTo(myTags) { it.key }
-                    publishTags()
-                }
-            }
-        }
-    }
-
-    private fun publishTags() = tagsLD.postValue(Resource.success(ArrayList(myTags)))
-
     private fun loadMatches() {
         matchesReference.addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
-                followLastMessage(snapshot.key!!, snapshot.text("ChatId") ?: return)
-                loadTags()
+                val mutualTags = snapshot.child("mutualTags").children.mapNotNull { it.key }
+                followLastMessage(snapshot.key!!, snapshot.text("ChatId") ?: return, mutualTags)
             }
 
             override fun onChildRemoved(snapshot: DataSnapshot) {
-                if (matches.removeAll { it.userId == snapshot.key }) publishMatches()
-                loadTags()
+                loaded.removeAll { it.userId == snapshot.key }
+                publish()
             }
         })
+        // The listener above says nothing when there are no matches
+        matchesReference.readOnce { if (!it.exists()) publish() }
     }
 
-    private fun followLastMessage(matchId: String, chatId: String) {
+    private fun followLastMessage(matchId: String, chatId: String, mutualTags: List<String>) {
         val chat = database.child("Chat").child(chatId)
         chat.addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
                 val text = snapshot.text("text") ?: return
                 val author = snapshot.text("createdByUser") ?: return
-                loadMatch(matchId, text, createdByMe = author == currentUserId, sortId = snapshot.key!!)
+                loadMatch(matchId, mutualTags, text, createdByMe = author == currentUserId, sortId = snapshot.key!!)
             }
         })
         chat.readOnce {
-            if (!it.exists()) loadMatch(matchId, "No messages...", createdByMe = false, sortId = chatId)
+            if (!it.exists()) loadMatch(matchId, mutualTags, null, createdByMe = false, sortId = chatId)
         }
     }
 
-    private fun loadMatch(matchId: String, message: String, createdByMe: Boolean, sortId: String) {
-        database.child("Users").child(matchId).readOnce { user ->
-            if (!user.exists()) return@readOnce
-            val shortMessage = if (message.length < MAX_MESSAGE_LENGTH) message else message.take(MAX_MESSAGE_LENGTH) + "..."
-            val known = matches.find { it.userId == matchId }
-            if (known != null) {
-                known.lastMessage = shortMessage
-                known.sortId = sortId
-                known.isCreatedByMe = createdByMe
-            } else {
-                val mutualTags = user.child("connections").child("matches").child(currentUserId).child("mutualTags")
-                matches += MatchesObject(matchId, user.text("name").orEmpty(), user.text("profileImageUrl").orEmpty(),
-                        shortMessage, createdByMe, sortId, mutualTags.children.mapNotNull { it.key })
+    private fun loadMatch(matchId: String, mutualTags: List<String>, message: String?, createdByMe: Boolean, sortId: String) {
+        database.child("Users").child(matchId).readOnce(onRefused = { publish() }) { user ->
+            if (user.exists()) {
+                loaded.removeAll { it.userId == matchId }
+                loaded += MatchesObject(matchId, user.text("name").orEmpty(), user.text("profileImageUrl").orEmpty(),
+                        message, createdByMe, sortId, mutualTags)
             }
-            publishMatches()
+            publish()
         }
     }
 
-    private fun publishMatches() = matchesLD.postValue(Resource.success(matches))
-
-    private companion object {
-        const val MAX_MESSAGE_LENGTH = 20
-    }
+    private fun publish() = matchesLD.postValue(loaded.toList())
 }

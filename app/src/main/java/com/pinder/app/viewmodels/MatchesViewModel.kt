@@ -6,42 +6,36 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.pinder.app.models.MatchesObject
 import com.pinder.app.repository.MatchesRepository
-import com.pinder.app.util.Resource
 
-class MatchesViewModel(private val matchesRepository: MatchesRepository) : ViewModel() {
-    private var matches: LiveData<Resource<ArrayList<MatchesObject>>> = MutableLiveData()
+/**
+ * @param tags tags I have in common with any of my matches
+ * @param chosenTag the tag matches are filtered by, or null when all are shown
+ * @param matches starting from the one with the newest message
+ */
+data class MatchesState(val tags: List<String>, val chosenTag: String?, val matches: List<MatchesObject>)
 
-    /** The tag matches are filtered by, or "all". */
-    @JvmField
-    val tagLD = MutableLiveData(ALL)
+class MatchesViewModel(matchesRepository: MatchesRepository) : ViewModel() {
+    private val chosenTag = MutableLiveData<String?>(null)
 
-    val tags: LiveData<Resource<ArrayList<String>>> get() = matchesRepository.tags
-
-    /** All matches, starting from the one with the newest message. */
-    fun getOryginalMatches(): LiveData<Resource<ArrayList<MatchesObject>>> {
-        val sorted = MediatorLiveData<Resource<ArrayList<MatchesObject>>>()
-        matches = matchesRepository.matches
-        sorted.addSource(matches) {
-            it.data?.sortBy { match -> match.sortId }
-            it.data?.reverse()
-            sorted.value = it
+    /** Has no value until matches are loaded. */
+    val state: LiveData<MatchesState> = MediatorLiveData<MatchesState>().apply {
+        val loaded = matchesRepository.matches
+        fun update() {
+            value = createState(loaded.value ?: return, chosenTag.value)
         }
-        return sorted
+        addSource(loaded) { update() }
+        addSource(chosenTag) { update() }
     }
 
-    /** Matches with the chosen tag. */
-    fun getSortedMatches(): ArrayList<MatchesObject> {
-        val all = matches.value?.data ?: ArrayList()
-        val tag = tagLD.value
-        return if (tag == ALL) all else all.filterTo(ArrayList()) { tag in it.mutualTags }
+    fun chooseTag(tag: String?) {
+        chosenTag.value = tag
     }
 
-    fun setTag(tag: String): ArrayList<MatchesObject> {
-        tagLD.value = tag
-        return getSortedMatches()
-    }
-
-    private companion object {
-        const val ALL = "all"
+    private fun createState(all: List<MatchesObject>, chosenTag: String?): MatchesState {
+        val tags = all.flatMap { it.mutualTags }.distinct().sorted()
+        // The last match with the chosen tag could have disappeared
+        val tag = chosenTag.takeIf { it in tags }
+        val shown = if (tag == null) all else all.filter { tag in it.mutualTags }
+        return MatchesState(tags, tag, shown.sortedByDescending { it.sortId })
     }
 }
