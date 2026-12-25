@@ -41,7 +41,7 @@ The people in the screenshots are drawings, and the data is made up.
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
 | Location | GeoFire, Google Maps, Play services location |
-| Tests | JUnit 5, Mockito, Compose UI tests on Robolectric, Espresso, MockK |
+| Tests | JUnit 5, Mockito, Compose UI tests on Robolectric |
 | Build | Gradle 9, Android Gradle Plugin 9, KSP, GitHub Actions |
 
 ## Architecture
