@@ -51,6 +51,49 @@ class FirebaseChatRepositoryConversationTest {
     }
 
     @Test
+    fun longChat_isLoadedInParts() {
+        firebase.set("Chat/chat1", (1..120).associate { key(it) to message("adam", "$it") })
+        val messages = open()
+        assertEquals((71..120).map { "$it" }, texts(messages))
+        chat.loadOlder()
+        assertEquals((21..120).map { "$it" }, texts(messages))
+        chat.sendMessage("Hi")
+        chat.loadOlder()
+        assertEquals((1..120).map { "$it" } + "Hi", texts(messages))
+        chat.loadOlder()
+        assertEquals(121, texts(messages).size)
+        assertEquals(121, messages.value!!.data!!.distinctBy { it.id }.size)
+    }
+
+    @Test
+    fun messageFromAPhoneWithAWrongClock_isShownToo() {
+        val messages = open()
+        firebase.set("Chat/chat1/a1", message("adam", "Am I late?"))
+        assertEquals(listOf("Hello", "Am I late?"), texts(messages))
+    }
+
+    @Test
+    fun shortChat_hasNothingOlder() {
+        val messages = open()
+        chat.loadOlder()
+        assertEquals(listOf("Hello"), texts(messages))
+    }
+
+    @Test
+    fun olderMessagesThatCannotBeRead_canBeAskedForAgain() {
+        firebase.set("Chat/chat1", (1..60).associate { key(it) to message("adam", "$it") })
+        val messages = open()
+        firebase.denyReading("Chat/chat1")
+        chat.loadOlder()
+        assertEquals(50, texts(messages).size)
+        firebase.allowReading()
+        chat.loadOlder()
+        assertEquals(60, texts(messages).size)
+    }
+
+    private fun key(number: Int) = "m" + "$number".padStart(3, '0')
+
+    @Test
     fun someoneWhoIsNotAMatch_hasNoChat() {
         val messages: StateFlow<Resource<List<ChatObject>>?> = chat.getMessages("ewa", "theirs", "mine")
         assertEquals(Resource.Status.EMPTY, messages.value!!.status)

@@ -18,6 +18,7 @@ import com.google.firebase.database.ValueEventListener
 import java.util.TreeMap
 import java.util.concurrent.Executor
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.ArgumentMatchers.anyString
 import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.mock
@@ -101,7 +102,8 @@ class FakeFirebase(currentUserId: String) : AutoCloseable {
         whenever(reference.child(anyString())).thenAnswer { reference(prefix + it.getArgument<String>(0)) }
         whenever(reference.push()).thenAnswer { reference("${prefix}pushed${++pushed}") }
         whenever(reference.orderByChild(anyString())).thenAnswer { query(path, it.getArgument(0), "", null) }
-        whenever(reference.limitToLast(1)).thenAnswer { last(path) }
+        whenever(reference.limitToLast(anyInt())).thenAnswer { byKey(path, last = it.getArgument(0)) }
+        whenever(reference.orderByKey()).thenAnswer { byKey(path) }
         whenever(reference.setValue(any())).thenAnswer { tryToWrite(mapOf(path to it.getArgument<Any?>(0))) }
         whenever(reference.removeValue()).thenAnswer { tryToWrite(mapOf(path to null)) }
         whenever(reference.updateChildren(any())).thenAnswer { tryToWrite(under(prefix, it.getArgument(0))) }
@@ -160,15 +162,29 @@ class FakeFirebase(currentUserId: String) : AutoCloseable {
             }
             .toNodeOrNull()
 
-    /** Only the last child. */
-    private fun last(path: String): Query {
+    /** Children in the order of their keys: from one, before another, and only so many of the last ones. */
+    private fun byKey(path: String, from: String? = null, before: String? = null, last: Int = Int.MAX_VALUE): Query {
+        fun select(node: Any?): Any? = children(node).entries
+                .filter { (key) -> (from == null || KEY_ORDER.compare(key, from) >= 0) && (before == null || KEY_ORDER.compare(key, before) < 0) }
+                .takeLast(last).associate { it.key to it.value }.toNodeOrNull()
+
         val query = mock(Query::class.java)
+        whenever(query.startAt(anyString())).thenAnswer { byKey(path, it.getArgument(0), before, last) }
+        whenever(query.endBefore(anyString())).thenAnswer { byKey(path, from, it.getArgument(0), last) }
+        whenever(query.limitToLast(anyInt())).thenAnswer { byKey(path, from, before, it.getArgument(0)) }
+        whenever(query.get()).thenAnswer { ask(path, select(find(root, split(path)))) }
+        doAnswer {
+            val listener = it.getArgument<ValueEventListener>(0)
+            if (isDenied(path)) listener.onCancelled(permissionDenied()) else listener.onDataChange(snapshot(split(path), select(find(root, split(path)))))
+        }.`when`(query).addListenerForSingleValueEvent(any())
         whenever(query.addChildEventListener(any())).thenAnswer {
             val listener = it.getArgument<ChildEventListener>(0)
             if (isDenied(path)) listener.onCancelled(permissionDenied())
-            else subscribe(Subscription(split(path), childListener = listener, onlyLast = true))
+            else subscribe(Subscription(split(path), childListener = listener, select = ::select))
             listener
         }
+        doAnswer { call -> subscriptions.removeIf { it.childListener === call.getArgument(0) } }
+                .`when`(query).removeEventListener(any(ChildEventListener::class.java))
         return query
     }
 
@@ -176,7 +192,7 @@ class FakeFirebase(currentUserId: String) : AutoCloseable {
             val path: List<String>,
             val valueListener: ValueEventListener? = null,
             val childListener: ChildEventListener? = null,
-            val onlyLast: Boolean = false) {
+            val select: (Any?) -> Any? = { it }) {
         var last: Any? = null
     }
 
@@ -189,8 +205,7 @@ class FakeFirebase(currentUserId: String) : AutoCloseable {
 
     private fun notifyAboutChanges(subscription: Subscription) {
         val before = subscription.last
-        var now = find(root, subscription.path)
-        if (subscription.onlyLast && now != null) now = children(now).entries.last().let { mapOf(it.key to it.value) }.toNodeOrNull()
+        val now = subscription.select(find(root, subscription.path))
         if (before == now) return
         subscription.last = now
         subscription.valueListener?.onDataChange(snapshot(subscription.path, now))

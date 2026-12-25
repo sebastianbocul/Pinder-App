@@ -28,6 +28,13 @@ class FirebaseChatRepositoryTest {
     }
 
     @Test
+    fun time_isReadFromTheKeyOfFirebase() {
+        assertEquals(1_700_000_000_000, convert("Hi", "me")!!.sentAt)
+        assertNull(PushId.time("m1"))
+        assertNull(PushId.time("uitest-0123456789!!!"))
+    }
+
+    @Test
     fun incompleteMessage_isSkipped() {
         assertNull(convert(null, "me"))
         assertNull(convert("Hi", null))
@@ -39,6 +46,7 @@ class FirebaseChatRepositoryTest {
         val authorSnapshot = mock(DataSnapshot::class.java)
         whenever(authorSnapshot.value).thenReturn(author)
         val message = mock(DataSnapshot::class.java)
+        whenever(message.key).thenReturn("-NjEtLV-0123456789ab")
         whenever(message.child("text")).thenReturn(textSnapshot)
         whenever(message.child("createdByUser")).thenReturn(authorSnapshot)
         return FirebaseChatRepository.toChatObject(message, "me", "matchImage", "myImage")

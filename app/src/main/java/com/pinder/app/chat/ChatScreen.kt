@@ -1,5 +1,6 @@
 package com.pinder.app.chat
 
+import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -39,8 +40,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,18 +63,23 @@ import com.pinder.app.ui.look.LocalLook
 import com.pinder.app.ui.look.LookTitle
 import com.pinder.app.ui.look.bubble
 import com.pinder.app.ui.look.frame
+import kotlinx.coroutines.flow.first
+
+/** Older messages are loaded when so many of the loaded ones are left above. */
+private const val OLDER_BEFORE = 10
 
 /** @param messages from the oldest; must be a new list after each change */
 @Composable
 fun ChatScreen(name: String, imageUrl: String?, status: Status, messages: List<ChatObject>,
-               onSend: (String) -> Unit, onOpenProfile: () -> Unit, onBack: () -> Unit) {
+               onSend: (String) -> Unit, onOpenProfile: () -> Unit, onBack: () -> Unit,
+               onLoadOlder: () -> Unit = {}) {
     ScreenWithBack(onBack, title = { Person(name, imageUrl, onOpenProfile) }, bottom = {
         Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
             if (status == Status.EMPTY) NotAMatch() else MessageInput(canSend = status == Status.SUCCESS, onSend)
         }
     }) {
         when {
-            messages.isNotEmpty() -> Messages(messages)
+            messages.isNotEmpty() -> Messages(messages, onLoadOlder)
             status == Status.LOADING -> Centered { CircularProgressIndicator() }
             status == Status.ERROR -> Centered { Hint(stringResource(R.string.chat_error)) }
             status == Status.SUCCESS -> Centered { NoMessages(name, imageUrl) }
@@ -90,23 +98,40 @@ private fun Person(name: String, imageUrl: String?, onOpenProfile: () -> Unit) =
         }
 
 @Composable
-private fun Messages(messages: List<ChatObject>) {
+private fun Messages(messages: List<ChatObject>, onLoadOlder: () -> Unit) {
     // Reversed, so the newest messages stay visible above the keyboard
     val list = rememberLazyListState()
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(messages.last().id) {
         // Somebody reading older messages is not interrupted
         if (messages.last().currentUser || list.firstVisibleItemIndex <= 1) list.animateScrollToItem(0)
     }
+    val loadOlder by rememberUpdatedState(onLoadOlder)
+    LaunchedEffect(list, messages.first().id) {
+        // Before the oldest one is visible, so that nobody waits
+        snapshotFlow { list.layoutInfo.run { (visibleItemsInfo.lastOrNull()?.index ?: 0) >= totalItemsCount - OLDER_BEFORE } }.first { it }
+        loadOlder()
+    }
     LazyColumn(state = list, reverseLayout = true, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             modifier = Modifier.fillMaxSize()) {
-        items(messages.size, key = { messages.lastIndex - it }) { fromNewest ->
+        items(messages.size, key = { messages[messages.lastIndex - it].id }) { fromNewest ->
             val position = messages.lastIndex - fromNewest
             val message = messages[position]
             val isLastInRow = messages.getOrNull(position + 1)?.currentUser != message.currentUser
-            Message(message, isLastInRow, Modifier.padding(bottom = if (isLastInRow) 10.dp else 3.dp))
+            Column {
+                timeAbove(messages.getOrNull(position - 1), message)?.let { SentAt(it) }
+                Message(message, isLastInRow, Modifier.padding(bottom = if (isLastInRow) 10.dp else 3.dp))
+            }
         }
     }
 }
+
+/** Not above each message: only when some time has passed since the previous one. */
+private fun timeAbove(previous: ChatObject?, message: ChatObject): Long? =
+        message.sentAt?.takeIf { previous?.sentAt == null || it - previous.sentAt >= DateUtils.HOUR_IN_MILLIS || !isSameDay(it, previous.sentAt) }
+
+@Composable
+private fun SentAt(time: Long) = Text(describeTime(time), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp))
 
 @Composable
 private fun Message(message: ChatObject, isLastInRow: Boolean, modifier: Modifier) {
@@ -190,7 +215,7 @@ private fun Centered(content: @Composable () -> Unit) =
 @Composable
 private fun ChatPreview() = PinderTheme {
     ChatScreen("Adam", null, Status.SUCCESS, listOf(
-            ChatObject("Hi Ania! I saw you run too.", false, null),
-            ChatObject("Do you know any good routes nearby?", false, null),
-            ChatObject("Yes, the one along the bay is great", true, null)), {}, {}, {})
+            ChatObject("Hi Ania! I saw you run too.", false, null, "1", 1_800_000_000_000),
+            ChatObject("Do you know any good routes nearby?", false, null, "2"),
+            ChatObject("Yes, the one along the bay is great", true, null, "3")), {}, {}, {})
 }

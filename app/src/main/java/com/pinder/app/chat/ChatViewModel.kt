@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * @param status LOADING until the conversation is found, EMPTY when we are not a match
- * @param messages from the oldest
+ * @param messages from the oldest; the oldest ones may not be loaded yet
  */
 data class ChatUiState(val status: Status = Status.LOADING, val messages: List<ChatObject> = emptyList())
 
@@ -48,6 +48,8 @@ class ChatViewModel @AssistedInject constructor(
             }
         }
     }
+
+    fun loadOlder() = chatRepository.loadOlder()
 
     @AssistedFactory
     interface Factory {

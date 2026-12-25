@@ -83,14 +83,20 @@ class ChatViewModelTest {
     @Test
     fun messages_areShown_alsoWhenTheRepositoryAddsThemToTheSameList() {
         assertEquals(ChatUiState(Resource.Status.LOADING, emptyList()), viewModel.uiState.value)
-        val hi = ChatObject("Hi", false, null)
-        val hello = ChatObject("Hello", true, null)
+        val hi = ChatObject("Hi", false, null, "1")
+        val hello = ChatObject("Hello", true, null, "2")
         val list = arrayListOf(hi)
         open(Resource.success(list))
         assertEquals(ChatUiState(Resource.Status.SUCCESS, listOf(hi)), viewModel.uiState.value)
         list += hello
         open(Resource.success(list))
         assertEquals(listOf(hi, hello), viewModel.uiState.value.messages)
+    }
+
+    @Test
+    fun olderMessages_areAskedFor() {
+        viewModel.loadOlder()
+        verify(repository).loadOlder()
     }
 
     private fun open(resource: Resource<List<ChatObject>>) {

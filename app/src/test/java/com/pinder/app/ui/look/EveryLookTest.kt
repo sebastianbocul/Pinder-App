@@ -82,7 +82,7 @@ class EveryLookTest(private val look: Look) {
 
     @Test
     fun messages_areShown() {
-        show { ChatScreen("Adam", null, Status.SUCCESS, listOf(ChatObject("Hi!", false, null), ChatObject("Hello", true, null)), {}, { events += "profile" }, {}) }
+        show { ChatScreen("Adam", null, Status.SUCCESS, listOf(ChatObject("Hi!", false, null, "1"), ChatObject("Hello", true, null, "2")), {}, { events += "profile" }, {}) }
         compose.onNodeWithText("Hi!").assertIsDisplayed()
         compose.onNodeWithText("Hello").assertIsDisplayed()
         compose.onNode(hasText("Adam", ignoreCase = true)).performClick()

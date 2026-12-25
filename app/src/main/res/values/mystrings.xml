@@ -229,6 +229,9 @@
     <string name="matches_unanswered">Waiting for your reply</string>
     <string name="chat_open_profile">Open profile</string>
     <string name="chat_message_hint">Message</string>
+    <string name="chat_today">Today</string>
+    <string name="chat_yesterday">Yesterday</string>
+    <string name="chat_day_and_time">%1$s, %2$s</string>
     <string name="chat_send">Send</string>
     <string name="chat_no_messages">You and %1$s like each other.\nSay hi!</string>
     <string name="chat_not_a_match">You are not a match any more, so you cannot send messages here.</string>
