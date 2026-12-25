@@ -121,7 +121,7 @@ class SettingsScreenTest {
     fun documentsAndSigningOut_workAlsoBeforeLoading() {
         state = null
         show()
-        for ((item, text) in mapOf("Privacy policy" to "Changes to This Privacy Policy", "Terms and conditions" to "By downloading or using the app", "Licences" to "Coil")) {
+        for ((item, text) in mapOf("Privacy policy" to "The newest version is always in the app", "Terms and conditions" to "By downloading or using the app", "Licences" to "Coil")) {
             tap(item)
             compose.onNodeWithText(text, substring = true).assertExists()
             compose.onNodeWithText("OK").performClick()
