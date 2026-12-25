@@ -1,8 +1,6 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.MutableLiveData;
-
-import com.pinder.app.InstantExecutorExtension;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.repository.ProfileRepository;
 import com.pinder.app.util.Resource;
 
@@ -14,6 +12,10 @@ import org.mockito.InOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
+import static com.pinder.app.MainDispatcherExtension.show;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,11 +26,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
+@ExtendWith(MainDispatcherExtension.class)
 class ProfileViewModelTest {
-    private final MutableLiveData<Resource<String>> name = new MutableLiveData<>();
-    private final MutableLiveData<Resource<String>> description = new MutableLiveData<>();
-    private final MutableLiveData<Resource<ArrayList<String>>> images = new MutableLiveData<>();
+    private final MutableStateFlow<Resource<String>> name = MutableStateFlow(null);
+    private final MutableStateFlow<Resource<String>> description = MutableStateFlow(null);
+    private final MutableStateFlow<Resource<ArrayList<String>>> images = MutableStateFlow(null);
     private final ProfileRepository repository = mock(ProfileRepository.class);
     private ProfileViewModel viewModel;
 
@@ -43,10 +45,8 @@ class ProfileViewModelTest {
             return null;
         }).when(repository).saveUserInformation(any(), any());
         viewModel = new ProfileViewModel(repository);
-        viewModel.getText().observeForever(text -> {
-        });
-        viewModel.getPhotos().observeForever(photos -> {
-        });
+        show(viewModel.getText());
+        show(viewModel.getPhotos());
     }
 
     @Test

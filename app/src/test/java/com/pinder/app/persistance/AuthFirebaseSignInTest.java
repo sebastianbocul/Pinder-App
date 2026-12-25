@@ -4,14 +4,12 @@ import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.AuthResult;
 import com.pinder.app.FakeFirebase;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.NewUser;
 import com.pinder.app.util.Resource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,7 +19,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
 class AuthFirebaseSignInTest {
     private static final NewUser ANIA = new NewUser("Ania", "Female", "14/05/1997");
     private final FakeFirebase firebase = new FakeFirebase("me");

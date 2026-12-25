@@ -1,41 +1,48 @@
 package com.pinder.app.viewmodels
 
 import android.net.Uri
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.map
+import androidx.lifecycle.viewModelScope
 import com.pinder.app.models.ProfileMessage
 import com.pinder.app.repository.ProfileRepository
 import com.pinder.app.util.Event
+import com.pinder.app.util.Resource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** What other people read about me. */
 data class ProfileText(val name: String, val description: String)
 
 class ProfileViewModel(private val profileRepository: ProfileRepository) : ViewModel() {
-    /** Text in the fields which may differ from the saved one. */
-    private val edited = MutableLiveData<ProfileText?>()
-    private val saved: ProfileText?
-        get() = profileRepository.name.value?.data?.let { ProfileText(it, profileRepository.description.value?.data.orEmpty()) }
+    private val _text = MutableStateFlow<ProfileText?>(null)
 
-    /** Has no value until the profile is loaded. */
-    val text: LiveData<ProfileText> = MediatorLiveData<ProfileText>().apply {
-        val update = { (edited.value ?: saved)?.let { if (it != value) value = it } }
-        val onSavedText = {
-            // After saving, later changes from another phone should be shown
-            if (edited.value == saved) edited.value = null
-            update()
+    /** Whether the text in the fields differs from the saved one. */
+    private var isEdited = false
+    private val saved get() = toText(profileRepository.name.value, profileRepository.description.value)
+
+    /** Null until the profile is loaded. Changes at once when edited, because text fields show it while typing. */
+    val text: StateFlow<ProfileText?> get() = _text
+
+    init {
+        viewModelScope.launch {
+            combine(profileRepository.name, profileRepository.description, ::toText).collect { if (!isEdited) _text.value = it }
         }
-        addSource(profileRepository.name) { onSavedText() }
-        addSource(profileRepository.description) { onSavedText() }
-        addSource(edited) { update() }
     }
 
-    /** Addresses of my photos, from the main one. Has no value until they are loaded. */
-    val photos: LiveData<List<String>> = profileRepository.images.map { it.data.orEmpty().toList() }
-    val message: LiveData<Event<ProfileMessage>> get() = profileRepository.message
-    val isPhotoSent: LiveData<Boolean> get() = profileRepository.showProgressBar
+    private fun toText(name: Resource<String>?, description: Resource<String>?) =
+            name?.data?.let { ProfileText(it, description?.data.orEmpty()) }
+
+    /** Addresses of my photos, from the main one. Null until they are loaded. */
+    val photos: StateFlow<List<String>?> = profileRepository.images
+            .map { it?.run { data.orEmpty().toList() } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val message: StateFlow<Event<ProfileMessage>?> get() = profileRepository.message
+    val isPhotoSent: StateFlow<Boolean> get() = profileRepository.showProgressBar
 
     fun editName(name: String) = edit { it.copy(name = name.take(MAX_NAME_LENGTH)) }
 
@@ -45,7 +52,9 @@ class ProfileViewModel(private val profileRepository: ProfileRepository) : ViewM
     }
 
     private fun edit(change: (ProfileText) -> ProfileText) {
-        edited.value = change(edited.value ?: saved ?: return)
+        val text = change(_text.value ?: return)
+        isEdited = text != saved
+        _text.value = text
     }
 
     /**
@@ -54,11 +63,14 @@ class ProfileViewModel(private val profileRepository: ProfileRepository) : ViewM
      */
     fun saveText() {
         val saved = saved ?: return
-        val text = edited.value ?: return
+        val text = _text.value ?: return
+        if (!isEdited) return
         // Other people have to see some name
         val correct = ProfileText(text.name.trim().ifEmpty { saved.name }, text.description.trim())
-        edited.value = correct.takeIf { it != saved }
         if (correct != saved) profileRepository.saveUserInformation(correct.name, correct.description)
+        // From now on changes from another phone are shown
+        isEdited = false
+        _text.value = correct
     }
 
     fun loadPhotos() = profileRepository.loadImages()

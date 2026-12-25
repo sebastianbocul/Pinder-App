@@ -37,7 +37,7 @@ The people in the screenshots are drawings, and the data is made up.
 |---|---|
 | Languages | Kotlin (logic and new screens), Java (older screens) |
 | UI | Jetpack Compose with Material 3 on every screen; the tab bar and a few small windows still have XML layouts |
-| Architecture | MVVM, repositories, LiveData, RxJava 3 |
+| Architecture | MVVM, repositories, StateFlow, RxJava 3 |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
 | Location | GeoFire, Google Maps, Play services location |
@@ -49,7 +49,7 @@ The people in the screenshots are drawings, and the data is made up.
 ```mermaid
 flowchart LR
     UI["Activity / Fragment"] -->|user actions| VM[ViewModel]
-    VM -->|LiveData| UI
+    VM -->|StateFlow| UI
     VM --> R[Repository]
     R --> F["Firebase data source"]
     F --> DB[("Firebase")]

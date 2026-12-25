@@ -1,29 +1,29 @@
 package com.pinder.app.persistance
 
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.ValueEventListener
 import com.pinder.app.models.MapUser
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Reads only what the map shows: a few fields of the current user and of their matches.
  * The location of a match who hides it is never downloaded.
  */
 class MapFirebase(private val usersReference: DatabaseReference, private val currentUserId: String) {
-    private val currentUserLD = MutableLiveData<MapUser>()
-    private val matchesLD = MutableLiveData<List<MapUser>>()
+    private val _currentUser = MutableStateFlow<MapUser?>(null)
+    private val _matches = MutableStateFlow<List<MapUser>?>(null)
     private val watchedMatches = LinkedHashMap<String, WatchedUser>()
     private var me: WatchedUser? = null
     private var matchesListener: FieldListener? = null
 
-    val currentUser: LiveData<MapUser> get() = currentUserLD
+    val currentUser: StateFlow<MapUser?> get() = _currentUser
 
     /** Matches who show their location. */
-    val matches: LiveData<List<MapUser>> get() = matchesLD
+    val matches: StateFlow<List<MapUser>?> get() = _matches
 
     fun start() {
         if (me != null) return
@@ -56,8 +56,8 @@ class MapFirebase(private val usersReference: DatabaseReference, private val cur
     }
 
     private fun publish() {
-        me?.toMapUser()?.let { currentUserLD.value = it }
-        matchesLD.value = watchedMatches.values.mapNotNull { it.toMapUser() }
+        me?.toMapUser()?.let { _currentUser.value = it }
+        _matches.value = watchedMatches.values.mapNotNull { it.toMapUser() }
     }
 
     private inner class WatchedUser(private val userId: String, private val isCurrentUser: Boolean) {

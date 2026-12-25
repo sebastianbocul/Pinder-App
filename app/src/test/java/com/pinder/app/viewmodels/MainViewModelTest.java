@@ -1,8 +1,6 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.MutableLiveData;
-
-import com.pinder.app.InstantExecutorExtension;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.Card;
 import com.pinder.app.repository.MainRepository;
 import com.pinder.app.util.Event;
@@ -18,15 +16,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
+import static com.pinder.app.MainDispatcherExtension.show;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
+@ExtendWith(MainDispatcherExtension.class)
 class MainViewModelTest {
-    private final MutableLiveData<Resource<ArrayList<Card>>> found = new MutableLiveData<>();
-    private final MutableLiveData<Event<Card>> matches = new MutableLiveData<>();
+    private final MutableStateFlow<Resource<ArrayList<Card>>> found = MutableStateFlow(null);
+    private final MutableStateFlow<Event<Card>> matches = MutableStateFlow(null);
     private final MainRepository repository = mock(MainRepository.class);
     private final Card near = card("near", 1, false);
     private final Card far = card("far", 50, false);
@@ -35,14 +37,12 @@ class MainViewModelTest {
 
     @BeforeEach
     void setup() {
-        when(repository.getCardsArrayLD()).thenReturn(found);
+        when(repository.getFoundCards()).thenReturn(found);
         when(repository.getNewMatch()).thenReturn(matches);
         when(repository.getSortByDistanceString()).thenReturn("true");
         viewModel = new MainViewModel(repository);
-        viewModel.getState().observeForever(state -> {
-        });
-        viewModel.getNewMatch().observeForever(match -> {
-        });
+        show(viewModel.getState());
+        show(viewModel.getNewMatch());
     }
 
     @Test

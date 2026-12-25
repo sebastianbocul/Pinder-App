@@ -8,7 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.models.MapUser
 import com.pinder.app.ui.map.MapScreen
 import com.pinder.app.ui.theme.PinderTheme
@@ -27,9 +27,9 @@ class LocationActivity : AppCompatActivity() {
                 SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                 SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0)))
         setContent {
-            val me by mapViewModel.currentUser.observeAsState()
-            val matches by mapViewModel.matches.observeAsState(emptyList())
-            PinderTheme { MapScreen(me, matches, ::openProfile, ::openChat, onBack = { onBackPressedDispatcher.onBackPressed() }) }
+            val me by mapViewModel.currentUser.collectAsStateWithLifecycle()
+            val matches by mapViewModel.matches.collectAsStateWithLifecycle()
+            PinderTheme { MapScreen(me, matches.orEmpty(), ::openProfile, ::openChat, onBack = { onBackPressedDispatcher.onBackPressed() }) }
         }
     }
 

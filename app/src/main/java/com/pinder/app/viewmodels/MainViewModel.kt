@@ -1,42 +1,44 @@
 package com.pinder.app.viewmodels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.pinder.app.models.Card
 import com.pinder.app.repository.MainRepository
 import com.pinder.app.util.Resource
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.util.SortingFunctions
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** @param cards people to show, from the first one */
 data class CardsState(val status: Status, val cards: List<Card>)
 
 class MainViewModel(private val mainRepository: MainRepository) : ViewModel() {
     /** People whose cards were swiped. The repository keeps them until the next search. */
-    private val answered = MutableLiveData(emptySet<String>())
+    private val answered = MutableStateFlow(emptySet<String>())
 
-    /** People who like me come first. Has no value until the search starts. */
-    val state: LiveData<CardsState> = MediatorLiveData<CardsState>().apply {
-        val found = mainRepository.cardsArrayLD
-        fun update() {
-            value = createState(found.value ?: return, answered.value.orEmpty())
-        }
-        addSource(found) {
-            // A new search skips people with an answer, unless matches were restarted
-            if (it.status == Status.LOADING) answered.value = emptySet()
-            update()
-        }
-        addSource(answered) { update() }
-    }
+    /** People who like me come first. Null until the search starts. */
+    val state: StateFlow<CardsState?> = combine(mainRepository.foundCards, answered) { found, answered -> found?.let { createState(it, answered) } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
-    private val newMatchLD: MediatorLiveData<Card?> = MediatorLiveData<Card?>().apply {
-        addSource(mainRepository.newMatch) { event -> event.getContentIfNotHandled()?.let { value = it } }
-    }
+    private val _newMatch = MutableStateFlow<Card?>(null)
 
     /** Somebody who has just become my match, until [closeNewMatch]. */
-    val newMatch: LiveData<Card?> get() = newMatchLD
+    val newMatch: StateFlow<Card?> get() = _newMatch
+
+    init {
+        viewModelScope.launch {
+            // A new search skips people with an answer, unless matches were restarted
+            mainRepository.foundCards.collect { if (it?.status == Status.LOADING) answered.value = emptySet() }
+        }
+        viewModelScope.launch {
+            mainRepository.newMatch.collect { event -> event?.getContentIfNotHandled()?.let { _newMatch.value = it } }
+        }
+    }
 
     private fun createState(found: Resource<ArrayList<Card>>, answered: Set<String>): CardsState {
         val cards = found.data.orEmpty().filter { it.userId !in answered }
@@ -49,11 +51,11 @@ class MainViewModel(private val mainRepository: MainRepository) : ViewModel() {
     }
 
     fun removeCard(card: Card) {
-        answered.value = answered.value.orEmpty() + card.userId
+        answered.value += card.userId
     }
 
     fun closeNewMatch() {
-        newMatchLD.value = null
+        _newMatch.value = null
     }
 
     fun fetchDataOrUpdateLocationAndFetchData() = mainRepository.fetchDataOrUpdateLocationAndFetchData()

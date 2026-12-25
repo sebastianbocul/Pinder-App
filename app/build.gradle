@@ -81,7 +81,7 @@ dependencies {
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.fragment:fragment:1.9.2'
     def lifecycle_version = '2.11.1'
-    implementation "androidx.lifecycle:lifecycle-livedata:$lifecycle_version"
+    implementation "androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-process:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel:$lifecycle_version"
     implementation 'com.google.android.material:material:1.14.0'
@@ -91,7 +91,6 @@ dependencies {
     implementation compose_bom
     implementation 'androidx.activity:activity-compose:1.13.1'
     implementation 'androidx.compose.material3:material3'
-    implementation 'androidx.compose.runtime:runtime-livedata'
     implementation 'androidx.compose.ui:ui-tooling-preview'
     debugImplementation 'androidx.compose.ui:ui-tooling'
     implementation 'io.coil-kt.coil3:coil-compose:3.4.0'
@@ -119,6 +118,7 @@ dependencies {
     // -------- MOCKITO
     def mockito_version = '5.25.0'
     testImplementation "org.mockito:mockito-core:$mockito_version"
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0'
 
     // -------- COMPOSE SCREENS (JUnit 4, on Robolectric instead of a device)
     testImplementation compose_bom

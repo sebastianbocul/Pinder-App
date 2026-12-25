@@ -6,10 +6,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.ChatActivity
 import com.pinder.app.LocationActivity
 import com.pinder.app.models.MatchesObject
@@ -28,7 +28,7 @@ class MatchesFragment : Fragment() {
         val view = ComposeView(requireContext())
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
-            val state by matchesViewModel.state.observeAsState()
+            val state by matchesViewModel.state.collectAsStateWithLifecycle()
             PinderTheme {
                 MatchesScreen(state,
                         onChooseTag = matchesViewModel::chooseTag,

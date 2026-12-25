@@ -2,9 +2,8 @@ package com.pinder.app.repository;
 
 import android.net.Uri;
 
-import androidx.lifecycle.MutableLiveData;
-
 import com.google.firebase.auth.AuthCredential;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.NewUser;
 import com.pinder.app.models.TagsObject;
@@ -24,10 +23,12 @@ import com.pinder.app.viewmodels.MainViewModel;
 import com.pinder.app.viewmodels.SettingsViewModel;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Collections;
 import java.util.function.Supplier;
 
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -39,6 +40,7 @@ import static org.mockito.Mockito.when;
  * Repositories and most view models only pass calls on. These tests check that each call reaches
  * the right method, with its arguments in the right order.
  */
+@ExtendWith(MainDispatcherExtension.class)
 class RepositoriesTest {
     @Test
     void auth() {
@@ -47,8 +49,8 @@ class RepositoriesTest {
         NewUser user = new NewUser("Ania", "Female", "14/05/1997");
         AuthCredential credential = mock(AuthCredential.class);
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getSignInResult, viewModel::getSignInResult);
-        returnsTheSame(new MutableLiveData<>(), firebase::getRegistrationResult, viewModel::getRegistrationResult);
+        returnsTheSame(MutableStateFlow(null), firebase::getSignInResult, viewModel::getSignInResult);
+        returnsTheSame(MutableStateFlow(null), firebase::getRegistrationResult, viewModel::getRegistrationResult);
         when(firebase.isSignedIn()).thenReturn(true);
         assertTrue(viewModel.isSignedIn());
         when(firebase.getDisplayName()).thenReturn("Ania");
@@ -70,7 +72,7 @@ class RepositoriesTest {
         ChatFirebase firebase = mock(ChatFirebase.class);
         ChatRepository repository = new ChatRepository(firebase);
 
-        returnsTheSame(new MutableLiveData<>(), () -> firebase.getMessages("adam", "theirs", "mine"),
+        returnsTheSame(MutableStateFlow(null), () -> firebase.getMessages("adam", "theirs", "mine"),
                 () -> repository.getMessages("adam", "theirs", "mine"));
         repository.sendMessage("Hi");
         verify(firebase).sendMessage("Hi");
@@ -83,8 +85,8 @@ class RepositoriesTest {
         Card card = new Card("adam", "Adam", "default", Collections.emptyList(), "Male", "01/01/1990", "",
                 Collections.emptyMap(), 1, "", false, "");
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getCardsArrayLD, repository::getCardsArrayLD);
-        returnsTheSame(new MutableLiveData<>(), firebase::getNewMatch, repository::getNewMatch);
+        returnsTheSame(MutableStateFlow(null), firebase::getFoundCards, repository::getFoundCards);
+        returnsTheSame(MutableStateFlow(null), firebase::getNewMatch, repository::getNewMatch);
         when(firebase.getSortByDistance()).thenReturn("true");
         assertEquals("true", repository.getSortByDistanceString());
         MainViewModel viewModel = new MainViewModel(repository);
@@ -104,14 +106,14 @@ class RepositoriesTest {
     void mapAndMatches() {
         MapFirebase mapFirebase = mock(MapFirebase.class);
         MapRepository mapRepository = new MapRepository(mapFirebase);
-        returnsTheSame(new MutableLiveData<>(), mapFirebase::getCurrentUser, mapRepository::getCurrentUser);
-        returnsTheSame(new MutableLiveData<>(), mapFirebase::getMatches, mapRepository::getMatches);
+        returnsTheSame(MutableStateFlow(null), mapFirebase::getCurrentUser, mapRepository::getCurrentUser);
+        returnsTheSame(MutableStateFlow(null), mapFirebase::getMatches, mapRepository::getMatches);
         mapRepository.start();
         verify(mapFirebase).start();
 
         MatchesFirebase matchesFirebase = mock(MatchesFirebase.class);
         MatchesRepository matchesRepository = new MatchesRepository(matchesFirebase);
-        returnsTheSame(new MutableLiveData<>(), matchesFirebase::getMatches, matchesRepository::getMatches);
+        returnsTheSame(MutableStateFlow(null), matchesFirebase::getMatches, matchesRepository::getMatches);
     }
 
     @Test
@@ -120,11 +122,11 @@ class RepositoriesTest {
         ProfileRepository repository = new ProfileRepository(firebase);
         Uri picture = mock(Uri.class);
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getName, repository::getName);
-        returnsTheSame(new MutableLiveData<>(), firebase::getDescription, repository::getDescription);
-        returnsTheSame(new MutableLiveData<>(), firebase::getImages, repository::getImages);
-        returnsTheSame(new MutableLiveData<>(), firebase::getMessage, repository::getMessage);
-        returnsTheSame(new MutableLiveData<>(), firebase::getShowProgressBar, repository::getShowProgressBar);
+        returnsTheSame(MutableStateFlow(null), firebase::getName, repository::getName);
+        returnsTheSame(MutableStateFlow(null), firebase::getDescription, repository::getDescription);
+        returnsTheSame(MutableStateFlow(null), firebase::getImages, repository::getImages);
+        returnsTheSame(MutableStateFlow(null), firebase::getMessage, repository::getMessage);
+        returnsTheSame(MutableStateFlow(null), firebase::getShowProgressBar, repository::getShowProgressBar);
         repository.addImage(picture);
         verify(firebase).addImage(picture);
         repository.setImagePosition(2);
@@ -144,10 +146,10 @@ class RepositoriesTest {
         SettingsFirebase firebase = mock(SettingsFirebase.class);
         SettingsRepository repository = new SettingsRepository(firebase);
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getDate, repository::getDate);
-        returnsTheSame(new MutableLiveData<>(), firebase::getSortByDistance, repository::getSortByDistance);
-        returnsTheSame(new MutableLiveData<>(), firebase::getShowMyLocation, repository::getShowMyLocation);
-        returnsTheSame(new MutableLiveData<>(), firebase::getAccountDeletion, repository::getAccountDeletion);
+        returnsTheSame(MutableStateFlow(null), firebase::getDate, repository::getDate);
+        returnsTheSame(MutableStateFlow(null), firebase::getSortByDistance, repository::getSortByDistance);
+        returnsTheSame(MutableStateFlow(null), firebase::getShowMyLocation, repository::getShowMyLocation);
+        returnsTheSame(MutableStateFlow(null), firebase::getAccountDeletion, repository::getAccountDeletion);
         SettingsViewModel viewModel = new SettingsViewModel(repository);
         viewModel.setDate("14/05/1997");
         verify(firebase).setDate("14/05/1997");
@@ -172,14 +174,14 @@ class RepositoriesTest {
         TagsObject added = new TagsObject("bike", "Any", "18", "99", "100");
         TagsObject removed = new TagsObject("music", "Any", "18", "99", "100");
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getAllTags, repository::getAllTags);
+        returnsTheSame(MutableStateFlow(null), firebase::getAllTags, repository::getAllTags);
         repository.addTag(added);
         verify(firebase).addTag(added);
         repository.deleteTag(removed);
         verify(firebase).deleteTag(removed);
 
         PopularTagsFirebase popular = mock(PopularTagsFirebase.class);
-        returnsTheSame(new MutableLiveData<>(), popular::getAllPopularTags, new PopularTagsRepository(popular)::getAllPopularTags);
+        returnsTheSame(MutableStateFlow(null), popular::getAllPopularTags, new PopularTagsRepository(popular)::getAllPopularTags);
     }
 
     @Test
@@ -195,8 +197,8 @@ class RepositoriesTest {
         UserProfileRepository profileRepository = new UserProfileRepository(profileFirebase);
         when(profileFirebase.getCurrentUserId()).thenReturn("me");
         assertEquals("me", profileRepository.getCurrentUserId());
-        returnsTheSame(new MutableLiveData<>(), () -> profileFirebase.getProfile("adam"), () -> profileRepository.getProfile("adam"));
-        returnsTheSame(new MutableLiveData<>(), () -> profileFirebase.isMatch("adam"), () -> profileRepository.isMatch("adam"));
+        returnsTheSame(MutableStateFlow(null), () -> profileFirebase.getProfile("adam"), () -> profileRepository.getProfile("adam"));
+        returnsTheSame(MutableStateFlow(null), () -> profileFirebase.isMatch("adam"), () -> profileRepository.isMatch("adam"));
         profileRepository.unmatch("adam");
         verify(profileFirebase).unmatch("adam");
     }

@@ -1,11 +1,14 @@
 package com.pinder.app.viewmodels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.pinder.app.models.MatchesObject
 import com.pinder.app.repository.MatchesRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 /**
  * @param tags tags I have in common with any of my matches
@@ -15,17 +18,11 @@ import com.pinder.app.repository.MatchesRepository
 data class MatchesState(val tags: List<String>, val chosenTag: String?, val matches: List<MatchesObject>)
 
 class MatchesViewModel(matchesRepository: MatchesRepository) : ViewModel() {
-    private val chosenTag = MutableLiveData<String?>(null)
+    private val chosenTag = MutableStateFlow<String?>(null)
 
-    /** Has no value until matches are loaded. */
-    val state: LiveData<MatchesState> = MediatorLiveData<MatchesState>().apply {
-        val loaded = matchesRepository.matches
-        fun update() {
-            value = createState(loaded.value ?: return, chosenTag.value)
-        }
-        addSource(loaded) { update() }
-        addSource(chosenTag) { update() }
-    }
+    /** Null until matches are loaded. */
+    val state: StateFlow<MatchesState?> = combine(matchesRepository.matches, chosenTag) { loaded, tag -> loaded?.let { createState(it, tag) } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     fun chooseTag(tag: String?) {
         chosenTag.value = tag

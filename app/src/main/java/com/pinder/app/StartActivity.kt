@@ -43,6 +43,7 @@ import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.util.StartScreen
+import com.pinder.app.util.collectWhenStarted
 import com.pinder.app.utils.BuildVariantsHelper
 import com.pinder.app.viewmodels.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -70,7 +71,7 @@ class StartActivity : AppCompatActivity() {
             getSystemService(NotificationManager::class.java).cancelAll()
         }
         onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
-        authViewModel.signInResult.observe(this) { event -> event.getContentIfNotHandled()?.let(::showResult) }
+        authViewModel.signInResult.collectWhenStarted(this) { event -> event?.getContentIfNotHandled()?.let(::showResult) }
         val actions = LoginActions(
                 onEmail = { email, password -> signIn(SignInMethod.EMAIL, EmailAuthProvider.getCredential(email, password)) },
                 onRegister = { openRegistration(withEmail = true) },

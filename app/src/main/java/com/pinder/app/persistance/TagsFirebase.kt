@@ -1,7 +1,5 @@
 package com.pinder.app.persistance
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.FirebaseDatabase
@@ -10,15 +8,17 @@ import com.pinder.app.util.ChildListener
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.toTag
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class TagsFirebase {
     private val tags = ArrayList<TagsObject>()
-    private val tagsLD = MutableLiveData<Resource<List<TagsObject>>>()
+    private val _allTags = MutableStateFlow<Resource<List<TagsObject>>?>(null)
     private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
     private val myTagsReference get() = FirebaseDatabase.getInstance().reference.child("Users").child(currentUserId).child("tags")
 
     /** My tags. */
-    val allTags: LiveData<Resource<List<TagsObject>>> get() = tagsLD
+    val allTags: StateFlow<Resource<List<TagsObject>>?> get() = _allTags
 
     init {
         myTagsReference.addChildEventListener(object : ChildListener() {
@@ -62,5 +62,7 @@ class TagsFirebase {
     private fun whoUses(tag: TagsObject) =
             FirebaseDatabase.getInstance().reference.child("Tags").child(tag.tagName).child(currentUserId)
 
-    private fun publish() = tagsLD.postValue(Resource.success(tags))
+    private fun publish() {
+        _allTags.value = Resource.success(tags)
+    }
 }

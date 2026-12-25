@@ -6,13 +6,11 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.ListResult;
 import com.google.firebase.storage.StorageReference;
 import com.pinder.app.FakeFirebase;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.util.Resource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
@@ -33,7 +31,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
 class SettingsFirebaseSavingTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final StorageReference image = mock(StorageReference.class);

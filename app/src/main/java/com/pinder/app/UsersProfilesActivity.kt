@@ -9,10 +9,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.core.content.IntentCompat
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.models.Card
+import com.pinder.app.models.UserProfile
 import com.pinder.app.models.toProfile
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.ui.userprofile.Relation
@@ -22,6 +22,8 @@ import com.pinder.app.viewmodels.ReportViewModel
 import com.pinder.app.viewmodels.UserProfileViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 @AndroidEntryPoint
 class UsersProfilesActivity : AppCompatActivity() {
@@ -37,8 +39,8 @@ class UsersProfilesActivity : AppCompatActivity() {
         val card = IntentCompat.getParcelableExtra(intent, "user", Card::class.java)
         val userId = requireNotNull(intent.getStringExtra("userId") ?: card?.userId) { "Whose profile should be opened?" }
         val isMe = userId == userProfileViewModel.currentUserId
-        val profiles = if (card != null) MutableLiveData(card.toProfile()) else userProfileViewModel.getProfile(userId)
-        val matches = if (isMe) MutableLiveData(false) else userProfileViewModel.isMatch(userId)
+        val profiles: StateFlow<UserProfile?> = if (card != null) MutableStateFlow(card.toProfile()) else userProfileViewModel.getProfile(userId)
+        val matches: StateFlow<Boolean?> = if (isMe) MutableStateFlow(false) else userProfileViewModel.isMatch(userId)
         val actions = UserProfileActions(
                 onBack = { onBackPressedDispatcher.onBackPressed() },
                 onAnswer = { answer(userId, it) },
@@ -50,8 +52,8 @@ class UsersProfilesActivity : AppCompatActivity() {
                 SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                 SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0)))
         setContent {
-            val profile by profiles.observeAsState()
-            val isMatch by matches.observeAsState()
+            val profile by profiles.collectAsStateWithLifecycle()
+            val isMatch by matches.collectAsStateWithLifecycle()
             val relation = when {
                 isMe -> Relation.ME
                 isMatch == true -> Relation.MATCH

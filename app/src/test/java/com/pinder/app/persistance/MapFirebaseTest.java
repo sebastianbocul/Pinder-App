@@ -3,12 +3,10 @@ package com.pinder.app.persistance;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.MapUser;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,7 +22,6 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
 class MapFirebaseTest {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
     private MapFirebase mapFirebase;

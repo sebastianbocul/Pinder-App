@@ -1,16 +1,16 @@
 package com.pinder.app.viewmodels
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.AuthCredential
 import com.pinder.app.models.NewUser
 import com.pinder.app.repository.AuthRepository
 import com.pinder.app.util.Event
 import com.pinder.app.util.Resource
+import kotlinx.coroutines.flow.StateFlow
 
 class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
-    val signInResult: LiveData<Event<Resource<Boolean>>> get() = authRepository.signInResult
-    val registrationResult: LiveData<Event<Resource<Boolean>>> get() = authRepository.registrationResult
+    val signInResult: StateFlow<Event<Resource<Boolean>>?> get() = authRepository.signInResult
+    val registrationResult: StateFlow<Event<Resource<Boolean>>?> get() = authRepository.registrationResult
 
     fun isSignedIn(): Boolean = authRepository.isSignedIn()
 

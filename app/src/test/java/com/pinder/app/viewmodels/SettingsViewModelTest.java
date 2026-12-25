@@ -1,9 +1,7 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.MutableLiveData;
-
 import com.pinder.app.FakePreferences;
-import com.pinder.app.InstantExecutorExtension;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.repository.SettingsRepository;
 import com.pinder.app.util.Resource;
 
@@ -13,17 +11,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Collections;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
+import static com.pinder.app.MainDispatcherExtension.show;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
+@ExtendWith(MainDispatcherExtension.class)
 class SettingsViewModelTest {
-    private final MutableLiveData<Resource<String>> date = new MutableLiveData<>();
-    private final MutableLiveData<Resource<Boolean>> location = new MutableLiveData<>();
-    private final MutableLiveData<Resource<Boolean>> sort = new MutableLiveData<>();
+    private final MutableStateFlow<Resource<String>> date = MutableStateFlow(null);
+    private final MutableStateFlow<Resource<Boolean>> location = MutableStateFlow(null);
+    private final MutableStateFlow<Resource<Boolean>> sort = MutableStateFlow(null);
     private final SettingsRepository repository = mock(SettingsRepository.class);
     private SettingsViewModel viewModel;
 
@@ -33,8 +35,7 @@ class SettingsViewModelTest {
         when(repository.getShowMyLocation()).thenReturn(location);
         when(repository.getSortByDistance()).thenReturn(sort);
         viewModel = new SettingsViewModel(repository);
-        viewModel.getState().observeForever(state -> {
-        });
+        show(viewModel.getState());
     }
 
     @Test

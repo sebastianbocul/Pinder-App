@@ -9,7 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.ui.chat.ChatScreen
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper
 import com.pinder.app.ui.theme.PinderTheme
@@ -38,7 +38,7 @@ class ChatActivity : AppCompatActivity() {
                 SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                 SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0)))
         setContent {
-            val chat by messages.observeAsState()
+            val chat by messages.collectAsStateWithLifecycle()
             PinderTheme {
                 ChatScreen(
                         name = matchName,

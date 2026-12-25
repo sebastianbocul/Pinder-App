@@ -1,7 +1,7 @@
 package com.pinder.app.util
 
 /**
- * Something that happened once, such as a new match. LiveData repeats its last value to a screen
+ * Something that happened once, such as a new match. A StateFlow repeats its last value to a screen
  * that is created again; an event is shown only the first time.
  */
 class Event<T>(private val content: T) {

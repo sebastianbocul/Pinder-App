@@ -1,19 +1,17 @@
 package com.pinder.app.persistance;
 
-import androidx.lifecycle.LiveData;
-
 import com.pinder.app.FakeFirebase;
 import com.pinder.app.FakePreferences;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.UserProfile;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Collections;
+
+import kotlinx.coroutines.flow.StateFlow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -21,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /**
  * When Firebase refuses to read something, the app keeps working and saved data is not changed.
  */
-@ExtendWith(InstantExecutorExtension.class)
 class RefusedReadsTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final FakePreferences phone = new FakePreferences();
@@ -119,7 +116,7 @@ class RefusedReadsTest {
         firebase.denyReading("Users/me/connections/matches/adam/mutualTags");
         firebase.denyReading("Users/adam/location");
         UserProfileFirebase profiles = new UserProfileFirebase(firebase.reference(""), "me");
-        LiveData<UserProfile> profile = profiles.getProfile("adam");
+        StateFlow<UserProfile> profile = profiles.getProfile("adam");
 
         assertEquals("Adam", profile.getValue().getName());
         assertEquals(Collections.emptyList(), profile.getValue().getImages());

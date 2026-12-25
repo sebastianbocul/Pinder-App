@@ -1,7 +1,6 @@
 package com.pinder.app.persistance
 
 import android.util.Log
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
@@ -12,15 +11,20 @@ import com.pinder.app.models.NewUser
 import com.pinder.app.util.Event
 import com.pinder.app.util.RegistrationError
 import com.pinder.app.util.Resource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class AuthFirebase {
     private val auth get() = FirebaseAuth.getInstance()
     private val database get() = FirebaseDatabase.getInstance().reference
     private var checkingProfile = false
 
+    private val _signInResult = MutableStateFlow<Event<Resource<Boolean>>?>(null)
+    private val _registrationResult = MutableStateFlow<Event<Resource<Boolean>>?>(null)
+
     /** True when the signed-in user has a profile, false when it still has to be created. */
-    val signInResult = MutableLiveData<Event<Resource<Boolean>>>()
-    val registrationResult = MutableLiveData<Event<Resource<Boolean>>>()
+    val signInResult: StateFlow<Event<Resource<Boolean>>?> get() = _signInResult
+    val registrationResult: StateFlow<Event<Resource<Boolean>>?> get() = _registrationResult
 
     fun isSignedIn(): Boolean = auth.currentUser != null
 
@@ -32,7 +36,7 @@ class AuthFirebase {
                 .addOnSuccessListener { checkProfile() }
                 .addOnFailureListener {
                     Log.w(TAG, "signIn: ", it)
-                    signInResult.value = Event(Resource.error("Authentication failed.", null))
+                    _signInResult.value = Event(Resource.error("Authentication failed.", null))
                 }
     }
 
@@ -42,7 +46,7 @@ class AuthFirebase {
         checkingProfile = true
         readProfileExists {
             checkingProfile = false
-            signInResult.value = Event(it)
+            _signInResult.value = Event(it)
         }
     }
 
@@ -60,7 +64,7 @@ class AuthFirebase {
             return
         }
         database.updateChildren(newUserUpdates(userId, user))
-                .addOnSuccessListener { registrationResult.value = Event(Resource.success(true)) }
+                .addOnSuccessListener { _registrationResult.value = Event(Resource.success(true)) }
                 .addOnFailureListener { reportRegistrationError(it) }
     }
 
@@ -72,7 +76,7 @@ class AuthFirebase {
 
     private fun reportRegistrationError(exception: Exception?) {
         Log.w(TAG, "registration: ", exception)
-        registrationResult.value = Event(Resource.error(RegistrationError.getMessage(exception), null))
+        _registrationResult.value = Event(Resource.error(RegistrationError.getMessage(exception), null))
     }
 
     private fun readProfileExists(onResult: (Resource<Boolean>) -> Unit) {

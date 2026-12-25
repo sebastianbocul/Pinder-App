@@ -11,7 +11,6 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.pinder.app.FakeFirebase;
 import com.pinder.app.FakePreferences;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.Card;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
 import com.pinder.app.util.Resource;
@@ -19,7 +18,6 @@ import com.pinder.app.util.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedConstruction;
@@ -49,7 +47,6 @@ import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
 class MainFirebaseLoadingTest {
     private FakeFirebase firebase;
     private final FakePreferences phone = new FakePreferences();
@@ -96,7 +93,7 @@ class MainFirebaseLoadingTest {
         person("ewa", "Female");
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+        assertEquals(Resource.Status.SUCCESS, main.getFoundCards().getValue().status);
         assertEquals(new HashSet<>(Arrays.asList("adam", "ewa")), shown());
         assertEquals(Collections.singletonList(100.0), searchedDistances);
     }
@@ -119,7 +116,7 @@ class MainFirebaseLoadingTest {
         firebase.set("Users/me/connections/yes/adam", true);
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertEquals(1, main.getCardsArrayLD().getValue().data.size());
+        assertEquals(1, main.getFoundCards().getValue().data.size());
         assertEquals(Collections.singleton("adam"), shown());
     }
 
@@ -134,7 +131,7 @@ class MainFirebaseLoadingTest {
         firebase.set("Users/disliked/connections/nope/me", true);
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+        assertEquals(Resource.Status.SUCCESS, main.getFoundCards().getValue().status);
         assertEquals(Collections.emptySet(), shown());
     }
 
@@ -144,7 +141,7 @@ class MainFirebaseLoadingTest {
         firebase.set("Users/me/tags", null);
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertEquals(Resource.Status.EMPTY, main.getCardsArrayLD().getValue().status);
+        assertEquals(Resource.Status.EMPTY, main.getFoundCards().getValue().status);
     }
 
     @Test
@@ -182,7 +179,7 @@ class MainFirebaseLoadingTest {
         firebase.set("Geofire/me", null);
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertNull(main.getCardsArrayLD().getValue());
+        assertNull(main.getFoundCards().getValue());
         assertTrue(searchedDistances.isEmpty());
     }
 
@@ -246,7 +243,7 @@ class MainFirebaseLoadingTest {
         firebase.denyReading("Users/ewa");
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+        assertEquals(Resource.Status.SUCCESS, main.getFoundCards().getValue().status);
         assertEquals(Collections.singleton("adam"), shown());
     }
 
@@ -254,7 +251,7 @@ class MainFirebaseLoadingTest {
     void failedSearch_isReported() {
         searchFails = true;
         main.fetchDataOrUpdateLocationAndFetchData();
-        assertEquals(Resource.Status.ERROR, main.getCardsArrayLD().getValue().status);
+        assertEquals(Resource.Status.ERROR, main.getFoundCards().getValue().status);
     }
 
     @Test
@@ -262,7 +259,7 @@ class MainFirebaseLoadingTest {
         firebase.denyReading("Users/me/tags");
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertNull(main.getCardsArrayLD().getValue());
+        assertNull(main.getFoundCards().getValue());
         assertTrue(searchedDistances.isEmpty());
     }
 
@@ -292,7 +289,7 @@ class MainFirebaseLoadingTest {
         firebase.denyReading(refusedPath);
         main.fetchDataOrUpdateLocationAndFetchData();
 
-        assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+        assertEquals(Resource.Status.SUCCESS, main.getFoundCards().getValue().status);
         assertTrue(shown().contains("adam"));
     }
 
@@ -336,7 +333,7 @@ class MainFirebaseLoadingTest {
     }
 
     private Set<String> shown() {
-        return main.getCardsArrayLD().getValue().data.stream().map(Card::getUserId).collect(Collectors.toSet());
+        return main.getFoundCards().getValue().data.stream().map(Card::getUserId).collect(Collectors.toSet());
     }
 
     private static Card card(String id) {
