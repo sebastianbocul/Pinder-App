@@ -37,7 +37,7 @@ The people in the screenshots are drawings, and the data is made up.
 |---|---|
 | Languages | Kotlin (logic and new screens), Java (older screens) |
 | UI | Jetpack Compose with Material 3 on every screen; the tab bar and a few small windows still have XML layouts |
-| Architecture | MVVM, repositories, StateFlow, RxJava 3 |
+| Architecture | MVVM, repositories, StateFlow, coroutines |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
 | Location | GeoFire, Google Maps, Play services location |
@@ -64,7 +64,7 @@ flowchart LR
 | `di` | Hilt modules |
 | `util` | Matching rules, distance, age and sorting |
 
-The matching rules are in [`ValidateUserByPreferences`](app/src/main/java/com/pinder/app/util/ValidateUserByPreferences.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/viewmodels/ChatViewModel.kt).
+The matching rules are in [`MatchingRules`](app/src/main/java/com/pinder/app/util/MatchingRules.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/viewmodels/ChatViewModel.kt).
 
 ## Building
 

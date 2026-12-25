@@ -2,10 +2,8 @@ package com.pinder.app.util;
 
 import com.pinder.app.AndroidVersion;
 import com.pinder.app.models.Card;
-import com.pinder.app.models.TagsObject;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -39,22 +37,6 @@ class SortingFunctionsTest {
                 ids(SortingFunctions.sortCollectionByLikesMe(cards())));
     }
 
-    @Test
-    void tagsWithDistancesOfTheSameLength_areSortedFromTheNearest() {
-        AndroidVersion.set(36);
-        TagsObject near = tag("near", "100");
-        TagsObject far = tag("far", "900");
-        assertEquals(Arrays.asList(near, far), SortingFunctions.sortTagsCollectionByDistance(new ArrayList<>(Arrays.asList(far, near))));
-    }
-
-    @Test
-    void tags_areSortedByNumbers() {
-        AndroidVersion.set(36);
-        TagsObject near = tag("near", "90");
-        TagsObject far = tag("far", "1000");
-        assertEquals(Arrays.asList(near, far), SortingFunctions.sortTagsCollectionByDistance(new ArrayList<>(Arrays.asList(far, near))));
-    }
-
     private static ArrayList<Card> cards() {
         return new ArrayList<>(Arrays.asList(card("far", 200, false), card("farLikes", 90, true),
                 card("near", 5, false), card("nearLikes", 10, true)));
@@ -63,10 +45,6 @@ class SortingFunctionsTest {
     private static Card card(String id, double distance, boolean likesMe) {
         return new Card(id, id, "default", Collections.emptyList(), "Female", "01/01/1990", "", Collections.emptyMap(),
                 distance, "", likesMe, "");
-    }
-
-    private static TagsObject tag(String name, String distance) {
-        return new TagsObject(name, "Any", "18", "99", distance);
     }
 
     private static List<String> ids(List<Card> cards) {

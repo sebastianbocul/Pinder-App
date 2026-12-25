@@ -7,6 +7,8 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 import com.pinder.app.models.TagsObject
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 private const val TAG = "Database"
 
@@ -32,6 +34,11 @@ internal fun Query.readOnce(onRefused: (DatabaseError) -> Unit = {}, onRead: (Da
             onRefused(error)
         }
     })
+}
+
+/** Waits for the value. Returns null when the database refuses to give it. */
+internal suspend fun Query.read(): DataSnapshot? = suspendCancellableCoroutine { continuation ->
+    readOnce(onRefused = { continuation.resume(null) }) { continuation.resume(it) }
 }
 
 /** Does nothing by default, so that a listener contains only the changes it cares about. */
