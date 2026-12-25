@@ -13,7 +13,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme.NoActionBar">
-        <activity android:name=".RequestLocationPermissionActivity"></activity>
+        <activity android:name=".login.RequestLocationPermissionActivity"></activity>
         <activity
             android:name=".StartActivity"
             android:exported="true">
@@ -23,19 +23,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".RegistrationActivity" />
+        <activity android:name=".login.RegistrationActivity" />
         <activity
-            android:name=".MainActivity"
+            android:name=".main.MainActivity"
             android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".UsersProfilesActivity" />
+        <activity android:name=".userprofile.UsersProfilesActivity" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/map_key" />
 
-        <activity android:name=".LocationActivity" />
+        <activity android:name=".map.LocationActivity" />
         <activity
-            android:name=".ChatActivity"
+            android:name=".chat.ChatActivity"
             android:windowSoftInputMode="adjustResize" />
 
         <meta-data

@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.pinder.app.R
-import com.pinder.app.ui.theme.PinderTheme
 
 /** Asks for a message to the authors of the app. An empty one cannot be sent. */
 @Composable

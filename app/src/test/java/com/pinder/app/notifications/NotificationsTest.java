@@ -1,5 +1,17 @@
 package com.pinder.app.notifications;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.RequestManager;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.google.firebase.messaging.RemoteMessage;
+import com.pinder.app.AndroidVersion;
+import com.pinder.app.BaseApplication;
+import com.pinder.app.FakeFirebase;
+import com.pinder.app.FakePreferences;
+import com.pinder.app.PartialMock;
+import com.pinder.app.chat.ChatActivity;
+
 import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -11,17 +23,6 @@ import android.graphics.Bitmap;
 
 import androidx.core.app.NotificationCompat;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.RequestBuilder;
-import com.bumptech.glide.RequestManager;
-import com.bumptech.glide.request.target.CustomTarget;
-import com.google.firebase.messaging.RemoteMessage;
-import com.pinder.app.AndroidVersion;
-import com.pinder.app.BaseApplication;
-import com.pinder.app.ChatActivity;
-import com.pinder.app.FakeFirebase;
-import com.pinder.app.FakePreferences;
-import com.pinder.app.PartialMock;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

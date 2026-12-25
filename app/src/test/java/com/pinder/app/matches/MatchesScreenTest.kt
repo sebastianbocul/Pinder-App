@@ -1,0 +1,114 @@
+package com.pinder.app.matches
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.pinder.app.ui.PinderTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class MatchesScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private var state by mutableStateOf<MatchesState?>(null)
+    private val events = mutableListOf<String>()
+
+    @Test
+    fun whileLoading_theScreenDoesNotSayThereAreNoMatches() {
+        show(null)
+        compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
+        compose.onNodeWithText("No matches yet", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutMatches_theScreenExplainsWhatToDo() {
+        show(MatchesState(emptyList(), null, emptyList()))
+        compose.onNodeWithText("No matches yet", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("All").assertDoesNotExist()
+    }
+
+    @Test
+    fun matches_areShownInOrder_withTheLastMessage() {
+        show(MatchesState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true), match("Ola", null))))
+
+        compose.onNodeWithText("Hello").assertIsDisplayed()
+        compose.onNodeWithText("You: Hi").assertIsDisplayed()
+        compose.onNodeWithText("New match. Say hi!").assertIsDisplayed()
+        assertTrue(top("Ewa") < top("Adam"))
+        assertTrue(top("Adam") < top("Ola"))
+    }
+
+    @Test
+    fun onlyUnansweredMatches_areMarked() {
+        show(MatchesState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true))))
+        compose.onAllNodesWithContentDescription("Waiting for your reply").assertCountEquals(1)
+
+        state = MatchesState(emptyList(), null, listOf(match("Ewa", "Bye", mine = true), match("Adam", "Hi", mine = true)))
+        compose.onAllNodesWithContentDescription("Waiting for your reply").assertCountEquals(0)
+        compose.onNodeWithText("You: Bye").assertIsDisplayed()
+    }
+
+    @Test
+    fun tappedMatch_opensTheirChat() {
+        show(MatchesState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi"))))
+        compose.onNodeWithText("Adam").performClick()
+        assertEquals(listOf("chat Adam"), events)
+    }
+
+    @Test
+    fun tags_filterMatches_andShowWhichIsChosen() {
+        show(MatchesState(listOf("bike", "music"), "bike", listOf(match("Ewa", "Hello"))))
+        compose.onNodeWithText("#bike").assertIsSelected()
+        compose.onNodeWithText("#music").assertIsNotSelected()
+        compose.onNodeWithText("All").assertIsNotSelected()
+
+        compose.onNodeWithText("#music").performClick()
+        compose.onNodeWithText("All").performClick()
+        assertEquals(listOf("tag music", "tag null"), events)
+    }
+
+    @Test
+    fun withoutAChosenTag_allIsSelected() {
+        show(MatchesState(listOf("bike"), null, listOf(match("Ewa", "Hello"))))
+        compose.onNodeWithText("All").assertIsSelected()
+    }
+
+    @Test
+    fun map_canBeOpened() {
+        show(MatchesState(emptyList(), null, emptyList()))
+        compose.onNodeWithContentDescription("Map of matches").performClick()
+        assertEquals(listOf("map"), events)
+    }
+
+    private fun show(first: MatchesState?) {
+        state = first
+        compose.setContent {
+            PinderTheme {
+                MatchesScreen(state, onChooseTag = { events += "tag $it" }, onOpenChat = { events += "chat ${it.name}" }, onOpenMap = { events += "map" })
+            }
+        }
+    }
+
+    private fun top(text: String) = compose.onNodeWithText(text).getUnclippedBoundsInRoot().top
+
+    private fun match(name: String, message: String?, mine: Boolean = false) =
+            MatchesObject(name, name, "default", message, mine, "1", listOf("bike"))
+}

@@ -11,7 +11,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.pinder.app.BaseApplication
 import com.pinder.app.R
-import com.pinder.app.util.SharedPreferencesHelper
+import com.pinder.app.common.SharedPreferencesHelper
 
 class FirebaseMessaging : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
