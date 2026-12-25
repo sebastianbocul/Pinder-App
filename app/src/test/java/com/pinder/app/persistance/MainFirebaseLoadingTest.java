@@ -18,9 +18,10 @@ import com.pinder.app.util.Resource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
@@ -61,7 +62,6 @@ class MainFirebaseLoadingTest {
 
     @BeforeEach
     void setup() {
-        // Not in the field: disabled tests create it as well, but never reach tearDown
         firebase = new FakeFirebase("me");
         RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
         RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
@@ -283,16 +283,17 @@ class MainFirebaseLoadingTest {
         assertNull(main.getNewMatch().getValue());
     }
 
-    @Test
-    @Disabled("Known bug: when somebody who likes me cannot be read, the search never ends")
-    void personWhoLikesMeAndCannotBeRead_isSkipped() {
+    @ParameterizedTest
+    @ValueSource(strings = {"Users/ewa", "Users/ewa/connections/nope/me"})
+    void personWhoLikesMeAndCannotBeRead_isSkipped(String refusedPath) {
         person("adam", "Male");
         person("ewa", "Female");
         firebase.set("Users/me/connections/yes/ewa", true);
-        firebase.denyReading("Users/ewa");
+        firebase.denyReading(refusedPath);
         main.fetchDataOrUpdateLocationAndFetchData();
 
         assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+        assertTrue(shown().contains("adam"));
     }
 
     private void phoneIsAt(LatLng area) {

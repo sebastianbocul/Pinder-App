@@ -12,17 +12,8 @@ import java.util.List;
 
 public class SortingFunctions {
     public static List<TagsObject> sortTagsCollectionByDistance(List<TagsObject> list) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            Collections.sort(list, Comparator.comparing(TagsObject::getmDistance));
-        } else {
-            Collections.sort(list, new Comparator<TagsObject>() {
-                public int compare(TagsObject o1, TagsObject o2) {
-                    if (Double.parseDouble(o1.getmDistance()) == Double.parseDouble(o2.getmDistance()))
-                        return 0;
-                    return Double.parseDouble(o1.getmDistance()) < Double.parseDouble(o2.getmDistance()) ? -1 : 1;
-                }
-            });
-        }
+        // Distances are saved as text, but "90" has to be less than "1000"
+        Collections.sort(list, Comparator.comparingDouble(tag -> Double.parseDouble(tag.getmDistance())));
         return list;
     }
 

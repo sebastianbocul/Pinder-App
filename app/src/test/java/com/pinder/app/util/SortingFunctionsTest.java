@@ -5,7 +5,6 @@ import com.pinder.app.models.Card;
 import com.pinder.app.models.TagsObject;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -49,8 +48,6 @@ class SortingFunctionsTest {
     }
 
     @Test
-    @Disabled("Known bug: distances are compared as text, so 90 km counts as more than 1000 km. "
-            + "People are then searched for only within the distance that ends up last")
     void tags_areSortedByNumbers() {
         AndroidVersion.set(36);
         TagsObject near = tag("near", "90");
