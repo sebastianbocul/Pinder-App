@@ -143,6 +143,13 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun blockedPeople_canBeOpened() {
+        show()
+        tap("Blocked people")
+        assertEquals(listOf("blocked"), events)
+    }
+
+    @Test
     fun account_isDeletedAfterConfirmation() {
         show()
         tap("Delete account")
@@ -204,6 +211,7 @@ class SettingsScreenTest {
                         appearance = it
                     },
                     onNotifications = { events += "notifications" },
+                    onOpenBlocked = { events += "blocked" },
                     onReport = { events += "report $it" },
                     onSignOut = { events += "sign out" },
                     onDeleteAccount = { events += "delete" },

@@ -21,6 +21,7 @@ import com.pinder.app.login.LoginRoute
 import com.pinder.app.login.RegistrationRoute
 import com.pinder.app.map.MapRoute
 import com.pinder.app.profile.ProfileRoute
+import com.pinder.app.settings.BlockedRoute
 import com.pinder.app.settings.LooksRoute
 import com.pinder.app.settings.SettingsRoute
 import com.pinder.app.userprofile.UserProfileRoute
@@ -76,7 +77,8 @@ fun PinderApp(chatToOpen: Route.Chat?, onChatOpened: () -> Unit, onSignedOut: ()
                     MainRoute(it.firstTab, answerFromProfile, onAnswerUsed = { answerFromProfile = null }, onOpen = opened::add)
                 }
                 entry<Route.EditProfile> { ProfileRoute(onBack = ::back) }
-                entry<Route.Settings> { SettingsRoute(onSignedOut, onOpenLooks = { opened.add(Route.Looks) }, onBack = ::back) }
+                entry<Route.Settings> { SettingsRoute(onSignedOut, onOpenLooks = { opened.add(Route.Looks) }, onOpenBlocked = { opened.add(Route.Blocked) }, onBack = ::back) }
+                entry<Route.Blocked> { BlockedRoute(onBack = ::back) }
                 entry<Route.Looks> { LooksRoute(onBack = ::back) }
                 entry<Route.Profile> { route ->
                     UserProfileRoute(route,

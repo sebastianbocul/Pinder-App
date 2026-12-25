@@ -27,7 +27,9 @@ import com.pinder.app.login.LoginScreen
 import com.pinder.app.login.RegistrationScreen
 import com.pinder.app.login.SplashScreen
 import com.pinder.app.main.MainScreen
+import com.pinder.app.main.SHOWN_AFTER
 import com.pinder.app.main.Tab
+import com.pinder.app.main.WithOfflineMessage
 import com.pinder.app.matches.MatchesObject
 import com.pinder.app.matches.MatchesScreen
 import com.pinder.app.matches.MatchesUiState
@@ -38,6 +40,9 @@ import com.pinder.app.profile.PhotoActions
 import com.pinder.app.profile.ProfileScreen
 import com.pinder.app.profile.ProfileText
 import com.pinder.app.settings.AccountSettings
+import com.pinder.app.settings.BlockedPerson
+import com.pinder.app.settings.BlockedScreen
+import com.pinder.app.settings.BlockedUiState
 import com.pinder.app.settings.LooksScreen
 import com.pinder.app.settings.SettingsActions
 import com.pinder.app.settings.SettingsScreen
@@ -117,7 +122,9 @@ class LookPictures {
             "13-registration" to { _ -> RegistrationScreen(true, "Ania", false, null, { _, _ -> }, {}) },
             "14-location" to { _ -> LocationPermissionScreen(false, {}, {}) },
             "15-start" to { _ -> SplashScreen() },
-            "16-notifications" to { _ -> Main(Tab.MATCHES) { MatchesScreen(matches(), {}, question = { NotificationsQuestion({}, {}, it) }) } })
+            "16-notifications" to { _ -> Main(Tab.MATCHES) { MatchesScreen(matches(), {}, question = { NotificationsQuestion({}, {}, it) }) } },
+            "17-blocked" to { _ -> BlockedScreen(BlockedUiState(listOf("adam", "kuba", "marek").map { BlockedPerson(it, it.replaceFirstChar(Char::uppercase), photo(it)) }), {}, {}, {}) },
+            "18-offline" to { _ -> WithOfflineMessage(isOnline = false) { Main(Tab.MATCHES) { MatchesScreen(matches(), {}) } } })
 
     @Composable
     private fun Main(tab: Tab, content: @Composable () -> Unit) = MainScreen(tab, {}) { content() }
@@ -145,7 +152,11 @@ class LookPictures {
                 for ((name, screen) in screens) if (chosen("screens")?.contains(name.take(2)) != false) {
                     scenario.onActivity { shown = Triple(look, isDark) { screen(look) } }
                     instrumentation.waitForIdleSync()
-                    SystemClock.sleep(if (name == "09-looks") 1500 else 650)
+                    SystemClock.sleep(when (name) {
+                        "09-looks" -> 1500
+                        "18-offline" -> SHOWN_AFTER + 1000
+                        else -> 650
+                    })
                     File(pictures, "${look.name.lowercase()}-$theme-$name.jpg").outputStream().use { instrumentation.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.JPEG, 90, it) }
                 }
             }

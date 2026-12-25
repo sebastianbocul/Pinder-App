@@ -3,6 +3,7 @@ package com.pinder.app.matches
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
 import com.pinder.app.DeviceTest
 import com.pinder.app.LocalFirebase
 import org.junit.Ignore
@@ -73,7 +74,7 @@ class MatchesTest : DeviceTest() {
     }
 
     @Test
-    fun matchCanBeBlocked() {
+    fun matchCanBeBlocked_andFoundAgainAfterUnblocking() {
         val adam = addMatch("Adam", messages = arrayOf(false to "Coffee on Saturday?"))
         openApp()
         openTab("Matches")
@@ -87,6 +88,24 @@ class MatchesTest : DeviceTest() {
         waitForData("Users/$myId/connections/blocked/$adam", true)
         waitForData("Users/$adam/connections/matches/$myId", null)
         waitForData("Chat/${chatWith(adam)}", null)
+        openTab("Discover")
+        see("Look again")
+
+        openTab("Profile")
+        tap("Settings")
+        see("Blocked people").performScrollTo()
+        tap("Blocked people")
+        see("Adam")
+        tap("Unblock")
+        see("Unblock Adam?")
+        tapInDialog("Unblock")
+        see("You have not blocked anybody.")
+        waitForData("Users/$myId/connections/blocked/$adam", null)
+        tapIcon("Back")
+        tapIcon("Back")
+        openTab("Discover")
+        tap("Look again")
+        see(hasText("Adam likes long walks", substring = true))
     }
 
     @Test

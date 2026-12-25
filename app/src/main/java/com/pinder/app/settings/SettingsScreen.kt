@@ -51,6 +51,7 @@ class SettingsActions(
         val onOpenLooks: () -> Unit = {},
         val onAppearance: (Appearance) -> Unit = {},
         val onNotifications: () -> Unit = {},
+        val onOpenBlocked: () -> Unit = {},
         val onReport: (message: String) -> Unit = {},
         val onSignOut: () -> Unit = {},
         val onDeleteAccount: () -> Unit = {},
@@ -90,6 +91,7 @@ fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, ac
                 Item(stringResource(R.string.settings_licences)) { document = Document.LICENCES }
             }
             Section(stringResource(R.string.settings_account)) {
+                Item(stringResource(R.string.blocked), onClick = actions.onOpenBlocked)
                 Item(stringResource(R.string.settings_sign_out), onClick = actions.onSignOut)
                 if (!isDebug) Item(stringResource(R.string.settings_delete), color = MaterialTheme.colorScheme.error) { isDeleting = true }
             }
