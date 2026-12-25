@@ -24,6 +24,10 @@ android {
         compose = true
     }
     buildTypes {
+        debug {
+            // Off by default, because measuring makes the tests slower
+            enableUnitTestCoverage = project.hasProperty('coverage')
+        }
         release {
             minifyEnabled = true
             shrinkResources = true
@@ -41,6 +45,11 @@ android {
         unitTests.includeAndroidResources = true
         unitTests.all {
             useJUnitPlatform()
+            if (project.hasProperty('coverage')) {
+                // Robolectric loads the classes itself
+                jacoco.includeNoLocationClasses = true
+                jacoco.excludes = ['jdk.internal.*']
+            }
         }
     }
     packaging {
