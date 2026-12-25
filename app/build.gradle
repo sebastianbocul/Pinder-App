@@ -102,7 +102,6 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
 
     implementation 'com.github.bumptech.glide:glide:5.0.10'
-    implementation 'com.github.syedowaisali:crystal-range-seekbar:77d3cc9994'
     implementation 'de.hdodenhof:circleimageview:3.1.0'
 
     ///TESTS

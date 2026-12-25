@@ -8,6 +8,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.pinder.app.models.TagsObject
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.Resource
+import com.pinder.app.util.readOnce
 import com.pinder.app.util.toTag
 
 class TagsFirebase {
@@ -22,7 +23,9 @@ class TagsFirebase {
     init {
         myTagsReference.addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
-                tags += snapshot.toTag() ?: return
+                val added = snapshot.toTag() ?: return
+                tags.removeAll { it.tagName == added.tagName }
+                tags += added
                 publish()
             }
 
@@ -31,7 +34,13 @@ class TagsFirebase {
                 tags.replaceAll { if (it.tagName == changed.tagName) changed else it }
                 publish()
             }
+
+            override fun onChildRemoved(snapshot: DataSnapshot) {
+                if (tags.removeAll { it.tagName == snapshot.key }) publish()
+            }
         })
+        // Comes after the tags above; without any tags it is the only sign that they are loaded
+        myTagsReference.readOnce { publish() }
     }
 
     fun deleteTag(tag: TagsObject) {

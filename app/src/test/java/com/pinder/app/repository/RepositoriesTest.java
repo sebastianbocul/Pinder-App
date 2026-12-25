@@ -23,7 +23,6 @@ import com.pinder.app.viewmodels.AuthViewModel;
 import com.pinder.app.viewmodels.MainViewModel;
 import com.pinder.app.viewmodels.ProfileViewModel;
 import com.pinder.app.viewmodels.SettingsViewModel;
-import com.pinder.app.viewmodels.TagsViewModel;
 
 import org.junit.jupiter.api.Test;
 
@@ -170,14 +169,14 @@ class RepositoriesTest {
     @Test
     void tags() {
         TagsFirebase firebase = mock(TagsFirebase.class);
-        TagsViewModel viewModel = new TagsViewModel(new TagsRepository(firebase));
+        TagsRepository repository = new TagsRepository(firebase);
         TagsObject added = new TagsObject("bike", "Any", "18", "99", "100");
         TagsObject removed = new TagsObject("music", "Any", "18", "99", "100");
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getAllTags, viewModel::getAllTags);
-        viewModel.addTag(added);
+        returnsTheSame(new MutableLiveData<>(), firebase::getAllTags, repository::getAllTags);
+        repository.addTag(added);
         verify(firebase).addTag(added);
-        viewModel.removeTag(removed);
+        repository.deleteTag(removed);
         verify(firebase).deleteTag(removed);
 
         PopularTagsFirebase popular = mock(PopularTagsFirebase.class);

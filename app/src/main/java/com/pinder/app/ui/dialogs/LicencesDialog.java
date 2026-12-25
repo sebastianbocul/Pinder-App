@@ -32,8 +32,6 @@ public class LicencesDialog extends AppCompatDialogFragment {
         glideTextView.setText(Html.fromHtml(getString(R.string.glide_licence)));
         TextView circleImageTextView = view.findViewById(R.id.circleImageViewLicecne);
         circleImageTextView.setText(Html.fromHtml(getString(R.string.circleimageview_licence)));
-        TextView crystalrangeseekerTextView = view.findViewById(R.id.crystalrange_licence);
-        crystalrangeseekerTextView.setText(Html.fromHtml(getString(R.string.crystalrange_licence)));
         builder.setView(view)
                 .setCancelable(false)
                 .setPositiveButton("ok", new DialogInterface.OnClickListener() {

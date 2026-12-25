@@ -132,29 +132,5 @@
             android:padding="5sp"
             android:text="CircleImageView Licence" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingLeft="5sp"
-            android:paddingTop="20sp"
-            android:paddingRight="5sp"
-            android:text="Crystal Range Seeker:"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="5sp"
-            android:text="https://github.com/syedowaisali/crystal-range-seekbar"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/crystalrange_licence"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#E8E8E8"
-            android:padding="5sp"
-            android:text="CrystalRange Licence" />
-
     </LinearLayout>
 </ScrollView>
