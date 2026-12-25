@@ -29,8 +29,14 @@ class FirebaseLikesRepository(private val auth: FirebaseAuth, private val databa
     }
 
     override fun dislike(card: Card) {
-        users.child(card.userId).child("connections").child("nope").child(currentUserId).setValue(true)
+        myDislike(card).setValue(true)
     }
+
+    override fun undoDislike(card: Card) {
+        myDislike(card).removeValue()
+    }
+
+    private fun myDislike(card: Card) = users.child(card.userId).child("connections").child("nope").child(currentUserId)
 
     companion object {
         private const val TAG = "LikesRepository"

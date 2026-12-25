@@ -52,6 +52,8 @@ class FirebaseLikesRepositoryTest {
     fun dislike_isSavedAtTheOtherPerson() {
         likes.dislike(adam)
         assertEquals(true, firebase.get("Users/adam/connections/nope/me"))
+        likes.undoDislike(adam)
+        assertEquals(null, firebase.get("Users/adam/connections/nope"))
     }
 
     @Test

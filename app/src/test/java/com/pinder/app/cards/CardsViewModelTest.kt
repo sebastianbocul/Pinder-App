@@ -160,6 +160,36 @@ class CardsViewModelTest {
     }
 
     @Test
+    fun dislikedPerson_canComeBack_asTheFirstOne() {
+        finish(near, far, fan)
+        for (card in listOf(fan, far)) {
+            viewModel.removeCard(card)
+            viewModel.dislike(card)
+        }
+        assertEquals(far, viewModel.uiState.value.disliked)
+        viewModel.undoDislike()
+        verify(likes).undoDislike(far)
+        assertEquals(listOf("far", "near"), shown())
+        // Only one step back
+        assertNull(viewModel.uiState.value.disliked)
+        viewModel.undoDislike()
+        verify(likes, never()).undoDislike(fan)
+    }
+
+    @Test
+    fun afterALike_ABlockOrANewSearch_nothingCanBeUndone() {
+        finish(near, far)
+        viewModel.dislike(near)
+        viewModel.like(far)
+        assertNull(viewModel.uiState.value.disliked)
+        viewModel.dislike(near, canUndo = false)
+        assertNull(viewModel.uiState.value.disliked)
+        viewModel.dislike(near)
+        found.value = Resource.loading(ArrayList())
+        assertNull(viewModel.uiState.value.disliked)
+    }
+
+    @Test
     fun answersAndSearches_arePassedOn() {
         verify(notifications).register()
         viewModel.like(near)

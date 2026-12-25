@@ -98,7 +98,7 @@ class LookPictures {
     }
 
     private val screens: Map<String, @Composable (Look) -> Unit> = linkedMapOf(
-            "01-discover" to { _ -> Main(Tab.CARDS) { Cards(CardsUiState(Status.SUCCESS, people, Preferences())) } },
+            "01-discover" to { _ -> Main(Tab.CARDS) { Cards(CardsUiState(Status.SUCCESS, people, Preferences(), disliked = people.last())) } },
             "02-matches" to { _ -> Main(Tab.MATCHES) { MatchesScreen(matches(), {}) } },
             "03-chat" to { _ -> ChatScreen("Tomek", photo("tomek"), Status.SUCCESS, chat(), {}, {}, {}) },
             "04-new-match" to { _ -> Main(Tab.CARDS) { Cards(CardsUiState(Status.SUCCESS, people.drop(1), Preferences())) }; NewMatchScreen(people[0], photo("ania"), {}, {}) },
@@ -111,7 +111,7 @@ class LookPictures {
             },
             "08-settings" to { look -> SettingsScreen(SettingsUiState(AccountSettings("14/05/1999", true, true), look), "1.7", false, SettingsActions(), {}) },
             "09-looks" to { look -> LooksScreen(look, {}, {}) },
-            "10-preferences" to { _ -> Main(Tab.CARDS) { Cards(CardsUiState(Status.SUCCESS, people, Preferences())) }; PreferencesDialog(Preferences("Male", 25, 35, 50), {}, {}) },
+            "10-preferences" to { _ -> Main(Tab.CARDS) { Cards(CardsUiState(Status.SUCCESS, people, Preferences(), disliked = people.last())) }; PreferencesDialog(Preferences("Male", 25, 35, 50), {}, {}) },
             "11-nobody-new" to { _ -> Main(Tab.CARDS) { Cards(CardsUiState(Status.SUCCESS, emptyList(), Preferences())) } },
             "12-login" to { _ -> LoginScreen(null, false, null, LoginActions()) },
             "13-registration" to { _ -> RegistrationScreen(true, "Ania", false, null, { _, _ -> }, {}) },

@@ -23,9 +23,10 @@ import kotlinx.coroutines.launch
  * @param cards people to show, from the first one: those who like me, then others
  * @param preferences whom I am looking for, or null until they are loaded
  * @param newMatch somebody who has just become my match, until [CardsViewModel.closeNewMatch]
+ * @param disliked the last person, when they were disliked, and it can be undone
  */
 data class CardsUiState(val status: Status = Status.LOADING, val cards: List<Card> = emptyList(),
-                        val preferences: Preferences? = null, val newMatch: Card? = null)
+                        val preferences: Preferences? = null, val newMatch: Card? = null, val disliked: Card? = null)
 
 @HiltViewModel
 class CardsViewModel @Inject constructor(
@@ -39,6 +40,7 @@ class CardsViewModel @Inject constructor(
 
     /** People whose cards were swiped. The repository keeps them until the next search. */
     private val answered = MutableStateFlow(emptySet<String>())
+    private val undo = MutableStateFlow(Undo())
     private val newMatch = MutableStateFlow<Card?>(null)
     private val preferences = tagsRepository.allTags.map { tags ->
         tags?.run { data?.find { it.tagName == PREFERENCES_TAG }?.let(Preferences::from) ?: Preferences() }
@@ -48,15 +50,19 @@ class CardsViewModel @Inject constructor(
         Pair(found ?: Resource.loading<List<Card>>(null), hasMore)
     }
 
-    val uiState: StateFlow<CardsUiState> = combine(found, answered, cardsRepository.nearestFirst, preferences, newMatch) { (found, hasMore), answered, nearestFirst, preferences, match ->
-        createState(found, hasMore, answered, nearestFirst).copy(preferences = preferences, newMatch = match)
+    val uiState: StateFlow<CardsUiState> = combine(found, combine(answered, undo, ::Pair), cardsRepository.nearestFirst, preferences, newMatch) { (found, hasMore), (answered, undo), nearestFirst, preferences, match ->
+        createState(found, hasMore, answered, undo, nearestFirst).copy(preferences = preferences, newMatch = match)
     }.stateIn(viewModelScope, whileShown, CardsUiState())
 
     init {
         notificationsRepository.register()
         viewModelScope.launch {
             // A new search skips people with an answer, unless matches were restarted
-            cardsRepository.foundCards.collect { if (it?.status == Status.LOADING) answered.value = emptySet() }
+            cardsRepository.foundCards.collect {
+                if (it?.status != Status.LOADING) return@collect
+                answered.value = emptySet()
+                undo.value = Undo()
+            }
         }
         viewModelScope.launch {
             // Before the last card, so that nobody waits
@@ -73,14 +79,14 @@ class CardsViewModel @Inject constructor(
         return found.status == Status.SUCCESS && cardsRepository.hasMore.value && found.data.orEmpty().count { it.userId !in answered.value } <= FEW
     }
 
-    private fun createState(found: Resource<List<Card>>, hasMore: Boolean, answered: Set<String>, nearestFirst: Boolean): CardsUiState {
+    private fun createState(found: Resource<List<Card>>, hasMore: Boolean, answered: Set<String>, undo: Undo, nearestFirst: Boolean): CardsUiState {
         val cards = found.data.orEmpty().filter { it.userId !in answered }
         val sorted = if (nearestFirst) {
             SortingFunctions.sortCollectionByLikesMeThenDistance(cards)
         } else {
             SortingFunctions.sortCollectionByLikesMe(cards)
         }
-        return CardsUiState(if (sorted.isEmpty() && hasMore) Status.LOADING else found.status, sorted)
+        return CardsUiState(if (sorted.isEmpty() && hasMore) Status.LOADING else found.status, sorted.sortedByDescending { it.userId == undo.returnedId }, disliked = undo.disliked)
     }
 
     fun removeCard(card: Card) {
@@ -101,9 +107,27 @@ class CardsViewModel @Inject constructor(
         findPeople()
     }
 
-    fun like(card: Card) = likesRepository.like(card)
+    fun like(card: Card) {
+        undo.value = Undo()
+        likesRepository.like(card)
+    }
 
-    fun dislike(card: Card) = likesRepository.dislike(card)
+    /** @param canUndo false when the person was blocked */
+    fun dislike(card: Card, canUndo: Boolean = true) {
+        undo.value = Undo(disliked = card.takeIf { canUndo })
+        likesRepository.dislike(card)
+    }
+
+    /** The last disliked person comes back as the first one. */
+    fun undoDislike() {
+        val card = undo.value.disliked ?: return
+        likesRepository.undoDislike(card)
+        undo.value = Undo(returnedId = card.userId)
+        answered.value -= card.userId
+    }
+
+    /** @param returnedId who came back, and so is shown first */
+    private data class Undo(val disliked: Card? = null, val returnedId: String? = null)
 
     private companion object {
         /** More people are looked for when only so many cards are left. */

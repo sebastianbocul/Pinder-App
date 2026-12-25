@@ -26,7 +26,7 @@ fun CardsRoute(answerFromProfile: Answer?, onAnswerUsed: () -> Unit, /* showAd: 
             onAnswer = { card, isLiked ->
                 onAnswerUsed()
                 viewModel.removeCard(card)
-                if (isLiked) viewModel.like(card) else viewModel.dislike(card)
+                if (isLiked) viewModel.like(card) else viewModel.dislike(card, canUndo = answerFromProfile?.isBlocked != true)
                 // Instead of the line above:
                 // if (!isLiked) viewModel.dislike(card)
                 // answersSinceAd++
@@ -40,6 +40,7 @@ fun CardsRoute(answerFromProfile: Answer?, onAnswerUsed: () -> Unit, /* showAd: 
             },
             onOpenProfile = { onOpen(Route.Profile(it.userId, isOnCard = true)) },
             onOpenPreferences = { isChoosing = true },
+            onUndo = viewModel::undoDislike,
             onSearchAgain = { viewModel.findPeople(again = true) })
     val preferences = state.preferences
     if (isChoosing && preferences != null) {

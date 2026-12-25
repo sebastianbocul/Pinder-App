@@ -84,25 +84,26 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** An answer given somewhere else, for which the card still has to fly away. */
-data class Answer(val userId: String, val isLiked: Boolean)
+data class Answer(val userId: String, val isLiked: Boolean, val isBlocked: Boolean = false)
 
 @Composable
 fun CardsScreen(state: CardsUiState, answerFromProfile: Answer?, onAnswer: (Card, Boolean) -> Unit,
-                onOpenProfile: (Card) -> Unit, onOpenPreferences: () -> Unit, onSearchAgain: () -> Unit) {
+                onOpenProfile: (Card) -> Unit, onOpenPreferences: () -> Unit, onSearchAgain: () -> Unit, onUndo: () -> Unit = {}) {
     LookScreen {
         Column {
-            Header(canChoose = state.preferences != null, onOpenPreferences)
+            Header(canUndo = state.disliked != null, onUndo, canChoose = state.preferences != null, onOpenPreferences)
             Content(state, answerFromProfile, onAnswer, onOpenProfile, onOpenPreferences, onSearchAgain)
         }
     }
 }
 
 @Composable
-private fun Header(canChoose: Boolean, onOpenPreferences: () -> Unit) =
+private fun Header(canUndo: Boolean, onUndo: () -> Unit, canChoose: Boolean, onOpenPreferences: () -> Unit) =
         // Over the hearts of Look.CLOSER, which are bigger than their place
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.zIndex(1f).padding(start = 16.dp, end = 4.dp, top = 4.dp)) {
             LookTitle(stringResource(R.string.login_logo))
             Spacer(Modifier.weight(1f))
+            if (canUndo) IconButton(onClick = onUndo) { Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.cards_undo)) }
             IconButton(onClick = onOpenPreferences, enabled = canChoose) { Icon(painterResource(R.drawable.ic_preferences), stringResource(R.string.preferences)) }
         }
 
@@ -129,7 +130,7 @@ private fun Content(state: CardsUiState, answerFromProfile: Answer?, onAnswer: (
 @Composable
 private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card, Boolean) -> Unit, onOpenProfile: (Card) -> Unit) {
     // Only in looks which show also next people
-    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    var chosen by rememberSaveable(cards.first().userId) { mutableStateOf<String?>(null) }
     val top = cards.find { it.userId == chosen } ?: cards.first()
     val next = cards.filter { it != top }
     val isCloser = LocalLook.current == Look.CLOSER

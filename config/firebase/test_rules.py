@@ -113,6 +113,8 @@ def main():
     check(True, "dislike", "eve", "PUT", "Users/bob/connections/nope/eve", True)
     check(False, "like in another user's name", "eve", "PUT", "Users/ann/connections/yes/bob", True)
     check(False, "add a like to myself", "eve", "PUT", "Users/eve/connections/yes/ann", True)
+    check(True, "undo my dislike", "eve", "DELETE", "Users/bob/connections/nope/eve")
+    check(True, "dislike again", "eve", "PUT", "Users/bob/connections/nope/eve", True)
     check(False, "undo another user's dislike", "bob", "DELETE", "Users/bob/connections/nope/eve")
     check(False, "match without a like from both", "eve", "PATCH", "", match("eve", "ann", "c2"))
     check(True, "like back", "ann", "PUT", "Users/cid/connections/yes/ann", True)

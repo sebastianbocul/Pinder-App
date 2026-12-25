@@ -54,6 +54,21 @@ class CardsTest : DeviceTest() {
     }
 
     @Test
+    fun personDislikedByMistake_canComeBack() {
+        val marek = addPerson("Marek")
+        openApp()
+        see(card("Marek"))
+        tapIcon("Dislike")
+        see("Look again")
+        waitForData("Users/$marek/connections/nope/$myId", true)
+        tapIcon("Bring the last person back")
+        see(card("Marek"))
+        waitForData("Users/$marek/connections/nope/$myId", null)
+        tapIcon("Like")
+        waitForData("Users/$marek/connections/yes/$myId", true)
+    }
+
+    @Test
     fun profileOpenedFromACard_canBeAnswered() {
         val marek = addPerson("Marek")
         openApp()
