@@ -7,6 +7,7 @@ Pinder is an Android app for meeting people nearby who share your interests. You
 | Swipe | Match | Chat | My tags |
 |---|---|---|---|
 | <img src="screenshots/main.png" width="190" alt="Swiping through people nearby" /> | <img src="screenshots/match.png" width="190" alt="A new match" /> | <img src="screenshots/chat.png" width="190" alt="Chat with a match" /> | <img src="screenshots/mytags.png" width="190" alt="List of my tags" /> |
+| <img src="screenshots/main-dark.png" width="190" alt="Swiping through people nearby, dark" /> | <img src="screenshots/match-dark.png" width="190" alt="A new match, dark" /> | <img src="screenshots/chat-dark.png" width="190" alt="Chat with a match, dark" /> | <img src="screenshots/mytags-dark.png" width="190" alt="List of my tags, dark" /> |
 
 <details>
 <summary>More screenshots</summary>
@@ -15,9 +16,9 @@ Pinder is an Android app for meeting people nearby who share your interests. You
 |---|---|---|---|
 | <img src="screenshots/login.png" width="190" alt="Sign in screen" /> | <img src="screenshots/register.png" width="190" alt="Registration form" /> | <img src="screenshots/matches.png" width="190" alt="List of matches" /> | <img src="screenshots/userprofile.png" width="190" alt="Profile of a match" /> |
 
-| Popular tags | My profile |
-|---|---|
-| <img src="screenshots/populartags.png" width="190" alt="Popular tags" /> | <img src="screenshots/profile.png" width="190" alt="My profile" /> |
+| Popular tags | My profile | Settings | Settings, dark |
+|---|---|---|---|
+| <img src="screenshots/populartags.png" width="190" alt="Popular tags" /> | <img src="screenshots/profile.png" width="190" alt="My profile" /> | <img src="screenshots/settings.png" width="190" alt="Settings" /> | <img src="screenshots/settings-dark.png" width="190" alt="Settings, dark" /> |
 
 </details>
 
@@ -30,13 +31,14 @@ The people in the screenshots are drawings, and the data is made up.
 - Cards with people nearby who share a tag, where both sides' preferences have to match
 - Matches, filtered by tag, and real-time chat
 - Popular tags, a map of matches, and a profile with photos
+- Light or dark appearance, chosen in the app or the same as the phone
 
 ## Tech stack
 
 | Area | Used |
 |---|---|
-| Languages | Kotlin (logic and new screens), Java (older screens) |
-| UI | Jetpack Compose with Material 3 on every screen; the tab bar and a few small windows still have XML layouts |
+| Languages | Kotlin; some tests are in Java |
+| UI | Jetpack Compose with Material 3, light and dark |
 | Architecture | MVVM, repositories, StateFlow, coroutines |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
