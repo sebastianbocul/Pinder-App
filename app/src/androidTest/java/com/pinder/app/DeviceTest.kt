@@ -14,6 +14,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,9 +22,12 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
+import com.pinder.app.common.SharedPreferencesHelper
 import com.pinder.app.location.LocationPermission
 import com.pinder.app.main.MainActivity
+import com.pinder.app.settings.LooksViewModel
 import com.pinder.app.tags.PREFERENCES_TAG
+import com.pinder.app.ui.look.Look
 import java.util.Calendar
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -45,6 +49,9 @@ abstract class DeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val auth get() = FirebaseAuth.getInstance()
     private var isLocal = false
+
+    /** Some looks change titles to capital letters, so tests use the first one. The chosen one belongs to the phone. */
+    private val savedLook = SharedPreferencesHelper.getLook(instrumentation.targetContext)
     protected val myId = "${LocalFirebase.PREFIX}me-$run"
     protected val myEmail = "$myId@example.com"
     protected val password = "local-only"
@@ -67,11 +74,20 @@ abstract class DeviceTest {
     fun cleanUp() {
         // Nobody is signed out of a real project
         if (!isLocal) return
-        openActivities().forEach { activity -> instrumentation.runOnMainSync { activity.finishAndRemoveTask() } }
+        openActivities().forEach { activity ->
+            instrumentation.runOnMainSync {
+                (activity as? MainActivity)?.show(Look.named(savedLook))
+                activity.finishAndRemoveTask()
+            }
+        }
         waitUntil("the app is closed") { openActivities().isEmpty() }
         auth.signOut()
         LocalFirebase.removeTestData()
     }
+
+    private fun MainActivity.show(look: Look) = ViewModelProvider(this)[LooksViewModel::class.java].choose(look)
+
+    protected fun launch(): ActivityScenario<MainActivity> = ActivityScenario.launch(MainActivity::class.java).onActivity { it.show(Look.DEFAULT) }
 
     // ---------- People
 
@@ -114,7 +130,7 @@ abstract class DeviceTest {
     /** Opens the main screen as somebody who has signed in before. */
     protected fun openApp(): ActivityScenario<MainActivity> {
         Tasks.await(auth.signInWithEmailAndPassword(myEmail, password), WAIT, TimeUnit.MILLISECONDS)
-        val app = ActivityScenario.launch(MainActivity::class.java)
+        val app = launch()
         see(hasText("Discover") and isSelectable())
         return app
     }

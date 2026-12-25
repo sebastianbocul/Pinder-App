@@ -5,6 +5,7 @@ import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
 import com.pinder.app.notifications.NotificationsRepository
+import com.pinder.app.settings.PhoneSettings
 import com.pinder.app.tags.Preferences
 import com.pinder.app.tags.TagsObject
 import com.pinder.app.tags.TagsRepository
@@ -40,7 +41,7 @@ class CardsViewModelTest {
         whenever(likes.newMatch).thenReturn(matches)
         whenever(cards.nearestFirst).thenReturn(nearestFirst)
         whenever(tags.allTags).thenReturn(myTags)
-        viewModel = CardsViewModel(cards, likes, tags, notifications)
+        viewModel = CardsViewModel(cards, likes, tags, notifications, mock(PhoneSettings::class.java))
         show(viewModel.uiState)
     }
 

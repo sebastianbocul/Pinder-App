@@ -15,10 +15,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,6 +41,10 @@ import com.pinder.app.ui.Dots
 import com.pinder.app.ui.Photo
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.ScreenWithBack
+import com.pinder.app.ui.look.LocalLook
+import com.pinder.app.ui.look.LookButton
+import com.pinder.app.ui.look.framed
+import com.pinder.app.ui.look.lookFieldColors
 
 /** What can be done with photos, which are chosen by their position. */
 class PhotoActions(val onAdd: () -> Unit, val onDelete: (Int) -> Unit, val onMakeMain: (Int) -> Unit)
@@ -63,12 +65,12 @@ fun ProfileScreen(text: ProfileText?, photos: List<String>?, isPhotoSent: Boolea
                 modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Photos(photos, isPhotoSent, photoActions)
             val isNameMissing = text.name.isBlank()
-            OutlinedTextField(value = text.name, onValueChange = onEditName, singleLine = true,
+            OutlinedTextField(value = text.name, onValueChange = onEditName, singleLine = true, colors = lookFieldColors(),
                     label = { Text(stringResource(R.string.profile_name)) },
                     isError = isNameMissing,
                     supportingText = if (isNameMissing) ({ Text(stringResource(R.string.profile_name_empty)) }) else null,
                     modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = text.description, onValueChange = onEditDescription, minLines = 3,
+            OutlinedTextField(value = text.description, onValueChange = onEditDescription, minLines = 3, colors = lookFieldColors(),
                     label = { Text(stringResource(R.string.profile_description)) },
                     supportingText = { Text("${text.description.length}/$MAX_DESCRIPTION_LENGTH") },
                     modifier = Modifier.fillMaxWidth())
@@ -88,7 +90,8 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
         shownPhotos = photos
     }
     val position = pager.currentPage
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+    val shape = LocalLook.current.panel
+    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).framed(shape)) {
         if (photos.isEmpty()) Photo(null, stringResource(R.string.profile_photo)) else HorizontalPager(pager) { Photo(photos[it], stringResource(R.string.profile_photo)) }
         if (photos.isNotEmpty() && position == 0) {
             Text(stringResource(R.string.profile_main_photo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
@@ -99,7 +102,7 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
         if (isPhotoSent) CircularProgressIndicator(Modifier.align(Alignment.Center))
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Button(onClick = actions.onAdd, enabled = !isPhotoSent) { Text(stringResource(R.string.profile_add_photo)) }
+        LookButton(onClick = actions.onAdd, enabled = !isPhotoSent) { Text(stringResource(R.string.profile_add_photo)) }
         if (photos.isNotEmpty()) TextButton(onClick = { isDeleting = true }, enabled = !isPhotoSent) { Text(stringResource(R.string.profile_delete_photo)) }
         if (position > 0) TextButton(onClick = { actions.onMakeMain(position) }, enabled = !isPhotoSent) { Text(stringResource(R.string.profile_make_main)) }
     }

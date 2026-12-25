@@ -25,20 +25,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,61 +49,48 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.common.Resource.Status
 import com.pinder.app.ui.Avatar
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.ScreenWithBack
+import com.pinder.app.ui.look.LocalLook
+import com.pinder.app.ui.look.LookTitle
+import com.pinder.app.ui.look.bubble
+import com.pinder.app.ui.look.frame
 
 /** @param messages from the oldest; must be a new list after each change */
 @Composable
 fun ChatScreen(name: String, imageUrl: String?, status: Status, messages: List<ChatObject>,
                onSend: (String) -> Unit, onOpenProfile: () -> Unit, onBack: () -> Unit) {
-    Scaffold(
-            topBar = { ChatTopBar(name, imageUrl, onOpenProfile, onBack) },
-            bottomBar = {
-                Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
-                    if (status == Status.EMPTY) NotAMatch() else MessageInput(canSend = status == Status.SUCCESS, onSend)
-                }
-            },
-            contentWindowInsets = WindowInsets.safeDrawing) { padding ->
+    ScreenWithBack(onBack, title = { Person(name, imageUrl, onOpenProfile) }, bottom = {
+        Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
+            if (status == Status.EMPTY) NotAMatch() else MessageInput(canSend = status == Status.SUCCESS, onSend)
+        }
+    }) {
         when {
-            messages.isNotEmpty() -> Messages(messages, padding)
-            status == Status.LOADING -> Centered(padding) { CircularProgressIndicator() }
-            status == Status.ERROR -> Centered(padding) { Hint(stringResource(R.string.chat_error)) }
-            status == Status.SUCCESS -> Centered(padding) { NoMessages(name, imageUrl) }
+            messages.isNotEmpty() -> Messages(messages)
+            status == Status.LOADING -> Centered { CircularProgressIndicator() }
+            status == Status.ERROR -> Centered { Hint(stringResource(R.string.chat_error)) }
+            status == Status.SUCCESS -> Centered { NoMessages(name, imageUrl) }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChatTopBar(name: String, imageUrl: String?, onOpenProfile: () -> Unit, onBack: () -> Unit) {
-    TopAppBar(
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.ic_back_arrow), stringResource(R.string.back))
-                }
-            },
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable(onClickLabel = stringResource(R.string.chat_open_profile), onClick = onOpenProfile)
-                                .padding(4.dp)) {
-                    Avatar(imageUrl, 40.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.width(8.dp))
-                }
-            },
-            windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
-}
+private fun Person(name: String, imageUrl: String?, onOpenProfile: () -> Unit) =
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClickLabel = stringResource(R.string.chat_open_profile), onClick = onOpenProfile)
+                .padding(4.dp)) {
+            Avatar(imageUrl, 44.dp)
+            LookTitle(name, style = MaterialTheme.typography.titleLarge)
+        }
 
 @Composable
-private fun Messages(messages: List<ChatObject>, padding: PaddingValues) {
+private fun Messages(messages: List<ChatObject>) {
     // Reversed, so the newest messages stay visible above the keyboard
     val list = rememberLazyListState()
     LaunchedEffect(messages.size) {
@@ -116,7 +98,7 @@ private fun Messages(messages: List<ChatObject>, padding: PaddingValues) {
         if (messages.last().currentUser || list.firstVisibleItemIndex <= 1) list.animateScrollToItem(0)
     }
     LazyColumn(state = list, reverseLayout = true, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            modifier = Modifier.fillMaxSize().padding(padding)) {
+            modifier = Modifier.fillMaxSize()) {
         items(messages.size, key = { messages.lastIndex - it }) { fromNewest ->
             val position = messages.lastIndex - fromNewest
             val message = messages[position]
@@ -135,11 +117,10 @@ private fun Message(message: ChatObject, isLastInRow: Boolean, modifier: Modifie
             if (isLastInRow) Avatar(message.profileImageUrl, 32.dp) else Spacer(Modifier.width(32.dp))
             Spacer(Modifier.width(8.dp))
         }
-        val tail = if (isLastInRow) 4.dp else 20.dp
         Surface(
                 color = if (isMine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = if (isMine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                shape = RoundedCornerShape(20.dp, 20.dp, bottomEnd = if (isMine) tail else 20.dp, bottomStart = if (isMine) 20.dp else tail),
+                shape = LocalLook.current.bubble(isMine, isLastInRow), border = frame(),
                 modifier = Modifier.weight(1f, fill = false).padding(start = if (isMine) 56.dp else 0.dp, end = if (isMine) 0.dp else 40.dp)
                         .widthIn(max = 480.dp)) {
             Text(message.message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
@@ -156,7 +137,7 @@ private fun MessageInput(canSend: Boolean, onSend: (String) -> Unit) {
                 onValueChange = { draft = it },
                 placeholder = { Text(stringResource(R.string.chat_message_hint)) },
                 maxLines = 6,
-                shape = RoundedCornerShape(28.dp),
+                shape = MaterialTheme.shapes.large,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 colors = TextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -171,6 +152,7 @@ private fun MessageInput(canSend: Boolean, onSend: (String) -> Unit) {
                     draft = ""
                 },
                 enabled = canSend && draft.isNotBlank(),
+                shape = LocalLook.current.button,
                 modifier = Modifier.size(56.dp)) {
             Icon(painterResource(R.drawable.ic_baseline_send_message), stringResource(R.string.chat_send))
         }
@@ -201,8 +183,8 @@ private fun Hint(text: String) =
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
 
 @Composable
-private fun Centered(padding: PaddingValues, content: @Composable () -> Unit) =
-        Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) { content() }
+private fun Centered(content: @Composable () -> Unit) =
+        Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) { content() }
 
 @Preview
 @Composable

@@ -3,10 +3,13 @@ package com.pinder.app.settings
 import android.content.res.Configuration
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -59,6 +62,25 @@ class SettingsTest : DeviceTest() {
             waitUntil("the app is $name") { nightMode() == night }
             see(hasText("Appearance") and hasText(name))
         }
+    }
+
+    @Test
+    fun look_changesTheWholeApp_andIsRemembered() {
+        val app = openApp()
+        openTab("Profile")
+        tap("Settings")
+        tap(hasText("Look") and hasText("Common line"))
+        tap(hasText("Bouquet") and isSelectable())
+        see(hasText("Bouquet") and isSelectable()).assertIsSelected()
+        app.recreate()
+        see(hasText("Bouquet") and isSelectable()).assertIsSelected()
+        tapIcon("Back")
+        see(hasText("Look") and hasText("Bouquet"))
+        tapIcon("Back")
+        // Only the opened tab has its name written in this look
+        see(hasText("Profile") and isSelectable())
+        tap(hasContentDescription("Matches") and isSelectable())
+        see(hasText("Matches") and isSelectable()).assertIsSelected()
     }
 
     @Test

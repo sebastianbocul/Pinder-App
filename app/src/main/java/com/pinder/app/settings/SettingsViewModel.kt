@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pinder.app.common.Resource
 import com.pinder.app.common.whileShown
+import com.pinder.app.ui.look.Look
 import com.pinder.app.userprofile.ReportRepository
 import com.pinder.app.userprofile.today
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +24,7 @@ data class AccountSettings(val birthDate: String, val showMyLocation: Boolean, v
  */
 data class SettingsUiState(
         val account: AccountSettings? = null,
+        val look: Look = Look.DEFAULT,
         val appearance: Appearance = Appearance.PHONE,
         val accountDeletion: Resource<Boolean>? = null,
         val isReportSent: Boolean = false)
@@ -41,8 +43,8 @@ class SettingsViewModel @Inject constructor(
                 sortByDistance?.data ?: return@combine null)
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(account, phoneSettings.appearance, accountRepository.deletion, isReportSent, ::SettingsUiState)
-            .stateIn(viewModelScope, whileShown, SettingsUiState(appearance = phoneSettings.appearance.value))
+    val uiState: StateFlow<SettingsUiState> = combine(account, phoneSettings.look, phoneSettings.appearance, accountRepository.deletion, isReportSent, ::SettingsUiState)
+            .stateIn(viewModelScope, whileShown, SettingsUiState(look = phoneSettings.look.value, appearance = phoneSettings.appearance.value))
 
     fun setDate(date: String) = settingsRepository.setDate(date)
 

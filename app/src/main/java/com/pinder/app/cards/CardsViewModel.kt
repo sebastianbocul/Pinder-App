@@ -6,6 +6,7 @@ import com.pinder.app.common.Resource
 import com.pinder.app.common.Resource.Status
 import com.pinder.app.common.whileShown
 import com.pinder.app.notifications.NotificationsRepository
+import com.pinder.app.settings.PhoneSettings
 import com.pinder.app.tags.PREFERENCES_TAG
 import com.pinder.app.tags.Preferences
 import com.pinder.app.tags.TagsRepository
@@ -31,7 +32,11 @@ class CardsViewModel @Inject constructor(
         private val cardsRepository: CardsRepository,
         private val likesRepository: LikesRepository,
         private val tagsRepository: TagsRepository,
-        notificationsRepository: NotificationsRepository) : ViewModel() {
+        notificationsRepository: NotificationsRepository,
+        private val phoneSettings: PhoneSettings) : ViewModel() {
+    /** "default" when I have no photo. */
+    val myPhoto: String get() = phoneSettings.myPicture
+
     /** People whose cards were swiped. The repository keeps them until the next search. */
     private val answered = MutableStateFlow(emptySet<String>())
     private val newMatch = MutableStateFlow<Card?>(null)

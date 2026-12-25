@@ -2,23 +2,26 @@
 
 [![Android](https://github.com/sebastianbocul/Pinder-App/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/sebastianbocul/Pinder-App/actions/workflows/android.yml)
 
-Pinder is an Android app for meeting people nearby who share your interests. You describe what you are looking for with tags, and each tag has its own preferences. The same person can look for a date within 20 km and a running partner of any gender within 5 km.
+Pinder is an Android app for meeting people nearby. You see one person at a time, answer yes or no, and when the answer is the same on both sides, you can write to each other.
 
-| Swipe | Match | Chat | My tags |
-|---|---|---|---|
-| <img src="screenshots/main.png" width="190" alt="Swiping through people nearby" /> | <img src="screenshots/match.png" width="190" alt="A new match" /> | <img src="screenshots/chat.png" width="190" alt="Chat with a match" /> | <img src="screenshots/mytags.png" width="190" alt="List of my tags" /> |
-| <img src="screenshots/main-dark.png" width="190" alt="Swiping through people nearby, dark" /> | <img src="screenshots/match-dark.png" width="190" alt="A new match, dark" /> | <img src="screenshots/chat-dark.png" width="190" alt="Chat with a match, dark" /> | <img src="screenshots/mytags-dark.png" width="190" alt="List of my tags, dark" /> |
+The app has 20 looks to choose from in the settings, 10 everyday ones and 10 in the style of anime. A look changes more than colours: the card with a person, the buttons, the tabs, the list of matches and the bubbles in a chat are drawn differently.
+
+| | |
+|---|---|
+| Everyday | <img src="screenshots/looks-everyday.jpg" width="760" alt="Ten everyday looks of the main screen" /> |
+| Anime | <img src="screenshots/looks-anime.jpg" width="760" alt="Ten anime looks of the main screen" /> |
 
 <details>
-<summary>More screenshots</summary>
+<summary>Screens in the first look</summary>
 
-| Sign in | Registration | Matches | A match's profile |
+| Discover | A new match | Matches | Chat |
 |---|---|---|---|
-| <img src="screenshots/login.png" width="190" alt="Sign in screen" /> | <img src="screenshots/register.png" width="190" alt="Registration form" /> | <img src="screenshots/matches.png" width="190" alt="List of matches" /> | <img src="screenshots/userprofile.png" width="190" alt="Profile of a match" /> |
+| <img src="screenshots/main.jpg" width="190" alt="A person nearby" /> | <img src="screenshots/match.jpg" width="190" alt="A new match" /> | <img src="screenshots/matches.jpg" width="190" alt="List of matches" /> | <img src="screenshots/chat.jpg" width="190" alt="Chat with a match" /> |
+| <img src="screenshots/main-dark.jpg" width="190" alt="A person nearby, dark" /> | <img src="screenshots/match-dark.jpg" width="190" alt="A new match, dark" /> | <img src="screenshots/matches-dark.jpg" width="190" alt="List of matches, dark" /> | <img src="screenshots/chat-dark.jpg" width="190" alt="Chat with a match, dark" /> |
 
-| Popular tags | My profile | Settings | Settings, dark |
+| Sign in | Registration | A person | Settings |
 |---|---|---|---|
-| <img src="screenshots/populartags.png" width="190" alt="Popular tags" /> | <img src="screenshots/profile.png" width="190" alt="My profile" /> | <img src="screenshots/settings.png" width="190" alt="Settings" /> | <img src="screenshots/settings-dark.png" width="190" alt="Settings, dark" /> |
+| <img src="screenshots/login.jpg" width="190" alt="Sign in screen" /> | <img src="screenshots/register.jpg" width="190" alt="Registration form" /> | <img src="screenshots/person.jpg" width="190" alt="Profile of a person" /> | <img src="screenshots/settings.jpg" width="190" alt="Settings" /> |
 
 </details>
 
@@ -31,7 +34,7 @@ The people in the screenshots are drawings, and the data is made up.
 - Preferences: gender, age and distance, and both sides have to fit
 - New matches, conversations and real-time chat
 - A profile with photos and a description
-- Light or dark appearance, chosen in the app or the same as the phone
+- 20 looks, each light and dark. Dark can be chosen in the app or be the same as in the phone
 
 ### Switched off
 
@@ -48,7 +51,7 @@ To keep the app simple, these parts are commented out. Their code and tests are 
 | Area | Used |
 |---|---|
 | Language | Kotlin, tests too |
-| UI | Jetpack Compose with Material 3, light and dark |
+| UI | Jetpack Compose with Material 3; the looks are drawn in code, without pictures or downloaded fonts |
 | Architecture | [Recommended by Google](https://developer.android.com/topic/architecture/recommendations): one activity, Navigation 3, view models with one `uiState`, repositories, StateFlow, coroutines |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
@@ -87,9 +90,18 @@ All the places in the app are in [`Route`](app/src/main/java/com/pinder/app/main
 | `tags`, `profile`, `settings` | What the user sets about themselves, also deleting the account |
 | `userprofile` | Somebody else's profile, unmatching and reporting |
 | `notifications`, `location` | Used by more than one feature |
-| `ui`, `common` | Shared parts of screens, and small helpers |
+| `ui`, `common` | Shared parts of screens, the looks in `ui/look`, and small helpers |
 
 The matching rules are in [`MatchingRules`](app/src/main/java/com/pinder/app/cards/MatchingRules.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/chat/ChatViewModel.kt).
+
+### Looks
+
+A [`Look`](app/src/main/java/com/pinder/app/ui/look/Look.kt) says which colours, fonts, shapes and kinds of parts it uses, and `PinderTheme` gives it to all screens. Screens only use parts like `LookScreen`, `LookTitle` or `LookButton`, so they are the same for every look. To add one:
+
+1. Add its colours to `Palettes`, light and dark. A test checks that texts can be read on them.
+2. Add it to `Look`, with its background in `Backdrops.kt` and its card in `CardLooks.kt`. The compiler points out what is missing.
+
+It appears in the settings by itself, and the tests in `EveryLookTest` run for it too.
 
 ## Building
 
@@ -129,6 +141,8 @@ These tests tap through the whole app: signing in, cards, matches, chat, profile
 
 Every test adds its own user and people and removes them at the end, so your local data stays the same. Gradle uninstalls the app from the emulator afterwards, so you have to sign in again. The tests stop at once when the app is connected to a real Firebase project. They do not run in GitHub Actions.
 
+`config/look-pictures.sh` saves pictures of all screens in all looks, like the ones above.
+
 ### Database rules
 
 `config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running. GitHub Actions runs the same checks for every pull request.
@@ -159,6 +173,7 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Logic moved to Kotlin
 - [x] Screens redesigned in Jetpack Compose
 - [x] One activity with Navigation 3, and everything in Kotlin
+- [x] 20 looks to choose from
 - [ ] Send push notifications from a backend; the app can currently only receive them
 
 ## Links and contact

@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,23 +25,28 @@ import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.ui.Avatar
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.look.LookButton
+import com.pinder.app.ui.look.LookOutlinedButton
+import com.pinder.app.ui.look.LookPanel
+import com.pinder.app.ui.look.LookScreen
+import com.pinder.app.ui.look.LookTitle
 
 /** With fewer photos the screen encourages to add more. */
 private const val ENOUGH_PHOTOS = 3
 
 @Composable
 fun MeScreen(state: MeUiState, onEdit: () -> Unit, onOpenSettings: () -> Unit) =
-        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        LookScreen {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Avatar(state.photos?.firstOrNull(), 168.dp)
-                Text(listOfNotNull(state.name.ifEmpty { null }, state.age).joinToString(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Content(R.drawable.ic_edit, stringResource(R.string.me_edit)) }
-                OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
+                Avatar(state.photos?.firstOrNull(), 200.dp)
+                if (state.name.isNotEmpty()) LookTitle(listOfNotNull(state.name, state.age).joinToString())
+                LookButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Content(R.drawable.ic_edit, stringResource(R.string.me_edit)) }
+                LookOutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                     Content(R.drawable.ic_settings_black_24dp, stringResource(R.string.settings))
                 }
                 if (state.photos != null && state.photos.size < ENOUGH_PHOTOS) {
-                    Text(stringResource(R.string.me_add_photos), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    LookPanel { Text(stringResource(R.string.me_add_photos), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp)) }
                 }
             }
         }

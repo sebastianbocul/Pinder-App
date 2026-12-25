@@ -9,18 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +29,9 @@ import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.ui.BirthDateDialog
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.ScreenWithBack
+import com.pinder.app.ui.look.LookButton
+import com.pinder.app.ui.look.lookFieldColors
 
 /** Saved in the database, so they are the same in every language. */
 private val GENDERS = listOf("Male", "Female")
@@ -49,7 +44,6 @@ data class NewAccount(val email: String, val password: String)
  * Google or Facebook it exists already
  * @param error why the last attempt failed, or null
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boolean, error: String?,
                        onRegister: (NewUser, NewAccount?) -> Unit, onBack: () -> Unit) {
@@ -70,14 +64,10 @@ fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boo
             onRegister(NewUser(name.trim(), gender!!, birthDate), if (withEmail) NewAccount(email.trim(), password) else null)
         }
     }
-    Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.registration)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                navigationIcon = { IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back_arrow), stringResource(R.string.back)) } })
-    }) { padding ->
+    ScreenWithBack(stringResource(R.string.registration), onBack) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) {
-            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.registration_name)) }, singleLine = true,
+                modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) {
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.registration_name)) }, singleLine = true, colors = lookFieldColors(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words), modifier = Modifier.fillMaxWidth())
             OutlinedCard(onClick = { isChoosingDate = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(birthDate.ifEmpty { stringResource(R.string.settings_birth_date) }, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
@@ -92,7 +82,7 @@ fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boo
             }
             val shownError = formError ?: error
             if (shownError != null) Text(shownError, color = MaterialTheme.colorScheme.error)
-            Button(onClick = ::register, enabled = !isSending, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.registration_register)) }
+            LookButton(onClick = ::register, enabled = !isSending, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.registration_register)) }
         }
     }
     if (isChoosingDate) {

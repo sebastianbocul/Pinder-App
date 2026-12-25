@@ -9,11 +9,9 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.test.core.app.ActivityScenario
 import com.google.firebase.auth.FirebaseAuth
 import com.pinder.app.DeviceTest
 import com.pinder.app.LocalFirebase
-import com.pinder.app.main.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -94,7 +92,7 @@ class LoginTest : DeviceTest() {
     }
 
     private fun open() {
-        ActivityScenario.launch(MainActivity::class.java)
+        launch()
     }
 
     private fun tapLower(text: String) {

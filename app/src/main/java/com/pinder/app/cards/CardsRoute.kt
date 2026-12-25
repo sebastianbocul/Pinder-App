@@ -49,7 +49,7 @@ fun CardsRoute(answerFromProfile: Answer?, onAnswerUsed: () -> Unit, /* showAd: 
         })
     }
     state.newMatch?.let { match ->
-        NewMatchScreen(match,
+        NewMatchScreen(match, viewModel.myPhoto,
                 onWrite = {
                     viewModel.closeNewMatch()
                     onOpen(Route.Chat(match.userId, match.name, match.profileImageUrl))

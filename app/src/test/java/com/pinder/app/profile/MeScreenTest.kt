@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.pinder.app.ui.PinderTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,7 +31,7 @@ class MeScreenTest {
     fun withFewPhotos_theScreenAsksForMore() {
         show(MeUiState("Ania", null, listOf("a")))
         compose.onNodeWithText("Ania").assertIsDisplayed()
-        compose.onNodeWithText("Add a few photos", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Add a few photos", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test

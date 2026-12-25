@@ -5,6 +5,7 @@ import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.common.Resource
 import com.pinder.app.same
 import com.pinder.app.textLike
+import com.pinder.app.ui.look.Look
 import com.pinder.app.userprofile.ReportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -38,6 +39,7 @@ class SettingsViewModelTest {
         whenever(repository.sortByDistance).thenReturn(sort)
         whenever(accounts.deletion).thenReturn(deletion)
         whenever(phone.appearance).thenReturn(appearance)
+        whenever(phone.look).thenReturn(MutableStateFlow(Look.DEFAULT))
         viewModel = SettingsViewModel(repository, accounts, reports, phone)
         show(viewModel.uiState)
     }
@@ -46,7 +48,7 @@ class SettingsViewModelTest {
     fun accountSettings_areShownWhenAllAreLoaded() {
         date.value = Resource.success("14/05/1997")
         location.value = Resource.success(true)
-        assertEquals(SettingsUiState(null, Appearance.DARK), viewModel.uiState.value)
+        assertEquals(SettingsUiState(appearance = Appearance.DARK), viewModel.uiState.value)
         sort.value = Resource.success(false)
         assertEquals(AccountSettings("14/05/1997", true, false), viewModel.uiState.value.account)
         sort.value = Resource.success(true)

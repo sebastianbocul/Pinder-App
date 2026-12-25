@@ -3,10 +3,13 @@ package com.pinder.app.main
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pinder.app.settings.LooksViewModel
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.drawBehindSystemBars
 import dagger.hilt.android.AndroidEntryPoint
@@ -14,6 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 /** The only activity. Screens are changed inside [PinderApp]. */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+    private val looks: LooksViewModel by viewModels()
     private var chatToOpen by mutableStateOf<Route.Chat?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,7 +27,8 @@ class MainActivity : AppCompatActivity() {
         addOnNewIntentListener { chatToOpen = Route.Chat.from(it) }
         drawBehindSystemBars()
         setContent {
-            PinderTheme { PinderApp(chatToOpen, onChatOpened = { chatToOpen = null }, onSignedOut = ::startAgain) }
+            val look by looks.uiState.collectAsStateWithLifecycle()
+            PinderTheme(look) { PinderApp(chatToOpen, onChatOpened = { chatToOpen = null }, onSignedOut = ::startAgain) }
         }
     }
 
