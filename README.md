@@ -35,7 +35,7 @@ The people in the screenshots are drawings, and the data is made up.
 
 | Area | Used |
 |---|---|
-| Languages | Java, Kotlin |
+| Languages | Kotlin (logic), Java (screens) |
 | Architecture | MVVM, repositories, LiveData, RxJava 3 |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
@@ -63,7 +63,7 @@ flowchart LR
 | `di` | Hilt modules |
 | `util` | Matching rules, distance, age and sorting |
 
-The matching rules are in [`ValidateUserByPreferences`](app/src/main/java/com/pinder/app/util/ValidateUserByPreferences.java). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/viewmodels/ChatViewModel.java).
+The matching rules are in [`ValidateUserByPreferences`](app/src/main/java/com/pinder/app/util/ValidateUserByPreferences.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/viewmodels/ChatViewModel.kt).
 
 ## Building
 
