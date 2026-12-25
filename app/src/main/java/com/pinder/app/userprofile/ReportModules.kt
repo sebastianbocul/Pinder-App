@@ -15,8 +15,4 @@ object ReportModules {
     @Provides
     fun reportRepository(auth: FirebaseAuth, database: DatabaseReference): ReportRepository =
             FirebaseReportRepository(database, auth.currentUser!!.uid)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun reportViewModel(reportRepository: ReportRepository) = ReportViewModel(reportRepository)
 }

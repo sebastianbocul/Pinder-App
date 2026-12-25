@@ -13,30 +13,23 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme.NoActionBar">
-        <activity android:name=".login.RequestLocationPermissionActivity"></activity>
+        <!-- The only screen of Android. What it shows is in main/PinderApp.kt -->
         <activity
-            android:name=".StartActivity"
-            android:exported="true">
+            android:name=".main.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".login.RegistrationActivity" />
-        <activity
-            android:name=".main.MainActivity"
-            android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".userprofile.UsersProfilesActivity" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/map_key" />
 
-        <activity android:name=".map.LocationActivity" />
-        <activity
-            android:name=".chat.ChatActivity"
-            android:windowSoftInputMode="adjustResize" />
 
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"

@@ -28,7 +28,7 @@ class MatchesScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private var state by mutableStateOf<MatchesState?>(null)
+    private var state by mutableStateOf<MatchesUiState?>(null)
     private val events = mutableListOf<String>()
 
     @Test
@@ -40,14 +40,14 @@ class MatchesScreenTest {
 
     @Test
     fun withoutMatches_theScreenExplainsWhatToDo() {
-        show(MatchesState(emptyList(), null, emptyList()))
+        show(MatchesUiState(emptyList(), null, emptyList()))
         compose.onNodeWithText("No matches yet", substring = true).assertIsDisplayed()
         compose.onNodeWithText("All").assertDoesNotExist()
     }
 
     @Test
     fun matches_areShownInOrder_withTheLastMessage() {
-        show(MatchesState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true), match("Ola", null))))
+        show(MatchesUiState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true), match("Ola", null))))
 
         compose.onNodeWithText("Hello").assertIsDisplayed()
         compose.onNodeWithText("You: Hi").assertIsDisplayed()
@@ -58,24 +58,24 @@ class MatchesScreenTest {
 
     @Test
     fun onlyUnansweredMatches_areMarked() {
-        show(MatchesState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true))))
+        show(MatchesUiState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true))))
         compose.onAllNodesWithContentDescription("Waiting for your reply").assertCountEquals(1)
 
-        state = MatchesState(emptyList(), null, listOf(match("Ewa", "Bye", mine = true), match("Adam", "Hi", mine = true)))
+        state = MatchesUiState(emptyList(), null, listOf(match("Ewa", "Bye", mine = true), match("Adam", "Hi", mine = true)))
         compose.onAllNodesWithContentDescription("Waiting for your reply").assertCountEquals(0)
         compose.onNodeWithText("You: Bye").assertIsDisplayed()
     }
 
     @Test
     fun tappedMatch_opensTheirChat() {
-        show(MatchesState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi"))))
+        show(MatchesUiState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi"))))
         compose.onNodeWithText("Adam").performClick()
         assertEquals(listOf("chat Adam"), events)
     }
 
     @Test
     fun tags_filterMatches_andShowWhichIsChosen() {
-        show(MatchesState(listOf("bike", "music"), "bike", listOf(match("Ewa", "Hello"))))
+        show(MatchesUiState(listOf("bike", "music"), "bike", listOf(match("Ewa", "Hello"))))
         compose.onNodeWithText("#bike").assertIsSelected()
         compose.onNodeWithText("#music").assertIsNotSelected()
         compose.onNodeWithText("All").assertIsNotSelected()
@@ -87,18 +87,18 @@ class MatchesScreenTest {
 
     @Test
     fun withoutAChosenTag_allIsSelected() {
-        show(MatchesState(listOf("bike"), null, listOf(match("Ewa", "Hello"))))
+        show(MatchesUiState(listOf("bike"), null, listOf(match("Ewa", "Hello"))))
         compose.onNodeWithText("All").assertIsSelected()
     }
 
     @Test
     fun map_canBeOpened() {
-        show(MatchesState(emptyList(), null, emptyList()))
+        show(MatchesUiState(emptyList(), null, emptyList()))
         compose.onNodeWithContentDescription("Map of matches").performClick()
         assertEquals(listOf("map"), events)
     }
 
-    private fun show(first: MatchesState?) {
+    private fun show(first: MatchesUiState?) {
         state = first
         compose.setContent {
             PinderTheme {

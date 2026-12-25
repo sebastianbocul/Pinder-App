@@ -58,13 +58,12 @@ import kotlinx.coroutines.launch
 /** An answer given somewhere else, for which the card still has to fly away. */
 data class Answer(val userId: String, val isLiked: Boolean)
 
-/** @param state null until the search starts */
 @Composable
-fun CardsScreen(state: CardsState?, answerFromProfile: Answer?, onAnswer: (Card, Boolean) -> Unit,
+fun CardsScreen(state: CardsUiState, answerFromProfile: Answer?, onAnswer: (Card, Boolean) -> Unit,
                 onOpenProfile: (Card) -> Unit, onOpenTags: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         when {
-            state == null || state.status == Status.LOADING -> Centered { CircularProgressIndicator() }
+            state.status == Status.LOADING -> Centered { CircularProgressIndicator() }
             state.cards.isNotEmpty() -> Cards(state.cards, answerFromProfile, onAnswer, onOpenProfile)
             state.status == Status.ERROR -> Centered { Hint(stringResource(R.string.cards_error)) }
             else -> Centered {
@@ -189,6 +188,6 @@ private fun Centered(content: @Composable () -> Unit) =
 @Preview
 @Composable
 private fun CardsPreview() = PinderTheme {
-    CardsScreen(CardsState(Status.SUCCESS, listOf(Card("1", "Adam", "default", emptyList(), "Male", "01/01/1995", "#bike #music ",
+    CardsScreen(CardsUiState(Status.SUCCESS, listOf(Card("1", "Adam", "default", emptyList(), "Male", "01/01/1995", "#bike #music ",
             emptyMap(), 4.6, "", true, ""))), null, { _, _ -> }, {}, {})
 }

@@ -22,8 +22,4 @@ object ProfileModules {
             database: DatabaseReference,
             storage: FirebaseStorage): ProfileRepository =
             FirebaseProfileRepository(context, auth, database, storage)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun profileViewModel(profileRepository: ProfileRepository) = ProfileViewModel(profileRepository)
 }

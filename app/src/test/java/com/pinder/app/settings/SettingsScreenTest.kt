@@ -34,7 +34,7 @@ class SettingsScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private var state by mutableStateOf<SettingsState?>(SettingsState("14/05/1997", showMyLocation = true, sortByDistance = false))
+    private var state by mutableStateOf<AccountSettings?>(AccountSettings("14/05/1997", showMyLocation = true, sortByDistance = false))
     private var accountDeletion by mutableStateOf<Resource<Boolean>?>(null)
     private var appearance by mutableStateOf(Appearance.PHONE)
     private val events = mutableListOf<String>()
@@ -177,7 +177,7 @@ class SettingsScreenTest {
 
     private fun show(isDebug: Boolean = false) = compose.setContent {
         PinderTheme {
-            SettingsScreen(state, appearance, accountDeletion, "1.7", isDebug, SettingsActions(
+            SettingsScreen(SettingsUiState(state, appearance, accountDeletion), "1.7", isDebug, SettingsActions(
                     onBirthDate = { events += "date $it" },
                     onShowMyLocation = {
                         events += "location $it"

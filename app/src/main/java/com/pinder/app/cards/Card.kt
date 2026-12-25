@@ -1,9 +1,5 @@
 package com.pinder.app.cards
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
-
-@Parcelize
 data class Card(
         val userId: String,
         val name: String,
@@ -18,4 +14,4 @@ data class Card(
         val location: String,
         val likesMe: Boolean,
         val description: String
-) : Parcelable
+)

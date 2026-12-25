@@ -13,21 +13,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.R
 
 @Composable
-fun ProfileTab(viewModel: ProfileViewModel) {
+fun ProfileRoute(viewModel: ProfileViewModel) {
     val context = LocalContext.current
-    val text by viewModel.text.collectAsStateWithLifecycle()
-    val photos by viewModel.photos.collectAsStateWithLifecycle()
-    val isPhotoSent by viewModel.isPhotoSent.collectAsStateWithLifecycle()
-    val message by viewModel.message.collectAsStateWithLifecycle()
-    LaunchedEffect(message) {
-        message?.getContentIfNotHandled()?.let { Toast.makeText(context, describe(it), Toast.LENGTH_SHORT).show() }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(state.message) {
+        val message = state.message ?: return@LaunchedEffect
+        Toast.makeText(context, describe(message), Toast.LENGTH_SHORT).show()
+        viewModel.messageShown()
     }
     val photoPicker = rememberLauncherForActivityResult(PickVisualMedia()) { photo -> if (photo != null) viewModel.addPhoto(photo) }
     val photoActions = PhotoActions(
             onAdd = { photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
             onDelete = viewModel::deletePhoto,
             onMakeMain = viewModel::makePhotoMain)
-    ProfileScreen(text, photos, isPhotoSent, photoActions, viewModel::editName, viewModel::editDescription)
+    ProfileScreen(state.text, state.photos, state.isPhotoSent, photoActions, viewModel::editName, viewModel::editDescription)
 }
 
 @StringRes

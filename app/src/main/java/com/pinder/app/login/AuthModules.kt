@@ -15,8 +15,4 @@ object AuthModules {
     @Provides
     fun authRepository(auth: FirebaseAuth, database: DatabaseReference): AuthRepository =
             FirebaseAuthRepository(auth, database)
-
-    @Singleton
-    @Provides
-    fun authViewModel(authRepository: AuthRepository) = AuthViewModel(authRepository)
 }

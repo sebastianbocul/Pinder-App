@@ -13,7 +13,7 @@ import androidx.test.core.app.ActivityScenario
 import com.google.firebase.auth.FirebaseAuth
 import com.pinder.app.DeviceTest
 import com.pinder.app.LocalFirebase
-import com.pinder.app.StartActivity
+import com.pinder.app.main.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -93,7 +93,7 @@ class LoginTest : DeviceTest() {
     }
 
     private fun open() {
-        ActivityScenario.launch(StartActivity::class.java)
+        ActivityScenario.launch(MainActivity::class.java)
     }
 
     private fun tapLower(text: String) {

@@ -32,13 +32,12 @@ class CardsViewModelTest {
         whenever(likes.newMatch).thenReturn(matches)
         whenever(cards.nearestFirst).thenReturn(nearestFirst)
         viewModel = CardsViewModel(cards, likes, mock(NotificationsRepository::class.java))
-        show(viewModel.state)
-        show(viewModel.newMatch)
+        show(viewModel.uiState)
     }
 
     @Test
-    fun beforeTheSearch_thereIsNoState() {
-        assertNull(viewModel.state.value)
+    fun beforeTheSearch_peopleAreLoading() {
+        assertEquals(CardsUiState(Resource.Status.LOADING), viewModel.uiState.value)
     }
 
     @Test
@@ -65,7 +64,7 @@ class CardsViewModelTest {
         viewModel.removeCard(far)
         viewModel.removeCard(far)
         assertEquals(emptyList<Any>(), shown())
-        assertEquals(Resource.Status.SUCCESS, viewModel.state.value!!.status)
+        assertEquals(Resource.Status.SUCCESS, viewModel.uiState.value.status)
     }
 
     @Test
@@ -81,7 +80,7 @@ class CardsViewModelTest {
         finish(near)
         viewModel.removeCard(near)
         found.value = Resource.loading(ArrayList())
-        assertEquals(Resource.Status.LOADING, viewModel.state.value!!.status)
+        assertEquals(Resource.Status.LOADING, viewModel.uiState.value.status)
         finish(near)
         assertEquals(listOf("near"), shown())
     }
@@ -89,20 +88,20 @@ class CardsViewModelTest {
     @Test
     fun errorsAndMissingTags_areShown() {
         found.value = Resource.error("No internet", null)
-        assertEquals(CardsState(Resource.Status.ERROR, emptyList()), viewModel.state.value)
+        assertEquals(CardsUiState(Resource.Status.ERROR, emptyList()), viewModel.uiState.value)
         found.value = Resource.emptydata(ArrayList())
-        assertEquals(CardsState(Resource.Status.EMPTY, emptyList()), viewModel.state.value)
+        assertEquals(CardsUiState(Resource.Status.EMPTY, emptyList()), viewModel.uiState.value)
     }
 
     @Test
     fun newMatch_isShownUntilItIsClosed_andOnlyOnce() {
         val event: Event<Card> = Event(near)
         matches.value = event
-        assertEquals(near, viewModel.newMatch.value)
+        assertEquals(near, viewModel.uiState.value.newMatch)
 
         viewModel.closeNewMatch()
         matches.value = event
-        assertNull(viewModel.newMatch.value)
+        assertNull(viewModel.uiState.value.newMatch)
     }
 
     private fun finish(vararg cards: Card) {
@@ -110,7 +109,7 @@ class CardsViewModelTest {
     }
 
     private fun shown(): List<String> {
-        return viewModel.state.value!!.cards.map { it.userId }
+        return viewModel.uiState.value.cards.map { it.userId }
     }
 
     private fun card(id: String, distance: Double, likesMe: Boolean): Card {

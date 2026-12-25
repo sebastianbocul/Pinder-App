@@ -10,6 +10,7 @@ buildscript {
         // AGP compiles Kotlin itself; this only selects the Kotlin version
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'
         classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.3.21'
+        classpath 'org.jetbrains.kotlin:kotlin-serialization:2.3.21'
         classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.16'
         classpath 'com.google.dagger:hilt-android-gradle-plugin:2.61'
         classpath 'com.google.gms:google-services:4.6.0'

@@ -21,7 +21,7 @@ class MatchesViewModelTest {
         val repository = mock(MatchesRepository::class.java)
         whenever(repository.matches).thenReturn(loaded)
         viewModel = MatchesViewModel(repository)
-        show(viewModel.state)
+        show(viewModel.uiState)
     }
 
     @Test
@@ -32,23 +32,23 @@ class MatchesViewModelTest {
 
     @Test
     fun beforeMatchesAreLoaded_thereIsNoState() {
-        assertNull(viewModel.state.value)
+        assertNull(viewModel.uiState.value)
         viewModel.chooseTag("bike")
-        assertNull(viewModel.state.value)
+        assertNull(viewModel.uiState.value)
     }
 
     @Test
     fun withoutMatches_theStateIsEmpty() {
         loaded.value = emptyList()
-        assertEquals(MatchesState(emptyList(), null, emptyList()), viewModel.state.value)
+        assertEquals(MatchesUiState(emptyList(), null, emptyList()), viewModel.uiState.value)
     }
 
     @Test
     fun tagsOfAllMatches_areSortedAndNotRepeated() {
         load()
-        assertEquals(listOf("bike", "music"), viewModel.state.value!!.tags)
+        assertEquals(listOf("bike", "music"), viewModel.uiState.value!!.tags)
         viewModel.chooseTag("music")
-        assertEquals(listOf("bike", "music"), viewModel.state.value!!.tags)
+        assertEquals(listOf("bike", "music"), viewModel.uiState.value!!.tags)
     }
 
     @Test
@@ -58,7 +58,7 @@ class MatchesViewModelTest {
         assertEquals(listOf("ewa", "adam"), shown())
         viewModel.chooseTag("music")
         assertEquals(listOf("ola"), shown())
-        assertEquals("music", viewModel.state.value!!.chosenTag)
+        assertEquals("music", viewModel.uiState.value!!.chosenTag)
 
         viewModel.chooseTag(null)
         assertEquals(listOf("ewa", "ola", "adam"), shown())
@@ -78,7 +78,7 @@ class MatchesViewModelTest {
         viewModel.chooseTag("music")
         loaded.value = listOf(match("adam", "1", "bike"))
 
-        assertNull(viewModel.state.value!!.chosenTag)
+        assertNull(viewModel.uiState.value!!.chosenTag)
         assertEquals(listOf("adam"), shown())
     }
 
@@ -87,7 +87,7 @@ class MatchesViewModelTest {
     }
 
     private fun shown(): List<String> {
-        return viewModel.state.value!!.matches.map { it.userId }
+        return viewModel.uiState.value!!.matches.map { it.userId }
     }
 
     private fun match(id: String, sortId: String, tag: String): MatchesObject {

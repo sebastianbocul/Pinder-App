@@ -1,6 +1,8 @@
 package com.pinder.app.common
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.preference.PreferenceManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,4 +16,9 @@ object AppModules {
     @Singleton
     @Provides
     fun application(@ApplicationContext context: Context): Context = context
+
+    @Singleton
+    @Provides
+    @Suppress("DEPRECATION") // The replacement is a separate library
+    fun preferences(@ApplicationContext context: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 }
