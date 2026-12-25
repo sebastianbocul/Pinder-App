@@ -20,6 +20,10 @@ class PopularTagsFirebase {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) = update(snapshot)
 
             override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) = update(snapshot)
+
+            override fun onChildRemoved(snapshot: DataSnapshot) {
+                if (tags.removeAll { it.tagName == snapshot.key }) tagsLD.postValue(Resource.success(tags))
+            }
         })
     }
 

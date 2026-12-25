@@ -73,6 +73,29 @@ class TagsFirebaseTest {
     }
 
     @Test
+    void tagRemovedAndAddedOnAnotherPhone_isShownOnce() {
+        TagsFirebase tags = new TagsFirebase();
+        firebase.set("Users/me/tags/bike", null);
+        assertEquals(Collections.emptyList(), shown(tags));
+
+        firebase.set("Users/me/tags/bike", saved("Any", "20", "30", "100"));
+        assertEquals(Collections.singletonList(BIKE), shown(tags));
+    }
+
+    @Test
+    void withoutTags_theListIsEmpty_insteadOfLoadingForever() {
+        firebase.set("Users/me/tags", null);
+        assertEquals(Collections.emptyList(), shown(new TagsFirebase()));
+    }
+
+    @Test
+    void tagWithoutUsers_isNotPopularAnyMore() {
+        PopularTagsFirebase tags = new PopularTagsFirebase();
+        firebase.set("Tags/bike", null);
+        assertEquals(Collections.emptyMap(), popularity(tags));
+    }
+
+    @Test
     void popularTags_countTheirUsers_andFollowChanges() {
         firebase.set("Tags/music/adam", true);
         PopularTagsFirebase tags = new PopularTagsFirebase();

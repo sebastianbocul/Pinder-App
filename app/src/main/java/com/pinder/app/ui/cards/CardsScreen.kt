@@ -2,8 +2,6 @@ package com.pinder.app.ui.cards
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable2D
 import androidx.compose.foundation.gestures.rememberDraggable2DState
 import androidx.compose.foundation.layout.Arrangement
@@ -35,10 +33,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,6 +47,7 @@ import coil3.compose.AsyncImage
 import com.pinder.app.R
 import com.pinder.app.models.Card
 import com.pinder.app.ui.Avatar
+import com.pinder.app.ui.keepSwipes
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.util.StringDateToAge
@@ -119,7 +116,6 @@ private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card
 @Composable
 private fun SwipeableCard(card: Card, swipe: SwipeState, onAnswer: (Boolean) -> Unit, onClick: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val view = LocalView.current
     val drag = rememberDraggable2DState { change -> scope.launch { swipe.drag(change) } }
     CardContent(card, onClick, Modifier
             .graphicsLayer {
@@ -127,13 +123,7 @@ private fun SwipeableCard(card: Card, swipe: SwipeState, onAnswer: (Boolean) -> 
                 translationY = swipe.offset.y
                 rotationZ = swipe.offset.x / swipe.width * 15
             }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    // Otherwise a quick movement changes the tab
-                    view.parent?.requestDisallowInterceptTouchEvent(true)
-                }
-            }
+            .keepSwipes()
             .draggable2D(drag, onDragStopped = { velocity -> scope.launch { swipe.release(velocity)?.let(onAnswer) } })) {
         Mark(R.drawable.ic_favorite, MaterialTheme.colorScheme.secondary, Modifier.align(Alignment.TopStart).alpha(swipe.progress.coerceAtLeast(0f)))
         Mark(R.drawable.ic_close_black_24dp, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.align(Alignment.TopEnd).alpha((-swipe.progress).coerceAtLeast(0f)))

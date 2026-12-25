@@ -2,18 +2,20 @@ package com.pinder.app.viewmodels
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.map
 import com.pinder.app.models.TagsObject
 import com.pinder.app.repository.TagsRepository
-import com.pinder.app.util.Resource
 
 class TagsViewModel(private val tagsRepository: TagsRepository) : ViewModel() {
-    /** Where on the list the tag being removed is. */
-    @JvmField
-    var position = 0
+    /** My tags. Has no value until they are loaded. The repository changes its list, so the screen gets a copy. */
+    val tags: LiveData<List<TagsObject>> = tagsRepository.allTags.map { it.data.orEmpty().toList() }
 
-    val allTags: LiveData<Resource<List<TagsObject>>> get() = tagsRepository.allTags
-
-    fun addTag(tag: TagsObject) = tagsRepository.addTag(tag)
+    /** @param old the tag before editing, or null when it is a new one */
+    fun saveTag(old: TagsObject?, new: TagsObject) {
+        if (old == new) return
+        if (old != null && old.tagName != new.tagName) removeTag(old)
+        tagsRepository.addTag(new)
+    }
 
     fun removeTag(tag: TagsObject) = tagsRepository.deleteTag(tag)
 }

@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.fragment.app.FragmentManager;
 
@@ -13,25 +12,20 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.RequestManager;
 import com.pinder.app.R;
-import com.pinder.app.models.PopularTagsObject;
 import com.pinder.app.ui.MainFragment;
 import com.pinder.app.ui.MatchesFragment;
-import com.pinder.app.ui.PopularTagsFragment;
 import com.pinder.app.ui.ProfileFragment;
 import com.pinder.app.ui.SettingsFragment;
-import com.pinder.app.ui.TagsFragment;
 import com.pinder.app.ui.TagsManagerFragment;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 
@@ -97,50 +91,16 @@ class ListAdaptersTest {
     }
 
     @Test
-    void tagLists_showTheirTexts() {
-        TextView popularName = view(R.id.tag_name, TextView.class);
-        TextView popularity = view(R.id.tag_popularity, TextView.class);
-        PopularTagsAdapter popular = new PopularTagsAdapter(context, new ArrayList<>(Collections.singletonList(new PopularTagsObject("bike", 7))));
-        popular.onBindViewHolder(popular.onCreateViewHolder(parent, 0), 0);
-        assertEquals(1, popular.getItemCount());
-        verify(popularName).setText("bike");
-        verify(popularity).setText("7");
-
-        TextView mine = view(R.id.myTags, TextView.class);
-        TagsManagerAdapter manager = new TagsManagerAdapter(context, Collections.singletonList("#bike"));
-        manager.onBindViewHolder(manager.onCreateViewHolder(parent, 0), 0);
-        assertEquals(1, manager.getItemCount());
-        verify(mine).setText("#bike");
-    }
-
-    @Test
     void tabs_areInTheirOrder() {
         MainFragmentManagerPagerAdapter main = new MainFragmentManagerPagerAdapter(mock(FragmentManager.class), 5);
         List<Object> tabs = new ArrayList<>();
         for (int i = 0; i < main.getCount(); i++) tabs.add(main.getItem(i).getClass());
         assertEquals(Arrays.asList(SettingsFragment.class, ProfileFragment.class, MainFragment.class,
                 MatchesFragment.class, TagsManagerFragment.class), tabs);
-
-        TagsManagerPagerAdapter tags = new TagsManagerPagerAdapter(mock(FragmentManager.class), 2);
-        assertEquals(2, tags.getCount());
-        assertEquals(TagsFragment.class, tags.getItem(0).getClass());
-        assertEquals(PopularTagsFragment.class, tags.getItem(1).getClass());
     }
 
     private Object show(Object picture) {
         pictures.add(picture);
         return mock(RequestBuilder.class);
-    }
-
-    private static void tap(View view) {
-        ArgumentCaptor<View.OnClickListener> listener = ArgumentCaptor.forClass(View.OnClickListener.class);
-        verify(view).setOnClickListener(listener.capture());
-        listener.getValue().onClick(view);
-    }
-
-    private <T extends View> T view(int id, Class<T> type) {
-        T view = mock(type);
-        when(item.<T>findViewById(id)).thenReturn(view);
-        return view;
     }
 }
