@@ -49,7 +49,6 @@ class RepositoriesTest {
 
         returnsTheSame(new MutableLiveData<>(), firebase::getSignInResult, viewModel::getSignInResult);
         returnsTheSame(new MutableLiveData<>(), firebase::getRegistrationResult, viewModel::getRegistrationResult);
-        returnsTheSame(new MutableLiveData<>(), firebase::checkUserInFirebase, viewModel::fetchUserData);
         when(firebase.isSignedIn()).thenReturn(true);
         assertTrue(viewModel.isSignedIn());
         when(firebase.getDisplayName()).thenReturn("Ania");

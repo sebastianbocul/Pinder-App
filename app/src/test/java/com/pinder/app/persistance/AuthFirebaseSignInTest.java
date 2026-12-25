@@ -64,9 +64,11 @@ class AuthFirebaseSignInTest {
     @Test
     void startOfTheApp_checksTheProfile() {
         assertTrue(auth.isSignedIn());
-        check(auth.checkUserInFirebase().getValue(), Resource.Status.SUCCESS, false, null);
+        auth.checkProfile();
+        check(auth.getSignInResult().getValue().getContentIfNotHandled(), Resource.Status.SUCCESS, false, null);
         firebase.set("Users/me/name", "Ania");
-        check(auth.checkUserInFirebase().getValue(), Resource.Status.SUCCESS, true, null);
+        auth.checkProfile();
+        check(auth.getSignInResult().getValue().getContentIfNotHandled(), Resource.Status.SUCCESS, true, null);
     }
 
     @Test

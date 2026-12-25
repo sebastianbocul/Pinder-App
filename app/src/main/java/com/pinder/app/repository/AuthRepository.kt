@@ -15,8 +15,6 @@ class AuthRepository(private val authFirebase: AuthFirebase) {
 
     fun getDisplayName(): String? = authFirebase.getDisplayName()
 
-    fun fetchUserData(): LiveData<Resource<Boolean>> = authFirebase.checkUserInFirebase()
-
     fun signIn(credential: AuthCredential) = authFirebase.signIn(credential)
 
     fun checkProfile() = authFirebase.checkProfile()

@@ -15,19 +15,19 @@ class RegistrationFormTest {
 
     @Test
     void completeProfile_isAccepted() {
-        assertNull(RegistrationForm.getProfileError("Ania", "Female", bornYearsAgo(18), true));
+        assertNull(RegistrationForm.getProfileError("Ania", "Female", bornYearsAgo(18)));
     }
 
     @Test
     void missingField_isReported() {
-        assertEquals("Fill all fields", RegistrationForm.getProfileError("", "Female", bornYearsAgo(30), true));
-        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", null, bornYearsAgo(30), true));
-        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", "Female", "01/0M/YYYY", false));
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("", "Female", bornYearsAgo(30)));
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", null, bornYearsAgo(30)));
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", "Female", ""));
     }
 
     @Test
     void minor_isRejected() {
-        assertEquals("You must be 18+", RegistrationForm.getProfileError("Ania", "Female", bornYearsAgo(17), true));
+        assertEquals("You must be 18+", RegistrationForm.getProfileError("Ania", "Female", bornYearsAgo(17)));
     }
 
     @Test
