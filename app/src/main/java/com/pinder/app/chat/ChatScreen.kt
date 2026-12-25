@@ -68,6 +68,9 @@ import kotlinx.coroutines.flow.first
 /** Older messages are loaded when so many of the loaded ones are left above. */
 private const val OLDER_BEFORE = 10
 
+/** Only somebody close to the limit has to know about it. */
+private const val COUNTED_FROM = MAX_MESSAGE_LENGTH - 200
+
 /** @param messages from the oldest; must be a new list after each change */
 @Composable
 fun ChatScreen(name: String, imageUrl: String?, status: Status, messages: List<ChatObject>,
@@ -159,7 +162,8 @@ private fun MessageInput(canSend: Boolean, onSend: (String) -> Unit) {
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
         TextField(
                 value = draft,
-                onValueChange = { draft = it },
+                onValueChange = { draft = shorten(it) },
+                supportingText = if (draft.length < COUNTED_FROM) null else ({ Text("${draft.length}/$MAX_MESSAGE_LENGTH") }),
                 placeholder = { Text(stringResource(R.string.chat_message_hint)) },
                 maxLines = 6,
                 shape = MaterialTheme.shapes.large,
@@ -183,6 +187,9 @@ private fun MessageInput(canSend: Boolean, onSend: (String) -> Unit) {
         }
     }
 }
+
+/** An emoji can take two places, and half of it is not a letter. */
+private fun shorten(text: String) = text.take(MAX_MESSAGE_LENGTH).let { if (it.length < text.length && it.last().isHighSurrogate()) it.dropLast(1) else it }
 
 @Composable
 private fun NotAMatch() = Text(

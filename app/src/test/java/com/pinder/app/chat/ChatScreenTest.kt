@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
@@ -64,6 +65,21 @@ class ChatScreenTest {
         show()
 
         assertTrue(compose.onNodeWithText("long message", substring = true).getUnclippedBoundsInRoot().left > 50.dp)
+    }
+
+    @Test
+    fun tooLongMessage_isCut_butNotInTheMiddleOfAnEmoji() {
+        show()
+        input.performTextReplacement("a".repeat(1_799))
+        compose.onNodeWithText("/2000", substring = true).assertDoesNotExist()
+        input.performTextReplacement("a".repeat(2_001))
+        compose.onNodeWithText("2000/2000").assertExists()
+        sendButton.performClick()
+
+        input.performTextReplacement("a".repeat(1_999) + "😀")
+        sendButton.performClick()
+        assertEquals(listOf(2_000, 1_999), events.map { it.removePrefix("send ").length })
+        assertTrue(events.last().endsWith("a"))
     }
 
     @Test

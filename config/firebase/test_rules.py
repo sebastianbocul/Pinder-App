@@ -135,6 +135,8 @@ def main():
     check(False, "write as the other person", "ann", "PUT", "Chat/c1/m3", message)
     check(False, "change a sent message", "bob", "PUT", "Chat/c1/m2/text", "Changed")
     check(False, "send an empty message", "bob", "PUT", "Chat/c1/m3", {"createdByUser": "bob", "text": ""})
+    check(True, "send the longest message", "bob", "PUT", "Chat/c1/m4", {"createdByUser": "bob", "text": "a" * 2000})
+    check(False, "send a longer message", "bob", "PUT", "Chat/c1/m5", {"createdByUser": "bob", "text": "a" * 2001})
     check(False, "claim a chat without members", "eve", "PATCH", "", {"ChatMembers/c9": {"eve": True, "ann": True}})
 
     check(True, "save what I have read", "bob", "PUT", "LastRead/bob/c1", "m1")
