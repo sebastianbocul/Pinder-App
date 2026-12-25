@@ -10,6 +10,6 @@ interface CardsRepository {
     /** Whether the nearest should come first among those who do not like me yet. */
     val nearestFirst: StateFlow<Boolean>
 
-    /** Looks for people, unless my tags are the same as in the last search. */
-    suspend fun search()
+    /** @param again looks also when my tags are the same as in the last search */
+    suspend fun search(again: Boolean = false)
 }

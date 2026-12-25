@@ -20,6 +20,8 @@ import com.pinder.app.login.LocationPermissionRoute
 import com.pinder.app.login.LoginRoute
 import com.pinder.app.login.RegistrationRoute
 import com.pinder.app.map.MapRoute
+import com.pinder.app.profile.ProfileRoute
+import com.pinder.app.settings.SettingsRoute
 import com.pinder.app.userprofile.UserProfileRoute
 
 /**
@@ -70,8 +72,10 @@ fun PinderApp(chatToOpen: Route.Chat?, onChatOpened: () -> Unit, onSignedOut: ()
                 entry<Route.Registration> { RegistrationRoute(it.withEmail, onRegistered = ::openApp, onBack = ::back) }
                 entry<Route.LocationPermission> { LocationPermissionRoute(onAllowed = ::openMain) }
                 entry<Route.Main> {
-                    MainRoute(it.firstTab, answerFromProfile, onAnswerUsed = { answerFromProfile = null }, onOpen = opened::add, onSignedOut)
+                    MainRoute(it.firstTab, answerFromProfile, onAnswerUsed = { answerFromProfile = null }, onOpen = opened::add)
                 }
+                entry<Route.EditProfile> { ProfileRoute(onBack = ::back) }
+                entry<Route.Settings> { SettingsRoute(onSignedOut, onBack = ::back) }
                 entry<Route.Profile> { route ->
                     UserProfileRoute(route,
                             onBack = ::back,

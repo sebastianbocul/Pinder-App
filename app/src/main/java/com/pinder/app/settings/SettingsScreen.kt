@@ -42,10 +42,12 @@ import com.pinder.app.ui.Document
 import com.pinder.app.ui.DocumentDialog
 import com.pinder.app.ui.MessageDialog
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.ScreenWithBack
 
+/** @param onShowMyLocation without it there is no switch for the map */
 class SettingsActions(
         val onBirthDate: (String) -> Unit = {},
-        val onShowMyLocation: (Boolean) -> Unit = {},
+        val onShowMyLocation: ((Boolean) -> Unit)? = null,
         val onSortByDistance: (Boolean) -> Unit = {},
         val onAppearance: (Appearance) -> Unit = {},
         val onReport: (message: String) -> Unit = {},
@@ -59,19 +61,19 @@ class SettingsActions(
  * @param isDebug shows buttons for testing, and hides deleting so that it is not tapped by accident
  */
 @Composable
-fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, actions: SettingsActions) {
+fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, actions: SettingsActions, onBack: () -> Unit) {
     val (account, appearance, accountDeletion) = state
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
     var isChoosingAppearance by rememberSaveable { mutableStateOf(false) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
     var isReporting by rememberSaveable { mutableStateOf(false) }
     var document by rememberSaveable { mutableStateOf<Document?>(null) }
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+    ScreenWithBack(stringResource(R.string.settings), onBack) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
             // Signing out works also before they are loaded
             if (account != null) Section(stringResource(R.string.settings_you)) {
                 Item(stringResource(R.string.settings_birth_date), account.birthDate) { isChoosingDate = true }
-                SwitchItem(stringResource(R.string.settings_show_location), stringResource(R.string.settings_show_location_details),
+                if (actions.onShowMyLocation != null) SwitchItem(stringResource(R.string.settings_show_location), stringResource(R.string.settings_show_location_details),
                         account.showMyLocation, actions.onShowMyLocation)
                 SwitchItem(stringResource(R.string.settings_sort), stringResource(R.string.settings_sort_details),
                         account.sortByDistance, actions.onSortByDistance)
@@ -94,7 +96,7 @@ fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, ac
             Text(stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(8.dp))
         }
-        if (accountDeletion?.status == Status.LOADING) Box(contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        if (accountDeletion?.status == Status.LOADING) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     }
     if (isChoosingDate && account != null) {
         BirthDateDialog(account.birthDate, onClose = { isChoosingDate = false }) {
@@ -184,5 +186,5 @@ private fun Texts(title: String, details: String?, color: Color) {
 @Preview
 @Composable
 private fun SettingsPreview() = PinderTheme {
-    SettingsScreen(SettingsUiState(AccountSettings("14/05/1997", true, false)), "1.7", false, SettingsActions())
+    SettingsScreen(SettingsUiState(AccountSettings("14/05/1997", true, false)), "1.7", false, SettingsActions(), {})
 }

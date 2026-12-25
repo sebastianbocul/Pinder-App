@@ -6,31 +6,41 @@ import com.pinder.app.common.Resource
 import com.pinder.app.common.Resource.Status
 import com.pinder.app.common.whileShown
 import com.pinder.app.notifications.NotificationsRepository
+import com.pinder.app.tags.PREFERENCES_TAG
+import com.pinder.app.tags.Preferences
+import com.pinder.app.tags.TagsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
  * @param cards people to show, from the first one: those who like me, then others
+ * @param preferences whom I am looking for, or null until they are loaded
  * @param newMatch somebody who has just become my match, until [CardsViewModel.closeNewMatch]
  */
-data class CardsUiState(val status: Status = Status.LOADING, val cards: List<Card> = emptyList(), val newMatch: Card? = null)
+data class CardsUiState(val status: Status = Status.LOADING, val cards: List<Card> = emptyList(),
+                        val preferences: Preferences? = null, val newMatch: Card? = null)
 
 @HiltViewModel
 class CardsViewModel @Inject constructor(
         private val cardsRepository: CardsRepository,
         private val likesRepository: LikesRepository,
+        private val tagsRepository: TagsRepository,
         notificationsRepository: NotificationsRepository) : ViewModel() {
     /** People whose cards were swiped. The repository keeps them until the next search. */
     private val answered = MutableStateFlow(emptySet<String>())
     private val newMatch = MutableStateFlow<Card?>(null)
+    private val preferences = tagsRepository.allTags.map { tags ->
+        tags?.run { data?.find { it.tagName == PREFERENCES_TAG }?.let(Preferences::from) ?: Preferences() }
+    }
 
-    val uiState: StateFlow<CardsUiState> = combine(cardsRepository.foundCards, answered, cardsRepository.nearestFirst, newMatch) { found, answered, nearestFirst, match ->
-        createState(found ?: Resource.loading(null), answered, nearestFirst).copy(newMatch = match)
+    val uiState: StateFlow<CardsUiState> = combine(cardsRepository.foundCards, answered, cardsRepository.nearestFirst, preferences, newMatch) { found, answered, nearestFirst, preferences, match ->
+        createState(found ?: Resource.loading(null), answered, nearestFirst).copy(preferences = preferences, newMatch = match)
     }.stateIn(viewModelScope, whileShown, CardsUiState())
 
     init {
@@ -62,8 +72,14 @@ class CardsViewModel @Inject constructor(
         newMatch.value = null
     }
 
-    fun findPeople() {
-        viewModelScope.launch { cardsRepository.search() }
+    /** @param again looks for new people also when my preferences are the same */
+    fun findPeople(again: Boolean = false) {
+        viewModelScope.launch { cardsRepository.search(again) }
+    }
+
+    fun savePreferences(preferences: Preferences) {
+        tagsRepository.addTag(preferences.toTag())
+        findPeople()
     }
 
     fun like(card: Card) = likesRepository.like(card)

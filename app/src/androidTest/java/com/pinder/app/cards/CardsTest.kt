@@ -1,10 +1,8 @@
 package com.pinder.app.cards
 
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import com.pinder.app.DeviceTest
@@ -22,14 +20,14 @@ class CardsTest : DeviceTest() {
         see(card("Adam"))
         see("Likes you", substring = true)
         tapIcon("Like")
-        see("It's a match!")
+        see("It goes both ways!")
         see("You and Adam like each other.")
         waitForData("Users/$adam/connections/yes/$myId", true)
         val match = LocalFirebase.read("Users/$myId/connections/matches/$adam") as JSONObject
         assertEquals("both have the same chat", match.toString(), LocalFirebase.read("Users/$adam/connections/matches/$myId").toString())
 
         tap("Write a message")
-        see("You and Adam are a match.\nSay hi!")
+        see("You and Adam like each other.\nSay hi!")
         see(hasSetTextAction())
         write("Message", "Hi Adam!")
         tapIcon("Send")
@@ -50,7 +48,7 @@ class CardsTest : DeviceTest() {
 
         // With a finger instead of the button
         see(card("Marek")).performTouchInput { swipeRight() }
-        see("Change tags")
+        see("Look again")
         waitForData("Users/$marek/connections/yes/$myId", true)
         assertFalse("nobody liked me back", LocalFirebase.exists("Users/$myId/connections/matches"))
     }
@@ -61,23 +59,34 @@ class CardsTest : DeviceTest() {
         openApp()
         tap(card("Marek"))
         see("Marek likes long walks")
-        see("#$TAG")
         tapIcon("Like")
-        see("Change tags")
+        see("Look again")
         waitForData("Users/$marek/connections/yes/$myId", true)
     }
 
     @Test
-    fun nobodyNearby_leadsToTags_andANewTagFindsPeople() {
-        addPerson("Marek", tags = listOf("uitest2"))
+    fun changedPreferences_findOtherPeople() {
+        addPerson("Marek")
+        addPerson("Ewa", sex = "Female")
         openApp()
-        tap("Change tags")
-        see(hasText("Tags") and isSelectable()).assertIsSelected()
-        tapIcon("Add tag")
-        write("Name", "uitest2")
+        see(hasText(", $AGE", substring = true) and hasClickAction())
+        tapIcon("Whom are you looking for?")
+        tapInDialog("Female")
         tapInDialog("Save")
-        see("#uitest2")
-        openTab("Home")
+        see(card("Ewa"))
+        waitForData("Users/$myId/tags/default/gender", "Female")
+        waitForData("Users/$myId/tags/default/minAge", AGE)
+        tapIcon("Dislike")
+        // Marek does not fit
+        see("Look again")
+    }
+
+    @Test
+    fun afterTheLastCard_newPeopleCanBeFound() {
+        openApp()
+        see("Look again")
+        addPerson("Marek")
+        tap("Look again")
         see(card("Marek"))
     }
 

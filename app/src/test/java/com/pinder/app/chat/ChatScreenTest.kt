@@ -118,10 +118,10 @@ class ChatScreenTest {
     @Test
     fun newChat_encouragesToWrite_untilTheFirstMessage() {
         show()
-        compose.onNodeWithText("You and Adam are a match", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("You and Adam like each other", substring = true).assertIsDisplayed()
 
         messages = listOf(theirs("Hello"))
-        compose.onNodeWithText("You and Adam are a match", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("You and Adam like each other", substring = true).assertDoesNotExist()
     }
 
     @Test

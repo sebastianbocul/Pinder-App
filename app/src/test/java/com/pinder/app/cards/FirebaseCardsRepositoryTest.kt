@@ -41,6 +41,29 @@ class FirebaseCardsRepositoryTest {
     }
 
     @Test
+    fun withOneTagInUse_othersAreIgnored() {
+        person("adam")
+        person("ewa", "Female")
+        for (id in listOf("me", "ewa")) firebase.set("Users/$id/tags/default", firebase.get("Users/me/tags/date"))
+        val cards = FirebaseCardsRepository(firebase.auth, firebase.database, location, phone.preferences, onlyTag = "default")
+        runBlocking { cards.search() }
+        assertEquals(listOf("ewa"), cards.foundCards.value?.data.orEmpty().map { it.userId })
+        // It only holds the preferences, so it is not shown
+        assertEquals("", cards.foundCards.value?.data!!.single().tags)
+    }
+
+    @Test
+    fun repeatedSearch_findsNewPeople_onlyWhenItIsAskedFor() {
+        person("adam")
+        search()
+        person("ewa", "Female")
+        search()
+        assertEquals(listOf("adam"), shown)
+        runBlocking { cards.search(again = true) }
+        assertEquals(listOf("adam", "ewa"), shown)
+    }
+
+    @Test
     fun peopleOutOfRange_areNotShown() {
         person("adam", latitude = 53.0)
         person("ewa", latitude = 53.3)

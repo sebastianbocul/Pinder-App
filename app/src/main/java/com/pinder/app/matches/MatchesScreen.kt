@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -41,11 +42,15 @@ import com.pinder.app.ui.Avatar
 import com.pinder.app.ui.PinderTheme
 
 /**
+ * People nobody has written to yet, and under them conversations.
+ *
  * @param state null while matches are loading
- * @param onChooseTag gets null when all matches should be shown
+ * @param onChooseTag gets null when all matches should be shown. Without it tags are hidden
+ * @param onOpenMap without it there is no button of the map
  */
 @Composable
-fun MatchesScreen(state: MatchesUiState?, onChooseTag: (String?) -> Unit, onOpenChat: (MatchesObject) -> Unit, onOpenMap: () -> Unit) {
+fun MatchesScreen(state: MatchesUiState?, onOpenChat: (MatchesObject) -> Unit,
+                  onChooseTag: ((String?) -> Unit)? = null, onOpenMap: (() -> Unit)? = null) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column {
             Header(onOpenMap)
@@ -55,9 +60,12 @@ fun MatchesScreen(state: MatchesUiState?, onChooseTag: (String?) -> Unit, onOpen
                     Text(stringResource(R.string.matches_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 }
                 else -> {
-                    if (state.tags.isNotEmpty()) Tags(state.tags, state.chosenTag, onChooseTag)
+                    if (onChooseTag != null && state.tags.isNotEmpty()) Tags(state.tags, state.chosenTag, onChooseTag)
+                    val (new, conversations) = state.matches.partition { it.lastMessage == null }
                     LazyColumn(contentPadding = PaddingValues(vertical = 4.dp)) {
-                        items(state.matches, key = { it.userId }) { Match(it, onClick = { onOpenChat(it) }, Modifier.animateItem()) }
+                        if (new.isNotEmpty()) item(key = "new") { NewMatches(new, onOpenChat) }
+                        if (conversations.isNotEmpty()) item(key = "conversations") { Subtitle(stringResource(R.string.matches_messages)) }
+                        items(conversations, key = { it.userId }) { Conversation(it, onClick = { onOpenChat(it) }, Modifier.animateItem()) }
                     }
                 }
             }
@@ -66,10 +74,10 @@ fun MatchesScreen(state: MatchesUiState?, onChooseTag: (String?) -> Unit, onOpen
 }
 
 @Composable
-private fun Header(onOpenMap: () -> Unit) =
+private fun Header(onOpenMap: (() -> Unit)?) =
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
             Text(stringResource(R.string.matches), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-            IconButton(onClick = onOpenMap) {
+            if (onOpenMap != null) IconButton(onClick = onOpenMap) {
                 Icon(painterResource(R.drawable.ic_place_black_24dp), stringResource(R.string.matches_map), tint = MaterialTheme.colorScheme.primary)
             }
         }
@@ -86,9 +94,27 @@ private fun Tag(text: String, isChosen: Boolean, onClick: () -> Unit) =
         FilterChip(selected = isChosen, onClick = onClick, label = { Text(text) }, shape = CircleShape)
 
 @Composable
-private fun Match(match: MatchesObject, onClick: () -> Unit, modifier: Modifier) {
+private fun Subtitle(text: String) =
+        Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
+
+@Composable
+private fun NewMatches(matches: List<MatchesObject>, onOpenChat: (MatchesObject) -> Unit) = Column {
+    Subtitle(stringResource(R.string.matches_new))
+    LazyRow(contentPadding = PaddingValues(horizontal = 8.dp)) {
+        items(matches, key = { it.userId }) { match ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.width(88.dp).clip(MaterialTheme.shapes.medium).clickable { onOpenChat(match) }.padding(8.dp)) {
+                Avatar(match.profileImageUrl, 68.dp)
+                Text(match.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Conversation(match: MatchesObject, onClick: () -> Unit, modifier: Modifier) {
     val isUnanswered = !match.isCreatedByMe
-    val message = match.lastMessage
+    val message = match.lastMessage.orEmpty()
     Row(verticalAlignment = Alignment.CenterVertically,
             modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Avatar(match.profileImageUrl, 56.dp)
@@ -97,11 +123,7 @@ private fun Match(match: MatchesObject, onClick: () -> Unit, modifier: Modifier)
             Text(match.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     fontWeight = if (isUnanswered) FontWeight.Bold else FontWeight.Normal)
             Text(
-                    when {
-                        message == null -> stringResource(R.string.matches_no_messages)
-                        match.isCreatedByMe -> stringResource(R.string.matches_my_message, message)
-                        else -> message
-                    },
+                    if (match.isCreatedByMe) stringResource(R.string.matches_my_message, message) else message,
                     style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = if (isUnanswered) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (isUnanswered) FontWeight.Bold else FontWeight.Normal)
@@ -124,5 +146,5 @@ private fun MatchesPreview() = PinderTheme {
     MatchesScreen(MatchesUiState(listOf("bike", "music"), "bike", listOf(
             MatchesObject("1", "Adam", "default", "Saturday at 8?", false, "3", listOf("bike")),
             MatchesObject("2", "Ewa", "default", "See you!", true, "2", listOf("bike")),
-            MatchesObject("3", "Ola", "default", null, false, "1", listOf("bike", "music")))), {}, {}, {})
+            MatchesObject("3", "Ola", "default", null, false, "1", listOf("bike", "music")))), {})
 }

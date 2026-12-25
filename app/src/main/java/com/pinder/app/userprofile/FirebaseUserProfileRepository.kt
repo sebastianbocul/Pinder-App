@@ -6,6 +6,7 @@ import com.google.firebase.database.DatabaseReference
 import com.pinder.app.common.readOnce
 import com.pinder.app.common.text
 import com.pinder.app.location.CalculateDistance
+import com.pinder.app.tags.PREFERENCES_TAG
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -37,7 +38,7 @@ class FirebaseUserProfileRepository(private val databaseReference: DatabaseRefer
                         description = text(user + "description"),
                         distance = distance(number(me + "location/latitude"), number(me + "location/longitude"),
                                 number(user + "location/latitude"), number(user + "location/longitude")),
-                        tags = children(tags).mapNotNull { it.key },
+                        tags = children(tags).mapNotNull { it.key } - PREFERENCES_TAG,
                         images = children(user + "images").map { it.text("uri").orEmpty() })
             }
         }

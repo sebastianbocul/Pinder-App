@@ -3,35 +3,37 @@ package com.pinder.app.matches
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelectable
 import com.pinder.app.DeviceTest
 import com.pinder.app.LocalFirebase
+import org.junit.Ignore
 import org.junit.Test
 
 class MatchesTest : DeviceTest() {
     @Test
-    fun matches_showLastMessages_andAreFilteredByTag() {
+    fun matches_showLastMessages() {
         addMatch("Adam", listOf("uitest-coffee"), false to "Coffee on Saturday?")
         addMatch("Tomek", listOf("uitest-chess"), false to "Hello", true to "Chess?")
         addMatch("Marek")
         openApp()
-        openTab("Chat")
+        openTab("Matches")
         see(match("Adam", "Coffee on Saturday?"))
         see(match("Tomek", "You: Chess?"))
-        see(match("Marek", "New match. Say hi!"))
+        see("New, say hi!")
+        see("Marek")
 
-        tap(hasText("#uitest-coffee") and isSelectable())
-        doNotSee("Tomek")
-        see(match("Adam", "Coffee on Saturday?"))
-        tap(hasText("All") and isSelectable())
-        see(match("Tomek", "You: Chess?"))
+        // Tags are switched off
+        // tap(hasText("#uitest-coffee") and isSelectable())
+        // doNotSee("Tomek")
+        // see(match("Adam", "Coffee on Saturday?"))
+        // tap(hasText("All") and isSelectable())
+        // see(match("Tomek", "You: Chess?"))
     }
 
     @Test
     fun chat_sendsAndReceivesMessages() {
         val adam = addMatch("Adam", messages = arrayOf(false to "Coffee on Saturday?"))
         openApp()
-        openTab("Chat")
+        openTab("Matches")
         tap("Adam")
         see("Coffee on Saturday?")
         see(hasContentDescription("Send")).assertIsNotEnabled()
@@ -50,7 +52,7 @@ class MatchesTest : DeviceTest() {
     fun matchCanBeReportedAndRemoved() {
         val adam = addMatch("Adam", messages = arrayOf(false to "Coffee on Saturday?"))
         openApp()
-        openTab("Chat")
+        openTab("Matches")
         tap("Adam")
         tap("Adam")
         see("Adam likes long walks")
@@ -73,7 +75,7 @@ class MatchesTest : DeviceTest() {
     fun somebodyWhoUnmatchedMe_cannotGetMessages() {
         val adam = addMatch("Adam", messages = arrayOf(false to "Coffee on Saturday?"))
         openApp()
-        openTab("Chat")
+        openTab("Matches")
         tap("Adam")
         see("Coffee on Saturday?")
         LocalFirebase.update(mapOf(
@@ -82,11 +84,12 @@ class MatchesTest : DeviceTest() {
         see("You are not a match any more, so you cannot send messages here.")
     }
 
+    @Ignore("The map is switched off")
     @Test
     fun map_opensAndCloses() {
         addMatch("Adam")
         openApp()
-        openTab("Chat")
+        openTab("Matches")
         see("Adam")
         tapIcon("Map of matches")
         // People on it are drawn by Google Maps, which Compose tests cannot see

@@ -21,6 +21,12 @@ sealed interface Route : NavKey {
     @Serializable
     data class Main(val firstTab: Tab) : Route
 
+    @Serializable
+    data object EditProfile : Route
+
+    @Serializable
+    data object Settings : Route
+
     /** @param isOnCard whether the person waits for my answer */
     @Serializable
     data class Profile(val userId: String, val isOnCard: Boolean) : Route

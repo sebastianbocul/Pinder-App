@@ -122,7 +122,8 @@ class ProfileScreenTest {
             ProfileScreen(text, photos, isPhotoSent,
                     PhotoActions(onAdd = { events += "add" }, onDelete = { events += "delete $it" }, onMakeMain = { events += "main $it" }),
                     onEditName = { text = text!!.copy(name = it) },
-                    onEditDescription = { text = text!!.copy(description = it) })
+                    onEditDescription = { text = text!!.copy(description = it) },
+                    onBack = { events += "back" })
         }
     }
 }

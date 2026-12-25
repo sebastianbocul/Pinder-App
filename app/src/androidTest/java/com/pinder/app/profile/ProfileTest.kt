@@ -10,15 +10,16 @@ import org.junit.Test
 
 class ProfileTest : DeviceTest() {
     @Test
-    fun text_isSavedAfterChoosingAnotherTab() {
+    fun text_isSavedAfterGoingBack_andMyTabShowsIt() {
         openApp()
-        openTab("Profile")
+        openProfile()
         replace("Your name", "Ola", "Aleksandra")
         replace("About you", "Always late for the bus", "Bought a bike")
-        openTab("Home")
+        tapIcon("Back")
         waitForData("Users/$myId/name", "Aleksandra")
         waitForData("Users/$myId/description", "Bought a bike")
-        openTab("Profile")
+        see("Aleksandra, $AGE")
+        tap("Edit profile")
         see("Aleksandra")
         see("Bought a bike")
     }
@@ -26,7 +27,7 @@ class ProfileTest : DeviceTest() {
     @Test
     fun text_isSavedWhenTheAppIsHidden() {
         val app = openApp()
-        openTab("Profile")
+        openProfile()
         replace("About you", "Always late for the bus", "Bought a bike")
         app.moveToState(Lifecycle.State.CREATED)
         waitForData("Users/$myId/description", "Bought a bike")
@@ -36,15 +37,20 @@ class ProfileTest : DeviceTest() {
     @Test
     fun emptyName_isNotSaved() {
         openApp()
-        openTab("Profile")
+        openProfile()
         replace("Your name", "Ola", "")
         see("Write a name, or the old one will come back")
         replace("About you", "Always late for the bus", "Bought a bike")
-        openTab("Home")
+        tapIcon("Back")
         waitForData("Users/$myId/description", "Bought a bike")
         waitForData("Users/$myId/name", "Ola")
-        openTab("Profile")
+        tap("Edit profile")
         see("Ola")
+    }
+
+    private fun openProfile() {
+        openTab("Profile")
+        tap("Edit profile")
     }
 
     private fun replace(field: String, old: String, new: String) {

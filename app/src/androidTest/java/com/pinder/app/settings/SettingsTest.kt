@@ -33,19 +33,15 @@ class SettingsTest : DeviceTest() {
     @Test
     fun switchesAndBirthDate_areSaved() {
         openApp()
-        openTab("Settings")
-        val map = hasText("Show me on the map") and isToggleable()
+        openTab("Profile")
+        tap("Settings")
         val nearest = hasText("Nearest people first") and isToggleable()
-        see(map).assertIsOn()
         see(nearest).assertIsOff()
-        tap(map)
         tap(nearest)
-        see(map).assertIsOff()
         see(nearest).assertIsOn()
-        waitForData("Users/$myId/showMyLocation", false)
         waitForData("Users/$myId/sortByDistance", true)
 
-        tap(hasText("Date of birth") and hasText("14/05/1995"))
+        tap(hasText("Date of birth") and hasText(BIRTH_DATE))
         see(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement("02031990")
         tapInDialog("Save")
         see(hasText("Date of birth") and hasText("03/02/1990"))
@@ -55,7 +51,8 @@ class SettingsTest : DeviceTest() {
     @Test
     fun appearance_changesAtOnce() {
         openApp()
-        openTab("Settings")
+        openTab("Profile")
+        tap("Settings")
         for ((name, night) in listOf("Dark" to Configuration.UI_MODE_NIGHT_YES, "Light" to Configuration.UI_MODE_NIGHT_NO)) {
             tap(hasText("Appearance"))
             tapInDialog(name)
@@ -67,7 +64,8 @@ class SettingsTest : DeviceTest() {
     @Test
     fun ideaIsSent_andDocumentsOpen() {
         openApp()
-        openTab("Settings")
+        openTab("Profile")
+        tap("Settings")
         tap("Report a bug or an idea")
         write("What should be better?", "Only a test")
         tapInDialog("Send")

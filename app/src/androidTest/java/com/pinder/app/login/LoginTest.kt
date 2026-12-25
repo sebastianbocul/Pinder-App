@@ -29,10 +29,11 @@ class LoginTest : DeviceTest() {
         write("Email", myEmail)
         write("Password", password)
         tap("Sign in")
-        see("Home")
+        see("Discover")
         assertEquals(myId, me?.uid)
 
-        openTab("Settings")
+        openTab("Profile")
+        tap("Settings")
         see("Sign out").performScrollTo()
         tap("Sign out")
         see("Continue with email")
@@ -50,14 +51,14 @@ class LoginTest : DeviceTest() {
 
         see(hasText("Password") and hasSetTextAction()).performTextReplacement(password)
         tap("Sign in")
-        see("Home")
+        see("Discover")
     }
 
     @Test
     fun signedInBefore_goesStraightToTheApp() {
         openApp().close()
         open()
-        see("Home")
+        see("Discover")
     }
 
     @Test
@@ -83,7 +84,7 @@ class LoginTest : DeviceTest() {
 
         see(hasText("Repeat password") and hasSetTextAction()).performScrollTo().performTextReplacement(password)
         tapLower("Register")
-        see("Home")
+        see("Discover")
         val id = LocalFirebase.findAccount(email)
         assertNotNull(id)
         waitForData("Users/$id/name", "Nowa")
