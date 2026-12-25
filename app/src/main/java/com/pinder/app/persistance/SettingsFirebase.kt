@@ -13,26 +13,25 @@ import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.storage.FirebaseStorage
-import com.pinder.app.models.SettingInfoObject
 import com.pinder.app.util.ApproximateLocation
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
 
 class SettingsFirebase {
-    /** What the database contains, to save only what was changed. */
-    private val saved = SettingInfoObject()
     private val dateLD = MutableLiveData<Resource<String>>()
     private val showMyLocationLD = MutableLiveData<Resource<Boolean>>()
     private val sortByDistanceLD = MutableLiveData<Resource<Boolean>>()
-    private val logoutLD = MutableLiveData<Resource<Int>>()
+    private val accountDeletionLD = MutableLiveData<Resource<Boolean>?>()
     private val database get() = FirebaseDatabase.getInstance().reference
     private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
 
     val date: LiveData<Resource<String>> get() = dateLD
     val showMyLocation: LiveData<Resource<Boolean>> get() = showMyLocationLD
     val sortByDistance: LiveData<Resource<Boolean>> get() = sortByDistanceLD
-    val logoutLiveData: LiveData<Resource<Int>> get() = logoutLD
+
+    /** Loading while the account is being deleted, success when it is gone. Null when nothing happens. */
+    val accountDeletion: LiveData<Resource<Boolean>?> get() = accountDeletionLD
 
     init {
         loadSettings()
@@ -47,45 +46,21 @@ class SettingsFirebase {
                 userReference.child(key).setValue(default)
                 default.toString()
             }
-            saved.date = read("dateOfBirth", "01/01/2000")
-            saved.showMyLocation = read("showMyLocation", false).toBoolean()
-            saved.sortByDistance = read("sortByDistance", false).toBoolean()
-            dateLD.postValue(Resource.success(saved.date))
-            showMyLocationLD.postValue(Resource.success(saved.showMyLocation))
-            sortByDistanceLD.postValue(Resource.success(saved.sortByDistance))
+            dateLD.postValue(Resource.success(read("dateOfBirth", "01/01/2000")))
+            showMyLocationLD.postValue(Resource.success(read("showMyLocation", false).toBoolean()))
+            sortByDistanceLD.postValue(Resource.success(read("sortByDistance", false).toBoolean()))
         }
     }
 
-    fun setDate(date: String) {
-        dateLD.value = Resource.success(date)
-    }
+    fun setDate(date: String) = save("dateOfBirth", date, dateLD)
 
-    fun setSortByDistance(sort: Boolean) = sortByDistanceLD.postValue(Resource.success(sort))
+    fun setSortByDistance(sort: Boolean) = save("sortByDistance", sort, sortByDistanceLD)
 
-    fun setShowMyLocation(show: Boolean) = showMyLocationLD.postValue(Resource.success(show))
+    fun setShowMyLocation(show: Boolean) = save("showMyLocation", show, showMyLocationLD)
 
-    /** Saves changed settings. The flag is passed on to logoutLiveData. */
-    fun updateMyDb(dateValid: Boolean, logoutFlag: Int) {
-        val userReference = database.child("Users").child(currentUserId)
-        val showMyLocation = showMyLocationLD.value?.data
-        if (showMyLocation != null && showMyLocation != saved.showMyLocation) {
-            userReference.child("showMyLocation").setValue(showMyLocation)
-            saved.showMyLocation = showMyLocation
-        }
-        val sortByDistance = sortByDistanceLD.value?.data
-        if (sortByDistance != null && sortByDistance != saved.sortByDistance) {
-            userReference.child("sortByDistance").setValue(sortByDistance)
-            saved.sortByDistance = sortByDistance
-        }
-        val date = dateLD.value?.data
-        if (!dateValid) {
-            // An unfinished date is not saved, but must not stop the user from signing out
-            dateLD.value = Resource.success(saved.date)
-        } else if (date != null && date != saved.date) {
-            userReference.child("dateOfBirth").setValue(date)
-            saved.date = date
-        }
-        logoutLD.postValue(Resource.success(logoutFlag))
+    private fun <T> save(key: String, value: T, shown: MutableLiveData<Resource<T>>) {
+        shown.value = Resource.success(value)
+        database.child("Users").child(currentUserId).child(key).setValue(value)
     }
 
     /**
@@ -93,7 +68,7 @@ class SettingsFirebase {
      * to the data any more, so the order matters.
      */
     fun deleteAccount() {
-        logoutLD.value = Resource.loading(0)
+        accountDeletionLD.value = Resource.loading(null)
         val user = FirebaseAuth.getInstance().currentUser!!
         user.getIdToken(true)
                 .onSuccessTask { token ->
@@ -105,12 +80,12 @@ class SettingsFirebase {
                 }
                 .onSuccessTask { deleteDatabaseData(user.uid) }
                 .onSuccessTask { user.delete() }
-                .addOnSuccessListener { logoutLD.value = Resource.success(1) }
+                .addOnSuccessListener { accountDeletionLD.value = Resource.success(true) }
                 .addOnFailureListener {
                     Log.e(TAG, "deleteAccount: ", it)
-                    logoutLD.value = Resource.error(
+                    accountDeletionLD.value = Resource.error(
                             if (it is FirebaseAuthRecentLoginRequiredException) "Due to safety reasons please re-login and try again"
-                            else "Account could not be deleted. Check your internet connection and try again", 0)
+                            else "Account could not be deleted. Check your internet connection and try again", null)
                 }
     }
 
@@ -144,6 +119,10 @@ class SettingsFirebase {
             }
             database.updateChildren(updates)
         }
+    }
+
+    fun closeAccountDeletionError() {
+        accountDeletionLD.value = null
     }
 
     fun signOut() = FirebaseAuth.getInstance().signOut()

@@ -8,9 +8,7 @@ class SettingsRepository(private val settingsFirebase: SettingsFirebase) {
     val date: LiveData<Resource<String>> get() = settingsFirebase.date
     val sortByDistance: LiveData<Resource<Boolean>> get() = settingsFirebase.sortByDistance
     val showMyLocation: LiveData<Resource<Boolean>> get() = settingsFirebase.showMyLocation
-    val logoutLiveData: LiveData<Resource<Int>> get() = settingsFirebase.logoutLiveData
-
-    fun updateMyDb(dateValid: Boolean, logoutFlag: Int) = settingsFirebase.updateMyDb(dateValid, logoutFlag)
+    val accountDeletion: LiveData<Resource<Boolean>?> get() = settingsFirebase.accountDeletion
 
     fun setDate(date: String) = settingsFirebase.setDate(date)
 
@@ -19,6 +17,8 @@ class SettingsRepository(private val settingsFirebase: SettingsFirebase) {
     fun setShowMyLocation(show: Boolean) = settingsFirebase.setShowMyLocation(show)
 
     fun deleteAccount() = settingsFirebase.deleteAccount()
+
+    fun closeAccountDeletionError() = settingsFirebase.closeAccountDeletionError()
 
     fun restartMatches() = settingsFirebase.restartMatches()
 

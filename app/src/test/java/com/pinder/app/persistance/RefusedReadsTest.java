@@ -53,7 +53,6 @@ class RefusedReadsTest {
         SettingsFirebase settings = new SettingsFirebase();
 
         assertNull(settings.getDate().getValue());
-        settings.updateMyDb(true, 0);
     }
 
     @Test
