@@ -1,6 +1,5 @@
 package com.pinder.app.login
 
-import android.app.Application
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
@@ -10,7 +9,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.facebook.appevents.AppEventsLogger
 import com.facebook.login.LoginManager
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.PhoneAuthProvider
@@ -28,9 +26,10 @@ fun LoginRoute(onSignedIn: () -> Unit, onRegister: (withEmail: Boolean) -> Unit,
         viewModel.checkProfile()
         onStopOrDispose {}
     }
-    LaunchedEffect(state.isCheckingProfile) {
-        if (!state.isCheckingProfile) AppEventsLogger.activateApp(activity.applicationContext as Application)
-    }
+    // Told Facebook about each start of the app
+    // LaunchedEffect(state.isCheckingProfile) {
+    //     if (!state.isCheckingProfile) AppEventsLogger.activateApp(activity.applicationContext as Application)
+    // }
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
         Toast.makeText(activity, error.message, Toast.LENGTH_LONG).show()
