@@ -105,9 +105,15 @@
     <string name="login_too_many_codes">Too many attempts. Please try again later</string>
     <string name="registration">New profile</string>
     <string name="registration_name">Name</string>
+    <string name="registration_gender">I am</string>
     <string name="registration_repeat_password">Repeat password</string>
     <string name="registration_done">Your profile is ready</string>
     <string name="registration_register">Register</string>
+    <string name="first_photo_title">Add your photo</string>
+    <string name="first_photo_reason">People like to see who writes to them. You can add more photos later, in your profile.</string>
+    <string name="first_photo_added">Looking good! You can add more photos later, in your profile.</string>
+    <string name="first_photo_choose">Choose a photo</string>
+    <string name="first_photo_continue">Continue</string>
     <string name="location_title">Location</string>
     <string name="location_reason">Pinder looks for people near you, so it needs your approximate location.</string>
     <string name="location_allow">Allow</string>

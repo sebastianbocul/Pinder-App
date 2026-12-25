@@ -1,5 +1,6 @@
 package com.pinder.app.profile
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -16,21 +17,40 @@ import com.pinder.app.R
 
 @Composable
 fun ProfileRoute(onBack: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
-    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Also when the app goes to the background, which may be the last chance to save
     LifecycleResumeEffect(viewModel) { onPauseOrDispose { viewModel.saveText() } }
-    LaunchedEffect(state.message) {
-        val message = state.message ?: return@LaunchedEffect
-        Toast.makeText(context, describe(message), Toast.LENGTH_SHORT).show()
-        viewModel.messageShown()
-    }
-    val photoPicker = rememberLauncherForActivityResult(PickVisualMedia()) { photo -> if (photo != null) viewModel.addPhoto(photo) }
+    ShowMessage(state.message, viewModel::messageShown)
     val photoActions = PhotoActions(
-            onAdd = { photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+            onAdd = rememberPhotoPicker(viewModel::addPhoto),
             onDelete = viewModel::deletePhoto,
             onMakeMain = viewModel::makePhotoMain)
     ProfileScreen(state.text, state.photos, state.isPhotoSent, photoActions, viewModel::editName, viewModel::editDescription, onBack)
+}
+
+/** The first photo of somebody who has just registered. */
+@Composable
+fun FirstPhotoRoute(onDone: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ShowMessage(state.message, viewModel::messageShown)
+    FirstPhotoScreen(state.photos?.firstOrNull(), state.isPhotoSent, onChoose = rememberPhotoPicker(viewModel::addPhoto), onDone)
+}
+
+@Composable
+private fun ShowMessage(message: ProfileMessage?, onShown: () -> Unit) {
+    val context = LocalContext.current
+    LaunchedEffect(message) {
+        if (message == null) return@LaunchedEffect
+        Toast.makeText(context, describe(message), Toast.LENGTH_SHORT).show()
+        onShown()
+    }
+}
+
+/** Gives what opens the list of photos on the phone. */
+@Composable
+private fun rememberPhotoPicker(onChosen: (Uri) -> Unit): () -> Unit {
+    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { photo -> if (photo != null) onChosen(photo) }
+    return { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
 }
 
 @StringRes

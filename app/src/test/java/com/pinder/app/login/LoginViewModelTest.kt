@@ -99,7 +99,7 @@ class LoginViewModelTest {
     @Test
     fun registration_withEmail_createsAnAccount() {
         val viewModel = RegistrationViewModel(repository)
-        val ania = NewUser("Ania", "Female", "14/05/1997")
+        val ania = NewUser("Ania", "Female", "Male", "14/05/1997")
         viewModel.register(ania, NewAccount("ania@example.com", "secret"))
         verify(repository).register("ania@example.com", "secret", ania)
         assertEquals(RegistrationUiState("", isSending = true), viewModel.uiState.value)
@@ -119,7 +119,7 @@ class LoginViewModelTest {
         whenever(repository.getDisplayName()).thenReturn("Ania Nowak")
         val viewModel = RegistrationViewModel(repository)
         assertEquals("Ania", viewModel.uiState.value.suggestedName)
-        val ania = NewUser("Ania", "Female", "14/05/1997")
+        val ania = NewUser("Ania", "Female", "Male", "14/05/1997")
         viewModel.register(ania, null)
         verify(repository).createProfile(ania)
         viewModel.cancel()

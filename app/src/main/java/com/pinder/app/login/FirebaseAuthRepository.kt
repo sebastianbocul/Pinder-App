@@ -111,7 +111,7 @@ class FirebaseAuthRepository(private val auth: FirebaseAuth, private val databas
                     "minAge" to "18",
                     "maxAge" to "99",
                     "maxDistance" to "100000",
-                    "gender" to if (user.sex == "Male") "Female" else "Male")
+                    "gender" to user.lookingFor)
             return mapOf(
                     profile + "name" to user.name,
                     profile + "sex" to user.sex,
