@@ -13,13 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,12 +41,14 @@ import com.pinder.app.ui.DocumentDialog
 import com.pinder.app.ui.MessageDialog
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.ScreenWithBack
+import com.pinder.app.ui.look.LookPanel
 
 /** @param onShowMyLocation without it there is no switch for the map */
 class SettingsActions(
         val onBirthDate: (String) -> Unit = {},
         val onShowMyLocation: ((Boolean) -> Unit)? = null,
         val onSortByDistance: (Boolean) -> Unit = {},
+        val onOpenLooks: () -> Unit = {},
         val onAppearance: (Appearance) -> Unit = {},
         val onReport: (message: String) -> Unit = {},
         val onSignOut: () -> Unit = {},
@@ -62,7 +62,7 @@ class SettingsActions(
  */
 @Composable
 fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, actions: SettingsActions, onBack: () -> Unit) {
-    val (account, appearance, accountDeletion) = state
+    val (account, look, appearance, accountDeletion) = state
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
     var isChoosingAppearance by rememberSaveable { mutableStateOf(false) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
@@ -79,6 +79,7 @@ fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, ac
                         account.sortByDistance, actions.onSortByDistance)
             }
             Section(stringResource(R.string.settings_app)) {
+                Item(stringResource(R.string.settings_look), stringResource(look.title), onClick = actions.onOpenLooks)
                 Item(stringResource(R.string.settings_appearance), stringResource(appearance.title)) { isChoosingAppearance = true }
                 Item(stringResource(R.string.settings_report)) { isReporting = true }
                 Item(stringResource(R.string.settings_privacy)) { document = Document.PRIVACY }
@@ -159,7 +160,7 @@ private fun AppearanceDialog(current: Appearance, onClose: () -> Unit, onChoose:
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+    LookPanel(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
         Column(content = content)
     }
 }

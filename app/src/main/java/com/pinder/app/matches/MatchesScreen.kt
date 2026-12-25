@@ -1,6 +1,5 @@
 package com.pinder.app.matches
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,9 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -22,7 +19,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,9 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +33,10 @@ import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.ui.Avatar
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.look.LocalLook
+import com.pinder.app.ui.look.LookScreen
+import com.pinder.app.ui.look.LookTitle
+import com.pinder.app.ui.look.MatchList
 
 /**
  * People nobody has written to yet, and under them conversations.
@@ -51,7 +48,7 @@ import com.pinder.app.ui.PinderTheme
 @Composable
 fun MatchesScreen(state: MatchesUiState?, onOpenChat: (MatchesObject) -> Unit,
                   onChooseTag: ((String?) -> Unit)? = null, onOpenMap: (() -> Unit)? = null) {
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+    LookScreen {
         Column {
             Header(onOpenMap)
             when {
@@ -62,10 +59,15 @@ fun MatchesScreen(state: MatchesUiState?, onOpenChat: (MatchesObject) -> Unit,
                 else -> {
                     if (onChooseTag != null && state.tags.isNotEmpty()) Tags(state.tags, state.chosenTag, onChooseTag)
                     val (new, conversations) = state.matches.partition { it.lastMessage == null }
+                    val list = LocalLook.current.list
                     LazyColumn(contentPadding = PaddingValues(vertical = 4.dp)) {
                         if (new.isNotEmpty()) item(key = "new") { NewMatches(new, onOpenChat) }
                         if (conversations.isNotEmpty()) item(key = "conversations") { Subtitle(stringResource(R.string.matches_messages)) }
-                        items(conversations, key = { it.userId }) { Conversation(it, onClick = { onOpenChat(it) }, Modifier.animateItem()) }
+                        if (list == MatchList.TILES) {
+                            items(conversations.chunked(2), key = { it.first().userId }) { ConversationTiles(it, onOpenChat, Modifier.animateItem()) }
+                        } else {
+                            items(conversations, key = { it.userId }) { ConversationInLook(it, onClick = { onOpenChat(it) }, Modifier.animateItem()) }
+                        }
                     }
                 }
             }
@@ -76,7 +78,8 @@ fun MatchesScreen(state: MatchesUiState?, onOpenChat: (MatchesObject) -> Unit,
 @Composable
 private fun Header(onOpenMap: (() -> Unit)?) =
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
-            Text(stringResource(R.string.matches), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            LookTitle(stringResource(R.string.matches), Modifier.padding(vertical = 4.dp))
+            Spacer(Modifier.weight(1f))
             if (onOpenMap != null) IconButton(onClick = onOpenMap) {
                 Icon(painterResource(R.drawable.ic_place_black_24dp), stringResource(R.string.matches_map), tint = MaterialTheme.colorScheme.primary)
             }
@@ -107,31 +110,6 @@ private fun NewMatches(matches: List<MatchesObject>, onOpenChat: (MatchesObject)
                 Avatar(match.profileImageUrl, 68.dp)
                 Text(match.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        }
-    }
-}
-
-@Composable
-private fun Conversation(match: MatchesObject, onClick: () -> Unit, modifier: Modifier) {
-    val isUnanswered = !match.isCreatedByMe
-    val message = match.lastMessage.orEmpty()
-    Row(verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Avatar(match.profileImageUrl, 56.dp)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(match.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontWeight = if (isUnanswered) FontWeight.Bold else FontWeight.Normal)
-            Text(
-                    if (match.isCreatedByMe) stringResource(R.string.matches_my_message, message) else message,
-                    style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = if (isUnanswered) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (isUnanswered) FontWeight.Bold else FontWeight.Normal)
-        }
-        if (isUnanswered) {
-            Spacer(Modifier.width(12.dp))
-            val description = stringResource(R.string.matches_unanswered)
-            Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.secondary, CircleShape).semantics { contentDescription = description })
         }
     }
 }

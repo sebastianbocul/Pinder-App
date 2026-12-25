@@ -4,23 +4,18 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.pinder.app.R
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.look.LookNavigation
+import com.pinder.app.ui.look.LookScreen
+import com.pinder.app.ui.look.NavigationItem
 
 enum class Tab(@param:StringRes val title: Int, @param:DrawableRes val icon: Int) {
     CARDS(R.string.tab_cards, R.drawable.ic_discover),
@@ -34,17 +29,11 @@ enum class Tab(@param:StringRes val title: Int, @param:DrawableRes val icon: Int
 @Composable
 fun MainScreen(tab: Tab, onOpen: (Tab) -> Unit, /* ad: @Composable () -> Unit, */ content: @Composable (Tab) -> Unit) {
     val opened = rememberSaveableStateHolder()
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+    LookScreen {
         Column(Modifier.safeDrawingPadding()) {
             Box(Modifier.weight(1f)) { opened.SaveableStateProvider(tab) { content(tab) } }
             // ad()
-            NavigationBar(containerColor = MaterialTheme.colorScheme.background, windowInsets = WindowInsets(0)) {
-                for (item in Tab.entries) {
-                    NavigationBarItem(selected = item == tab, onClick = { onOpen(item) },
-                            icon = { Icon(painterResource(item.icon), null) },
-                            label = { Text(stringResource(item.title), maxLines = 1) })
-                }
-            }
+            LookNavigation(Tab.entries.map { NavigationItem(stringResource(it.title), it.icon, isChosen = it == tab, onChoose = { onOpen(it) }) })
         }
     }
 }

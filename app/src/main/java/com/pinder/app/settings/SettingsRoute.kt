@@ -15,7 +15,7 @@ import com.pinder.app.common.Resource.Status
 
 /** @param onSignedOut the whole app should start again */
 @Composable
-fun SettingsRoute(onSignedOut: () -> Unit, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(onSignedOut: () -> Unit, onOpenLooks: () -> Unit, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -37,6 +37,7 @@ fun SettingsRoute(onSignedOut: () -> Unit, onBack: () -> Unit, viewModel: Settin
             // The map is switched off, so nobody is shown on it
             // onShowMyLocation = viewModel::setShowMyLocation,
             onSortByDistance = viewModel::setSortByDistance,
+            onOpenLooks = onOpenLooks,
             onAppearance = viewModel::setAppearance,
             onReport = viewModel::report,
             onSignOut = ::signOut,

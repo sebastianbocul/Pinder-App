@@ -177,7 +177,7 @@ class SettingsScreenTest {
 
     private fun show(isDebug: Boolean = false) = compose.setContent {
         PinderTheme {
-            SettingsScreen(SettingsUiState(state, appearance, accountDeletion), "1.7", isDebug, SettingsActions(
+            SettingsScreen(SettingsUiState(state, appearance = appearance, accountDeletion = accountDeletion), "1.7", isDebug, SettingsActions(
                     onBirthDate = { events += "date $it" },
                     onShowMyLocation = {
                         events += "location $it"

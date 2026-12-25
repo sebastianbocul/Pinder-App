@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.topCenter
@@ -176,11 +177,11 @@ class CardsScreenTest {
     @Test
     fun newMatch_canBeWrittenToOrClosed() {
         compose.setContent {
-            PinderTheme { NewMatchScreen(card("Adam"), onWrite = { events += "write" }, onClose = { events += "close" }) }
+            PinderTheme { NewMatchScreen(card("Adam"), "default", onWrite = { events += "write" }, onClose = { events += "close" }) }
         }
         compose.onNodeWithText("You and Adam like each other.").assertIsDisplayed()
-        compose.onNodeWithText("Write a message").performClick()
-        compose.onNodeWithText("Keep looking").performClick()
+        compose.onNodeWithText("Write a message").performScrollTo().performClick()
+        compose.onNodeWithText("Keep looking").performScrollTo().performClick()
         assertEquals(listOf("write", "close"), events)
     }
 
