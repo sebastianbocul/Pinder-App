@@ -14,14 +14,6 @@
         <item name="windowNoTitle">true</item>
     </style>
     
-    <style name="AppTheme.PopMe">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowClipToOutline" tools:targetApi="lollipop">true</item>
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowBackground" > @android:color/transparent</item>"
-    </style>
-
     <style name="AppTheme.LoginTheme">
         <item name="android:windowAnimationStyle">@style/Replace</item>
         <item name="windowActionBar">false</item>

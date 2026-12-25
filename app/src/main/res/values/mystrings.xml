@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!--    mainfragment tags-->
-    <string name="loadingUsers"></string>
-    <string name="emptyTags">No users found :(\nClick here to add tags\n</string>
-    <string name="noMoreUsers">No users found :(\nClick here to add tags\n </string>
-
+    <string name="cards_empty">There is nobody new nearby.\nAdd more tags or a bigger distance to find more people.</string>
+    <string name="cards_open_tags">Change tags</string>
+    <string name="cards_error">People could not be loaded. Check your internet connection.</string>
+    <string name="cards_like">Like</string>
+    <string name="cards_dislike">Dislike</string>
+    <string name="cards_likes_you">Likes you</string>
+    <string name="cards_distance">%1$d km away</string>
+    <string name="new_match">It\'s a match!</string>
+    <string name="new_match_details">You and %1$s like each other.</string>
+    <string name="new_match_write">Write a message</string>
+    <string name="new_match_close">Keep looking</string>
     <string name="back">Back</string>
     <string name="matches">Matches</string>
     <string name="matches_map">Map of matches</string>

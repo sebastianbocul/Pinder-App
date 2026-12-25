@@ -30,8 +30,6 @@ public class LicencesDialog extends AppCompatDialogFragment {
         retrofitTextView.setText(Html.fromHtml(getString(R.string.retrofit_licence)));
         TextView glideTextView = view.findViewById(R.id.glideLicence);
         glideTextView.setText(Html.fromHtml(getString(R.string.glide_licence)));
-        TextView swipecardsTextView = view.findViewById(R.id.swipecardsLicence);
-        swipecardsTextView.setText(Html.fromHtml(getString(R.string.swipecards_licence)));
         TextView circleImageTextView = view.findViewById(R.id.circleImageViewLicecne);
         circleImageTextView.setText(Html.fromHtml(getString(R.string.circleimageview_licence)));
         TextView crystalrangeseekerTextView = view.findViewById(R.id.crystalrange_licence);

@@ -1,131 +1,127 @@
 package com.pinder.app.viewmodels;
 
+import androidx.lifecycle.MutableLiveData;
+
 import com.pinder.app.InstantExecutorExtension;
-import com.pinder.app.LiveDataTestUtil;
 import com.pinder.app.models.Card;
 import com.pinder.app.repository.MainRepository;
+import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(InstantExecutorExtension.class)
-public class MainViewModelTest {
-    //system under test
-    private MainViewModel mainViewModel;
+class MainViewModelTest {
+    private final MutableLiveData<Resource<ArrayList<Card>>> found = new MutableLiveData<>();
+    private final MutableLiveData<Event<Card>> matches = new MutableLiveData<>();
+    private final MainRepository repository = mock(MainRepository.class);
+    private final Card near = card("near", 1, false);
+    private final Card far = card("far", 50, false);
+    private final Card fan = card("fan", 90, true);
+    private MainViewModel viewModel;
 
     @BeforeEach
-    public void init() {
-        mainViewModel = new MainViewModel(mock(MainRepository.class));
-    }
-
-    HashMap<String, Boolean> tagsMap = new HashMap<String, Boolean>(){
-        {
-            put("default", true);
-            put("date", true);
-        }
-    };
-    ArrayList<String> urls = new ArrayList<>(Arrays.asList("url:saddaasd","url2:sdajdajs"));
-    Card card1 = new Card("userId1","Ola","url:dsdsadsdsa",urls,"Female","02/04-2000","#default #date",tagsMap,100,"location",true,"mydescription");
-    Card card2 = new Card("userId2","Ala","url:dsdsadsdsa",urls,"Female","02/04-2000","#default #date",tagsMap,100,"location",true,"mydescription");
-    Card card3 = new Card("userId3","Mola","url:dsdsadsdsa",urls,"Female","02/04-2000","#default #date",tagsMap,100,"location",true,"mydescription");
-
-    @Test
-    void removeFirstObjectInAdapter_returnTrue() throws Exception {
-        //Arrange
-        LiveDataTestUtil<ArrayList<Card>> liveDataTestUtil = new LiveDataTestUtil<>();
-        ArrayList<Card> cardsArray = new ArrayList<>();
-        ArrayList<Card> cards = new ArrayList<>();
-        cardsArray.addAll(Arrays.asList(card1,card2,card3));
-        cards.addAll(cardsArray);
-        cards.remove(0);
-        //Act
-        mainViewModel.mediatorLiveData.setValue(Resource.success(cardsArray));
-        mainViewModel.removeFirstObjectInAdapter();
-        cardsArray=mainViewModel.mediatorLiveData.getValue().data;
-        //Assert
-        Assertions.assertTrue(cards.equals(cardsArray));
-        System.out.println("Row items:" +cardsArray.toString());
+    void setup() {
+        when(repository.getCardsArrayLD()).thenReturn(found);
+        when(repository.getNewMatch()).thenReturn(matches);
+        when(repository.getSortByDistanceString()).thenReturn("true");
+        viewModel = new MainViewModel(repository);
+        viewModel.getState().observeForever(state -> {
+        });
+        viewModel.getNewMatch().observeForever(match -> {
+        });
     }
 
     @Test
-    void removeTwoFirstObjectsInAdapter_returnTrue() throws Exception {
-        //Arrange
-        LiveDataTestUtil<ArrayList<Card>> liveDataTestUtil = new LiveDataTestUtil<>();
-        ArrayList<Card> cardsArray = new ArrayList<>();
-        ArrayList<Card> cards = new ArrayList<>();
-        cardsArray.addAll(Arrays.asList(card1,card2,card3));
-        cards.addAll(cardsArray);
-        cards.remove(0);
-        cards.remove(0);
-        //Act
-        mainViewModel.mediatorLiveData.setValue(Resource.success(cardsArray));
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        cardsArray=mainViewModel.mediatorLiveData.getValue().data;
-        //Assert
-        Assertions.assertTrue(cards.equals(cardsArray));
-        System.out.println("Row items:" +cardsArray.toString());
+    void beforeTheSearch_thereIsNoState() {
+        assertNull(viewModel.getState().getValue());
     }
 
     @Test
-    void removeThreeFirstObjectsInAdapter_returnTrue() throws Exception {
-        //Arrange
-        LiveDataTestUtil<ArrayList<Card>> liveDataTestUtil = new LiveDataTestUtil<>();
-        ArrayList<Card> cardsArray = new ArrayList<>();
-        ArrayList<Card> cards = new ArrayList<>();
-        cardsArray.addAll(Arrays.asList(card1,card2,card3));
-        cards.addAll(cardsArray);
-        cards.remove(0);
-        cards.remove(0);
-        cards.remove(0);
-        //Act
-        mainViewModel.mediatorLiveData.setValue(Resource.success(cardsArray));
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        cardsArray=mainViewModel.mediatorLiveData.getValue().data;
-        //Assert
-        Assertions.assertTrue(cards.equals(cardsArray));
-        System.out.println("Row items:" +cardsArray.toString());
+    void whoLikesMe_isFirst_andThenWhoIsNear() {
+        finish(far, near, fan);
+        assertEquals(Arrays.asList("fan", "near", "far"), shown());
     }
 
     @Test
-    void tryToRemoveEmptyListOfCards_returnTrue() throws Exception {
-        //Arrange
-        LiveDataTestUtil<ArrayList<Card>> liveDataTestUtil = new LiveDataTestUtil<>();
-        ArrayList<Card> cardsArray = new ArrayList<>();
-        ArrayList<Card> cards = new ArrayList<>();
-        cardsArray.addAll(Arrays.asList(card1,card2,card3));
-        cards.addAll(cardsArray);
-        cards.remove(0);
-        cards.remove(0);
-        cards.remove(0);
-        //Act
-        mainViewModel.mediatorLiveData.setValue(Resource.success(cardsArray));
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        mainViewModel.removeFirstObjectInAdapter();
-        cardsArray=mainViewModel.mediatorLiveData.getValue().data;
-        //Assert
-        Assertions.assertTrue(cards.equals(cardsArray));
-        System.out.println("Row items:" +cardsArray.toString());
+    void withoutSortingByDistance_othersKeepTheirOrder() {
+        when(repository.getSortByDistanceString()).thenReturn("false");
+        finish(far, near, fan);
+        assertEquals(Arrays.asList("fan", "far", "near"), shown());
     }
 
+    @Test
+    void answeredCards_disappear() {
+        finish(far, near, fan);
+        viewModel.removeCard(fan);
+        assertEquals(Arrays.asList("near", "far"), shown());
+        viewModel.removeCard(near);
+        viewModel.removeCard(far);
+        viewModel.removeCard(far);
+        assertEquals(Collections.emptyList(), shown());
+        assertEquals(Resource.Status.SUCCESS, viewModel.getState().getValue().getStatus());
+    }
 
+    @Test
+    void answeredCard_doesNotComeBackWithTheSameResults() {
+        finish(near, far);
+        viewModel.removeCard(near);
+        finish(near, far);
+        assertEquals(Collections.singletonList("far"), shown());
+    }
 
+    @Test
+    void newSearch_canReturnThePersonAgain() {
+        finish(near);
+        viewModel.removeCard(near);
+        found.setValue(Resource.loading(new ArrayList<>()));
+        assertEquals(Resource.Status.LOADING, viewModel.getState().getValue().getStatus());
+        finish(near);
+        assertEquals(Collections.singletonList("near"), shown());
+    }
+
+    @Test
+    void errorsAndMissingTags_areShown() {
+        found.setValue(Resource.error("No internet", null));
+        assertEquals(new CardsState(Resource.Status.ERROR, Collections.emptyList()), viewModel.getState().getValue());
+        found.setValue(Resource.emptydata(new ArrayList<>()));
+        assertEquals(new CardsState(Resource.Status.EMPTY, Collections.emptyList()), viewModel.getState().getValue());
+    }
+
+    @Test
+    void newMatch_isShownUntilItIsClosed_andOnlyOnce() {
+        Event<Card> event = new Event<>(near);
+        matches.setValue(event);
+        assertEquals(near, viewModel.getNewMatch().getValue());
+
+        viewModel.closeNewMatch();
+        matches.setValue(event);
+        assertNull(viewModel.getNewMatch().getValue());
+    }
+
+    private void finish(Card... cards) {
+        found.setValue(Resource.success(new ArrayList<>(Arrays.asList(cards))));
+    }
+
+    private List<String> shown() {
+        return viewModel.getState().getValue().getCards().stream().map(Card::getUserId).collect(Collectors.toList());
+    }
+
+    private static Card card(String id, double distance, boolean likesMe) {
+        return new Card(id, id, "default", Collections.emptyList(), "Female", "01/01/1990", "", Collections.emptyMap(),
+                distance, "", likesMe, "");
+    }
 }
