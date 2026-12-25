@@ -64,6 +64,11 @@
     <string name="user_report_title">Report %1$s?</string>
     <string name="user_report_hint">What happened?</string>
     <string name="user_reported">Thank you, the report was sent</string>
+    <string name="user_report_and_block">Also block this person</string>
+    <string name="user_block">Block</string>
+    <string name="user_block_title">Block %1$s?</string>
+    <string name="user_block_details">You will not see each other again, and your chat will be deleted. This cannot be undone.</string>
+    <string name="user_blocked">%1$s is blocked</string>
     <string name="user_unmatch">Unmatch</string>
     <string name="user_unmatch_title">Unmatch %1$s?</string>
     <string name="user_unmatch_details">Your chat will be deleted for both of you, and you will not see each other again.</string>

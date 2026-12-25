@@ -51,10 +51,14 @@ class FirebaseUserProfileRepository(private val databaseReference: DatabaseRefer
         return isMatch
     }
 
-    override fun unmatch(userId: String) {
+    override fun unmatch(userId: String) = separateFrom(userId, emptyMap())
+
+    override fun block(userId: String) = separateFrom(userId, mapOf("Users/$currentUserId/connections/blocked/$userId" to true))
+
+    private fun separateFrom(userId: String, more: Map<String, Any>) {
         read("Users/$currentUserId/connections/matches/$userId/ChatId") { chatId ->
-            databaseReference.updateChildren(unmatchUpdates(currentUserId, userId, chatId?.value?.toString())) { error, _ ->
-                if (error != null) Log.e(TAG, "unmatch: $error")
+            databaseReference.updateChildren(unmatchUpdates(currentUserId, userId, chatId?.value?.toString()) + more) { error, _ ->
+                if (error != null) Log.e(TAG, "separateFrom: $error")
             }
         }
     }

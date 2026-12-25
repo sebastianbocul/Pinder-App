@@ -87,10 +87,11 @@ class FirebaseCardsRepository(
         val connections = me?.child("connections")
         val whoLikesMe = connections?.child("yes")?.children?.mapNotNull { it.key }.orEmpty()
                 .filterNot { connections!!.child("matches").hasChild(it) }
-        val cards = readUsers(whoLikesMe)
-                .filterNot { it.child("connections/nope").hasChild(myId) }
+        val blocked = connections?.child("blocked")?.children?.mapNotNull { it.key }.orEmpty()
+        val cards = readUsers(whoLikesMe - blocked.toSet())
+                .filterNot { it.child("connections/nope").hasChild(myId) || it.child("connections/blocked").hasChild(myId) }
                 .mapNotNull { user -> user.toPerson()?.let { rules.cardFor(it, likesMe = true) } }
-        load(Search(location, tags.maxOf { it.distance.toDoubleOrNull() ?: 0.0 }, rules, whoLikesMe + myId, cards).also { search = it })
+        load(Search(location, tags.maxOf { it.distance.toDoubleOrNull() ?: 0.0 }, rules, whoLikesMe + blocked + myId, cards).also { search = it })
     }
 
     private suspend fun load(search: Search) {
@@ -129,7 +130,7 @@ class FirebaseCardsRepository(
                     distances.removeFirst()
                 } else {
                     cards = cards + readUsers(List(minOf(READ_AT_ONCE, waiting.size)) { waiting.removeFirst() })
-                            .filterNot { it.child("connections/nope").hasChild(myId) || it.child("connections/yes").hasChild(myId) }
+                            .filterNot { person -> listOf("nope", "yes", "blocked").any { person.child("connections/$it").hasChild(myId) } }
                             .mapNotNull { user -> user.toPerson()?.let { rules.cardFor(it, likesMe = false) } }
                 }
             }

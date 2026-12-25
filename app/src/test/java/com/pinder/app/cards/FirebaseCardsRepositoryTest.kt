@@ -127,6 +127,22 @@ class FirebaseCardsRepositoryTest {
     }
 
     @Test
+    fun blockedPeople_neverSeeEachOther() {
+        person("iBlocked")
+        firebase.set("Users/me/connections/blocked/iBlocked", true)
+        person("blockedMe")
+        firebase.set("Users/blockedMe/connections/blocked/me", true)
+        for (id in listOf("iBlocked", "blockedMe")) {
+            search()
+            assertEquals(emptyList<String>(), shown)
+            // Also when they liked me before
+            firebase.set("Users/me/connections/yes/$id", true)
+            runBlocking { cards.search(again = true) }
+            assertEquals(emptyList<String>(), shown)
+        }
+    }
+
+    @Test
     fun whenNobodyIsNear_theSearchStillEnds() {
         firebase.set("Geofire", null)
         search()

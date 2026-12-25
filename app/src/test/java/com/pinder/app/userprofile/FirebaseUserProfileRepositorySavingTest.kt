@@ -56,4 +56,21 @@ class FirebaseUserProfileRepositorySavingTest {
         assertEquals(true, firebase.get("Users/me/connections/nope/adam"))
         assertEquals(true, firebase.get("Users/adam/connections/nope/me"))
     }
+
+    @Test
+    fun blocking_removesTheMatch_andIsRemembered() {
+        profiles.block("adam")
+
+        assertFalse(firebase.exists("Users/adam/connections/matches"))
+        assertFalse(firebase.exists("Chat/chat1"))
+        assertEquals(true, firebase.get("Users/me/connections/blocked/adam"))
+        assertEquals(null, firebase.get("Users/adam/connections/blocked"))
+    }
+
+    @Test
+    fun strangers_canBeBlockedToo() {
+        profiles.block("ewa")
+        assertEquals(true, firebase.get("Users/me/connections/blocked/ewa"))
+        assertEquals("Other", firebase.get("Chat/chat2/m1/text"))
+    }
 }

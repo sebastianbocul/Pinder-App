@@ -50,6 +50,8 @@ class UserProfileViewModel @AssistedInject constructor(
 
     fun unmatch() = userProfileRepository.unmatch(route.userId)
 
+    fun block() = userProfileRepository.block(route.userId)
+
     fun report(message: String) {
         if (message.isBlank()) return
         reportRepository.reportUser(route.userId, message.trim(), today())

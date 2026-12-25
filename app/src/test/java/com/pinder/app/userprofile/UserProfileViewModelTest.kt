@@ -69,6 +69,8 @@ class UserProfileViewModelTest {
         assertEquals(Relation.MATCH, viewModel.uiState.value.relation)
         viewModel.unmatch()
         verify(repository).unmatch("adam")
+        viewModel.block()
+        verify(repository).block("adam")
     }
 
     @Test

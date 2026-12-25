@@ -22,6 +22,13 @@
           "yes": {
             "$other": {
               ".write": "auth != null && (auth.uid === $other || (auth.uid === $uid && !newData.exists()))",
+              ".validate": "newData.val() === true && root.child('Users').child($uid).child('connections/blocked').child($other).val() !== true && root.child('Users').child($other).child('connections/blocked').child($uid).val() !== true"
+            }
+          },
+          // Only the one who blocks can write it, so the other one cannot take it back
+          "blocked": {
+            "$other": {
+              ".write": "auth != null && auth.uid === $uid",
               ".validate": "newData.val() === true"
             }
           },
