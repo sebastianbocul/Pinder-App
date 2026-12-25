@@ -154,7 +154,6 @@ public class AddEditTagDialog extends AppCompatDialogFragment {
         String mAgeMin = ageMin;
         String mDistance = distanceMax;
         TagsObject tag = new TagsObject(tagName, gender, mAgeMin, mAgeMax, mDistance);
-        tagsViewModel.REQUEST_MODE = 1;
         if (this.tag != null) {
             if(!this.tag.equals(tag)){
                 tagsViewModel.removeTag(this.tag);
