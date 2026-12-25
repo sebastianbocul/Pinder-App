@@ -81,7 +81,7 @@ class LoginScreenTest {
         show()
         for (text in listOf("Continue with Facebook", "Continue with Google")) tap(text)
         assertEquals(listOf("facebook", "google"), events)
-        for ((title, text) in mapOf("Terms and conditions" to "By downloading or using the app", "Privacy policy" to "Changes to This Privacy Policy")) {
+        for ((title, text) in mapOf("Terms and conditions" to "By downloading or using the app", "Privacy policy" to "The newest version is always in the app")) {
             tap(title)
             compose.onNodeWithText(text, substring = true).assertExists()
             compose.onNodeWithText("OK").performClick()

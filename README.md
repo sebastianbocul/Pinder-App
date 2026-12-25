@@ -185,6 +185,8 @@ A match is still created by the app, and the database rules check it.
 
 The app deletes the profile, photos, matches and chats itself. Likes and dislikes are saved under the people who got them, and the app cannot look for them, so the function `forgetDeletedPerson` removes them afterwards. Until the functions are deployed they stay in the database, but only as an id of somebody who does not exist.
 
+The app has the text of the privacy policy, and [`docs`](docs) has the same one as a page, together with a page about deleting an account. Google Play asks for links to both. They are **not published**: read them first, and then turn on GitHub Pages for the folder `docs`, or put them on another server.
+
 ### Using a real Firebase project
 
 Google, Facebook and phone sign-in, maps, ads and push notifications need real keys. Replace:
