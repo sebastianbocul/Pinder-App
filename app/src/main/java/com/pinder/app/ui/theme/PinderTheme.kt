@@ -22,6 +22,6 @@ private val colors = lightColorScheme(
         surfaceVariant = Color(0xFFF1EAF0),
         onSurfaceVariant = Color(0xFF5B515A))
 
-/** Light only, because the screens that are not in Compose yet have no dark version. */
+/** Light only. The logo and the icons have no dark version yet. */
 @Composable
 fun PinderTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = colors, content = content)

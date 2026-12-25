@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.models.PopularTagsObject
 import com.pinder.app.models.TagsObject
-import com.pinder.app.ui.keepSwipes
 import com.pinder.app.ui.theme.PinderTheme
 
 /**
@@ -106,7 +105,7 @@ private fun RemovedBySwiping(onRemove: () -> Unit, modifier: Modifier, content: 
     LaunchedEffect(state.currentValue) {
         if (state.currentValue == SwipeToDismissBoxValue.EndToStart) onRemove()
     }
-    SwipeToDismissBox(state, enableDismissFromStartToEnd = false, modifier = modifier.keepSwipes(),
+    SwipeToDismissBox(state, enableDismissFromStartToEnd = false, modifier = modifier,
             backgroundContent = {
                 Box(contentAlignment = Alignment.CenterEnd,
                         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(16.dp)).padding(20.dp)) {

@@ -48,7 +48,7 @@ The people in the screenshots are drawings, and the data is made up.
 
 ```mermaid
 flowchart LR
-    UI["Activity / Fragment"] -->|user actions| VM[ViewModel]
+    UI["Compose screen"] -->|user actions| VM[ViewModel]
     VM -->|StateFlow| UI
     VM --> R["Repository (interface)"]
     F["Firebase repository"] -->|implements| R
@@ -57,7 +57,7 @@ flowchart LR
 
 | Package | Contents |
 |---|---|
-| `ui`, `adapters` | Fragments, dialogs and list adapters. Activities are in the root package. |
+| `ui` | Compose screens. Activities are in the root package. |
 | `viewmodels` | Screen state and logic |
 | `repository` | Interfaces the ViewModels use to reach data |
 | `persistance` | Their implementations with Firebase |

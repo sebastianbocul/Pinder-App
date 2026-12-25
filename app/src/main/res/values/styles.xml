@@ -36,13 +36,4 @@
         <item name="android:textColor">@color/primary</item>
     </style>
 
-    <!-- The tab bar looks like the Compose screens under it -->
-    <style name="BottomNavigationTheme" parent="Theme.Material3.Light">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorSecondary">@color/primary</item>
-        <item name="colorSecondaryContainer">@color/primary_container</item>
-        <item name="colorOnSecondaryContainer">@color/primary</item>
-        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
-    </style>
-
 </resources>

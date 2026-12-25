@@ -11,13 +11,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.rules.activityScenarioRule
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner
-import com.pinder.app.R
 import com.pinder.app.StartActivity
 import org.junit.Before
 import org.junit.Rule
@@ -26,7 +22,7 @@ import org.junit.runner.RunWith
 
 /** Needs a signed in account without tags, and somebody with tags "default" and "date" who can be found. */
 @RunWith(AndroidJUnit4ClassRunner::class)
-class TagsFragmentTest {
+class TagsTest {
     @get:Rule
     var activityScenarioRule = activityScenarioRule<StartActivity>()
 
@@ -105,12 +101,12 @@ class TagsFragmentTest {
     }
 
     private fun openTags() {
-        onView(withId(R.id.nav_tags)).perform(click())
+        compose.onNodeWithText("Tags").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Add tag").fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun openCards() {
-        onView(withId(R.id.nav_main)).perform(click())
+        compose.onNodeWithText("Home").performClick()
     }
 
     private fun addTag(name: String, gender: String) {

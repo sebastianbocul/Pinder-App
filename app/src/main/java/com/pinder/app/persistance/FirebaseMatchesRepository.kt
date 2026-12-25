@@ -6,7 +6,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.MatchesObject
 import com.pinder.app.repository.MatchesRepository
-import com.pinder.app.ui.dialogs.SharedPreferencesHelper
+import com.pinder.app.util.SharedPreferencesHelper
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text

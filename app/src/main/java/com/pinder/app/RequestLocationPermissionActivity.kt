@@ -31,7 +31,7 @@ class RequestLocationPermissionActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (!LocationPermission.isGranted(this)) return
-        startActivity(Intent(this, MainFragmentManager::class.java))
+        startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
 
