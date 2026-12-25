@@ -88,13 +88,40 @@ class FirebaseProfileRepositoryTest {
     @Test
     fun chosenImage_becomesTheProfilePicture() {
         val profile = load()
-        profile.setImagePosition(1)
-        profile.setDefault()
+        profile.moveImage(1, 0)
 
         assertEquals(listOf(image("b"), image("a")), firebase.get("Users/me/images"))
         assertEquals("uri-b", firebase.get("Users/me/profileImageUrl"))
         assertEquals(listOf("uri-b", "uri-a"), profile.images.value!!.data)
         assertEquals(ProfileMessage.PROFILE_PICTURE_CHANGED, message(profile))
+    }
+
+    @Test
+    fun movedImage_shiftsTheOthers_andTheRightFileIsDeletedLater() {
+        firebase.set("Users/me/images", listOf(image("a"), image("b"), image("c"), image("d")))
+        val profile = load()
+        profile.moveImage(1, 3)
+        assertEquals(listOf(image("a"), image("c"), image("d"), image("b")), firebase.get("Users/me/images"))
+        assertEquals(listOf("uri-a", "uri-c", "uri-d", "uri-b"), profile.images.value!!.data)
+        // The main one is the same
+        assertNull(profile.message.value)
+
+        profile.moveImage(0, 2)
+        assertEquals("uri-c", firebase.get("Users/me/profileImageUrl"))
+        assertEquals(ProfileMessage.PROFILE_PICTURE_CHANGED, message(profile))
+        profile.setImagePosition(2)
+        profile.deleteImage()
+        assertEquals(listOf("images/me/a"), deletedFiles)
+        assertEquals(listOf(image("c"), image("d"), image("b")), firebase.get("Users/me/images"))
+    }
+
+    @Test
+    fun imageMovedToNowhere_staysWhereItWas() {
+        val profile = load()
+        profile.moveImage(1, 2)
+        profile.moveImage(5, 0)
+        assertEquals(listOf(image("a"), image("b")), firebase.get("Users/me/images"))
+        assertEquals(listOf("uri-a", "uri-b"), profile.images.value!!.data)
     }
 
     @Test

@@ -1,11 +1,16 @@
 package com.pinder.app.profile
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.Lifecycle
 import com.pinder.app.DeviceTest
+import com.pinder.app.LocalFirebase
 import org.junit.Test
 
 class ProfileTest : DeviceTest() {
@@ -46,6 +51,28 @@ class ProfileTest : DeviceTest() {
         waitForData("Users/$myId/name", "Ola")
         tap("Edit profile")
         see("Ola")
+    }
+
+    @Test
+    fun photos_canBePutInAnotherOrder() {
+        LocalFirebase.update(mapOf("Users/$myId/images" to listOf("a", "b", "c").map { mapOf("name" to it, "uri" to "https://example.com/$it.jpg") },
+                "Users/$myId/profileImageUrl" to "https://example.com/a.jpg"))
+        openApp()
+        openProfile()
+        see(hasContentDescription("Photo 1")).performScrollTo().performTouchInput {
+            down(center)
+            advanceEventTime(1_000)
+            repeat(12) { moveBy(Offset(width * 0.2f, 0f)) }
+            up()
+        }
+        waitForData("Users/$myId/profileImageUrl", "https://example.com/b.jpg")
+        waitForData("Users/$myId/images/1/name", "c")
+        waitForData("Users/$myId/images/2/name", "a")
+        see(hasContentDescription("Photo 3")).assertIsSelected()
+
+        tap("Make main")
+        waitForData("Users/$myId/images/0/name", "a")
+        waitForData("Users/$myId/images/1/name", "b")
     }
 
     private fun openProfile() {

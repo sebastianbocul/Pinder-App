@@ -92,6 +92,7 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
     }
 
     fun addPhoto(picture: Uri) {
+        if (_uiState.value.photos.orEmpty().size >= MAX_PHOTOS) return
         viewModelScope.launch { profileRepository.addImage(picture) }
     }
 
@@ -100,14 +101,13 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
         profileRepository.deleteImage()
     }
 
-    fun makePhotoMain(position: Int) {
-        profileRepository.setImagePosition(position)
-        profileRepository.setDefault()
-    }
+    fun movePhoto(from: Int, to: Int) = profileRepository.moveImage(from, to)
 
     companion object {
         const val MAX_NAME_LENGTH = 15
         const val MAX_DESCRIPTION_LENGTH = 200
         const val MAX_LINES = 5
+        /** Older profiles can have more. */
+        const val MAX_PHOTOS = 6
     }
 }

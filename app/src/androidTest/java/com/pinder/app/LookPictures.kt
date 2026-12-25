@@ -113,7 +113,7 @@ class LookPictures {
             },
             "06-profile" to { _ -> Main(Tab.PROFILE) { MeScreen(MeUiState("Ania", 27, listOf(photo("ania"), photo("ania", 1))), {}, {}) } },
             "07-edit-profile" to { _ ->
-                ProfileScreen(ProfileText("Ania", "Afraid of heights, climbs anyway."), listOf(photo("ania"), photo("ania", 1)), false, PhotoActions({}, {}, {}), {}, {}, {})
+                ProfileScreen(ProfileText("Ania", "Afraid of heights, climbs anyway."), listOf(photo("ania"), photo("ania", 1), photo("ania", 2)), false, PhotoActions({}, {}, { _, _ -> }), {}, {}, {})
             },
             "08-settings" to { look -> SettingsScreen(SettingsUiState(AccountSettings("14/05/1999", true, true), look), "1.7", false, SettingsActions(), {}) },
             "09-looks" to { look -> LooksScreen(look, {}, {}) },
