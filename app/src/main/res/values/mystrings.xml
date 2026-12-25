@@ -13,6 +13,7 @@
     <string name="cards_error">People could not be loaded. Check your internet connection.</string>
     <string name="cards_like">Like</string>
     <string name="cards_dislike">Dislike</string>
+    <string name="offline">No internet connection</string>
     <string name="cards_undo">Bring the last person back</string>
     <string name="cards_likes_you">Likes you</string>
     <string name="cards_distance">%1$d km away</string>

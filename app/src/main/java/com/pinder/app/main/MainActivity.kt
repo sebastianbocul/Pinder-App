@@ -7,8 +7,10 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pinder.app.common.isOnline
 import com.pinder.app.settings.LooksViewModel
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.drawBehindSystemBars
@@ -28,7 +30,10 @@ class MainActivity : AppCompatActivity() {
         drawBehindSystemBars()
         setContent {
             val look by looks.uiState.collectAsStateWithLifecycle()
-            PinderTheme(look) { PinderApp(chatToOpen, onChatOpened = { chatToOpen = null }, onSignedOut = ::startAgain) }
+            val isOnline by remember { isOnline() }.collectAsStateWithLifecycle(initialValue = true)
+            PinderTheme(look) {
+                WithOfflineMessage(isOnline) { PinderApp(chatToOpen, onChatOpened = { chatToOpen = null }, onSignedOut = ::startAgain) }
+            }
         }
     }
 
