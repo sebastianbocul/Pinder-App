@@ -19,7 +19,7 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when` as whenever
 
 class FirebaseAuthRepositorySignInTest {
-    private val ANIA = NewUser("Ania", "Female", "14/05/1997")
+    private val ANIA = NewUser("Ania", "Female", "Male", "14/05/1997")
     private val firebase = FakeFirebase("me")
     private val credential = mock(AuthCredential::class.java)
     private val auth = FirebaseAuthRepository(firebase.auth, firebase.database)

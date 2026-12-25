@@ -13,19 +13,20 @@ class RegistrationFormTest {
 
     @Test
     fun completeProfile_isAccepted() {
-        assertNull(RegistrationForm.getProfileError("Ania", "Female", bornYearsAgo(18)))
+        assertNull(RegistrationForm.getProfileError("Ania", "Female", "Male", bornYearsAgo(18)))
     }
 
     @Test
     fun missingField_isReported() {
-        assertEquals("Fill all fields", RegistrationForm.getProfileError("", "Female", bornYearsAgo(30)))
-        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", null, bornYearsAgo(30)))
-        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", "Female", ""))
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("", "Female", "Male", bornYearsAgo(30)))
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", null, "Male", bornYearsAgo(30)))
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", "Female", null, bornYearsAgo(30)))
+        assertEquals("Fill all fields", RegistrationForm.getProfileError("Ania", "Female", "Male", ""))
     }
 
     @Test
     fun minor_isRejected() {
-        assertEquals("You must be 18+", RegistrationForm.getProfileError("Ania", "Female", bornYearsAgo(17)))
+        assertEquals("You must be 18+", RegistrationForm.getProfileError("Ania", "Female", "Male", bornYearsAgo(17)))
     }
 
     @Test

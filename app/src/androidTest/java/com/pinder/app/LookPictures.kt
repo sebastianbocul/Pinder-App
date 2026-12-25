@@ -34,6 +34,7 @@ import com.pinder.app.matches.MatchesObject
 import com.pinder.app.matches.MatchesScreen
 import com.pinder.app.matches.MatchesUiState
 import com.pinder.app.notifications.NotificationsQuestion
+import com.pinder.app.profile.FirstPhotoScreen
 import com.pinder.app.profile.MeScreen
 import com.pinder.app.profile.MeUiState
 import com.pinder.app.profile.PhotoActions
@@ -124,7 +125,9 @@ class LookPictures {
             "15-start" to { _ -> SplashScreen() },
             "16-notifications" to { _ -> Main(Tab.MATCHES) { MatchesScreen(matches(), {}, question = { NotificationsQuestion({}, {}, it) }) } },
             "17-blocked" to { _ -> BlockedScreen(BlockedUiState(listOf("adam", "kuba", "marek").map { BlockedPerson(it, it.replaceFirstChar(Char::uppercase), photo(it)) }), {}, {}, {}) },
-            "18-offline" to { _ -> WithOfflineMessage(isOnline = false) { Main(Tab.MATCHES) { MatchesScreen(matches(), {}) } } })
+            "18-offline" to { _ -> WithOfflineMessage(isOnline = false) { Main(Tab.MATCHES) { MatchesScreen(matches(), {}) } } },
+            "19-first-photo" to { _ -> FirstPhotoScreen(photo("ania"), false, {}, {}) },
+            "20-first-photo-empty" to { _ -> FirstPhotoScreen(null, false, {}, {}) })
 
     @Composable
     private fun Main(tab: Tab, content: @Composable () -> Unit) = MainScreen(tab, {}, unreadConversations = matches().matches.count { it.isUnread }) { content() }

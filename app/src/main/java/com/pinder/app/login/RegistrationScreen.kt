@@ -2,11 +2,12 @@ package com.pinder.app.login
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
@@ -22,11 +23,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
+import com.pinder.app.tags.Preferences
 import com.pinder.app.ui.BirthDateDialog
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.ScreenWithBack
@@ -50,6 +53,7 @@ fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boo
     var name by rememberSaveable { mutableStateOf(suggestedName) }
     var birthDate by rememberSaveable { mutableStateOf("") }
     var gender by rememberSaveable { mutableStateOf<String?>(null) }
+    var lookingFor by rememberSaveable { mutableStateOf<String?>(null) }
     var email by rememberSaveable { mutableStateOf("") }
     // Not saved, so that the system does not keep them
     var password by remember { mutableStateOf("") }
@@ -58,10 +62,10 @@ fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boo
     var formError by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun register() {
-        formError = RegistrationForm.getProfileError(name, gender, birthDate)
+        formError = RegistrationForm.getProfileError(name, gender, lookingFor, birthDate)
                 ?: if (withEmail) RegistrationForm.getAccountError(email.trim(), password, repeatedPassword) else null
         if (formError == null) {
-            onRegister(NewUser(name.trim(), gender!!, birthDate), if (withEmail) NewAccount(email.trim(), password) else null)
+            onRegister(NewUser(name.trim(), gender!!, lookingFor!!, birthDate), if (withEmail) NewAccount(email.trim(), password) else null)
         }
     }
     ScreenWithBack(stringResource(R.string.registration), onBack) {
@@ -72,9 +76,8 @@ fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boo
             OutlinedCard(onClick = { isChoosingDate = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(birthDate.ifEmpty { stringResource(R.string.settings_birth_date) }, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (option in GENDERS) FilterChip(selected = gender == option, onClick = { gender = option }, label = { Text(option) })
-            }
+            Choice(stringResource(R.string.registration_gender), GENDERS, gender) { gender = it }
+            Choice(stringResource(R.string.tag_looking_for), Preferences.GENDERS, lookingFor) { lookingFor = it }
             if (withEmail) {
                 EmailField(email) { email = it }
                 PasswordField(password, stringResource(R.string.login_password), ContentType.NewPassword) { password = it }
@@ -90,6 +93,15 @@ fun RegistrationScreen(withEmail: Boolean, suggestedName: String, isSending: Boo
             isChoosingDate = false
             birthDate = it
         }
+    }
+}
+
+/** The label is also a test tag, because the same option can be in two rows. */
+@Composable
+private fun Choice(label: String, options: List<String>, chosen: String?, onChoose: (String) -> Unit) = Column {
+    Text(label, style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup().testTag(label)) {
+        for (option in options) FilterChip(selected = chosen == option, onClick = { onChoose(option) }, label = { Text(option) })
     }
 }
 

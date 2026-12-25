@@ -4,8 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -34,7 +37,8 @@ class RegistrationScreenTest {
         show(withEmail = true)
         compose.onNodeWithText("Name").performTextInput("Ania ")
         chooseBirthDate()
-        tap("Female")
+        choose("I am", "Female")
+        choose("Looking for", "Male")
         compose.onNodeWithText("Email").performTextInput("ania@example.com")
         compose.onNodeWithText("Password").performTextInput("secret")
         tap("Register")
@@ -43,7 +47,7 @@ class RegistrationScreenTest {
 
         compose.onNodeWithText("Repeat password").performTextInput("secret")
         tap("Register")
-        assertEquals(listOf(NewUser("Ania", "Female", "14/05/1997"), NewAccount("ania@example.com", "secret")), registered)
+        assertEquals(listOf(NewUser("Ania", "Female", "Male", "14/05/1997"), NewAccount("ania@example.com", "secret")), registered)
         compose.onNodeWithText("Fill all fields").assertDoesNotExist()
     }
 
@@ -51,13 +55,14 @@ class RegistrationScreenTest {
     fun afterSigningInWithGoogle_onlyTheProfileIsMissing() {
         show(withEmail = false, name = "Adam")
         compose.onNodeWithText("Email").assertDoesNotExist()
-        tap("Male")
+        choose("I am", "Male")
+        chooseBirthDate()
         tap("Register")
         compose.onNodeWithText("Fill all fields").assertExists()
 
-        chooseBirthDate()
+        choose("Looking for", "Any")
         tap("Register")
-        assertEquals(listOf(NewUser("Adam", "Male", "14/05/1997"), null), registered)
+        assertEquals(listOf(NewUser("Adam", "Male", "Any", "14/05/1997"), null), registered)
     }
 
     @Test
@@ -72,6 +77,9 @@ class RegistrationScreenTest {
     }
 
     private fun tap(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+
+    private fun choose(label: String, option: String) =
+            compose.onNode(hasText(option) and hasAnyAncestor(hasTestTag(label))).performScrollTo().performClick().assertIsSelected()
 
     private fun chooseBirthDate() {
         compose.onNodeWithText("Date of birth").performClick()

@@ -15,6 +15,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class Registration(val withEmail: Boolean) : Route
 
+    /** Right after the registration. */
+    @Serializable
+    data object FirstPhoto : Route
+
     @Serializable
     data object LocationPermission : Route
 

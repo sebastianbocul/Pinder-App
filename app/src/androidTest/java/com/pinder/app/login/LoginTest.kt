@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
@@ -81,7 +82,8 @@ class LoginTest : DeviceTest() {
         see(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("05141997")
         tapInDialog("Save")
         see("14/05/1997")
-        tapLower("Female")
+        choose("I am", "Female")
+        choose("Looking for", "Any")
         writeLower("Email", email)
         writeLower("Password", password)
         writeLower("Repeat password", "a different one")
@@ -91,17 +93,26 @@ class LoginTest : DeviceTest() {
 
         see(hasText("Repeat password") and hasSetTextAction()).performScrollTo().performTextReplacement(password)
         tapLower("Register")
+        see("Add your photo")
+        tapLower("Not now")
         see("Discover")
         val id = LocalFirebase.findAccount(email)
         assertNotNull(id)
         waitForData("Users/$id/name", "Nowa")
         waitForData("Users/$id/sex", "Female")
         waitForData("Users/$id/dateOfBirth", "14/05/1997")
+        waitForData("Users/$id/tags/default/gender", "Any")
         waitForData("Tags/default/$id", true)
     }
 
     private fun open() {
         launch()
+    }
+
+    private fun choose(label: String, option: String) {
+        val chip = hasText(option) and hasAnyAncestor(hasTestTag(label))
+        see(chip).performScrollTo()
+        tap(chip)
     }
 
     private fun tapLower(text: String) {
