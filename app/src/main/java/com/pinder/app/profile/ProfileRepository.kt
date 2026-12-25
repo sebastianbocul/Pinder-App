@@ -17,7 +17,7 @@ interface ProfileRepository {
 
     fun loadImages()
 
-    fun addImage(picture: Uri)
+    suspend fun addImage(picture: Uri)
 
     /** Chooses the image for the two methods below. */
     fun setImagePosition(position: Int)

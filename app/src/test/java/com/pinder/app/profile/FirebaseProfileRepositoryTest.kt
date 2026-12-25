@@ -1,45 +1,27 @@
 package com.pinder.app.profile
 
-import android.content.ContentResolver
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.net.Uri
-import android.provider.MediaStore
-import androidx.exifinterface.media.ExifInterface
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageReference
 import com.google.firebase.storage.UploadTask
 import com.pinder.app.FakeFirebase
-import java.io.ByteArrayInputStream
-import java.io.FileNotFoundException
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.ArgumentMatchers.any
-import org.mockito.ArgumentMatchers.anyBoolean
-import org.mockito.ArgumentMatchers.anyFloat
-import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.ArgumentMatchers.anyString
-import org.mockito.MockedStatic
 import org.mockito.Mockito.mock
-import org.mockito.Mockito.mockConstruction
-import org.mockito.Mockito.mockStatic
-import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when` as whenever
 
 class FirebaseProfileRepositoryTest {
     private val firebase = FakeFirebase("me")
-    private val resolver = mock(ContentResolver::class.java)
-    private val context = mock(Context::class.java)
     private val picture = mock(Uri::class.java)
     private val deletedFiles = mutableListOf<String>()
     private val storage = mock(FirebaseStorage::class.java)
-    private lateinit var media: MockedStatic<MediaStore.Images.Media>
+    private var jpeg: ByteArray? = ByteArray(100)
     private var uploadError: Exception? = null
     private var addressError: Exception? = null
     private var deletionError: Exception? = null
@@ -50,15 +32,10 @@ class FirebaseProfileRepositoryTest {
         firebase.set("Users/me/description", "Bio")
         firebase.set("Users/me/images", listOf(image("a"), image("b")))
         whenever(storage.reference).thenAnswer { file("") }
-        media = mockStatic(MediaStore.Images.Media::class.java)
-        media.`when`<Any> { MediaStore.Images.Media.getBitmap(any(), any()) }.thenReturn(mock(Bitmap::class.java))
-        whenever(context.contentResolver).thenReturn(resolver)
-        whenever(resolver.openInputStream(picture)).thenAnswer { ByteArrayInputStream(ByteArray(100)) }
     }
 
     @AfterEach
     fun tearDown() {
-        media.close()
         firebase.close()
     }
 
@@ -154,7 +131,7 @@ class FirebaseProfileRepositoryTest {
     @Test
     fun addedImage_isTheLastOne() {
         val profile = load()
-        profile.addImage(picture)
+        runBlocking { profile.addImage(picture) }
 
         assertEquals(listOf(image("a"), image("b"), image("pushed1")), firebase.get("Users/me/images"))
         assertEquals(listOf("uri-a", "uri-b", "uri-pushed1"), profile.images.value!!.data)
@@ -164,7 +141,7 @@ class FirebaseProfileRepositoryTest {
 
     @Test
     fun imageThatCannotBeRead_isNotAdded() {
-        media.`when`<Any> { MediaStore.Images.Media.getBitmap(any(), any()) }.thenThrow(FileNotFoundException())
+        jpeg = null
         checkImageIsNotAdded()
     }
 
@@ -188,35 +165,9 @@ class FirebaseProfileRepositoryTest {
         assertEquals(ProfileMessage.IMAGE_NOT_DELETED, message(profile))
     }
 
-    @ParameterizedTest
-    @CsvSource("6, 90", "3, 180", "8, 270")
-    fun photoTakenSideways_isRotated(orientation: Int, angle: Float) {
-        val angles = mutableListOf<Float>()
-        val profile = load()
-        val exif = mockConstruction(ExifInterface::class.java) { mock, _ ->
-            whenever(mock.getAttributeInt(any(), anyInt())).thenReturn(orientation)
-        }
-        val matrix = mockConstruction(Matrix::class.java) { mock, _ ->
-            whenever(mock.postRotate(anyFloat())).thenAnswer { angles.add(it.getArgument(0)) }
-        }
-        val bitmap = mockStatic(Bitmap::class.java)
-        try {
-            val rotated = mock(Bitmap::class.java)
-            bitmap.`when`<Any> {
-                Bitmap.createBitmap(any(Bitmap::class.java), anyInt(), anyInt(), anyInt(), anyInt(), any(Matrix::class.java), anyBoolean())
-            }.thenReturn(rotated)
-            profile.addImage(picture)
-            verify(rotated).compress(any(), anyInt(), any())
-        } finally {
-            listOf(exif, matrix, bitmap).forEach { it.close() }
-        }
-        assertEquals(listOf(angle), angles)
-        assertEquals(ProfileMessage.IMAGE_ADDED, message(profile))
-    }
-
     private fun checkImageIsNotAdded() {
         val profile = load()
-        profile.addImage(picture)
+        runBlocking { profile.addImage(picture) }
 
         assertEquals(ProfileMessage.IMAGE_NOT_ADDED, message(profile))
         assertEquals(false, profile.showProgressBar.value)
@@ -224,7 +175,7 @@ class FirebaseProfileRepositoryTest {
     }
 
     private fun load(): FirebaseProfileRepository {
-        val profile = FirebaseProfileRepository(context, firebase.auth, firebase.database, storage)
+        val profile = FirebaseProfileRepository({ jpeg }, firebase.auth, firebase.database, storage)
         profile.loadImages()
         return profile
     }

@@ -66,7 +66,7 @@ class RefusedReadsTest {
     @Test
     fun profile_staysEmpty_andImagesAreNotLost() {
         firebase.denyReading("Users/me")
-        val profile = FirebaseProfileRepository(phone.context, firebase.auth, firebase.database, mock(FirebaseStorage::class.java))
+        val profile = FirebaseProfileRepository({ null }, firebase.auth, firebase.database, mock(FirebaseStorage::class.java))
         profile.loadImages()
         profile.setDefault()
 

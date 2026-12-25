@@ -21,5 +21,5 @@ object ProfileModules {
             auth: FirebaseAuth,
             database: DatabaseReference,
             storage: FirebaseStorage): ProfileRepository =
-            FirebaseProfileRepository(context, auth, database, storage)
+            FirebaseProfileRepository(AndroidPhotoReader(context), auth, database, storage)
 }

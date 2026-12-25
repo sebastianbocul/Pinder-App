@@ -1,12 +1,6 @@
 package com.pinder.app.profile
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.net.Uri
-import android.provider.MediaStore
-import android.util.Log
-import androidx.exifinterface.media.ExifInterface
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.storage.FirebaseStorage
@@ -14,14 +8,14 @@ import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
 import com.pinder.app.common.readOnce
 import com.pinder.app.common.text
-import java.io.ByteArrayOutputStream
-import java.io.IOException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 
 /** The current user's profile. Images are saved as a list, and the first one is the profile picture. */
 class FirebaseProfileRepository(
-        private val context: Context,
+        private val photoReader: PhotoReader,
         auth: FirebaseAuth,
         database: DatabaseReference,
         private val storage: FirebaseStorage) : ProfileRepository {
@@ -92,17 +86,17 @@ class FirebaseProfileRepository(
         loadImages()
     }
 
-    override fun addImage(picture: Uri) {
+    /** Once started it is finished also when the user leaves the screen. */
+    override suspend fun addImage(picture: Uri) = withContext(NonCancellable) {
         _showProgressBar.value = true
-        val bitmap = readBitmap(picture)
-        if (bitmap == null) {
+        val jpeg = photoReader.read(picture)
+        if (jpeg == null) {
             onImageNotAdded()
-            return
+            return@withContext
         }
         val fileName = imagesReference.push().key!!
         val file = imageFile(fileName)
-        val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-        file.putBytes(jpeg.toByteArray())
+        file.putBytes(jpeg)
                 .addOnFailureListener { onImageNotAdded() }
                 .addOnSuccessListener {
                     file.downloadUrl
@@ -150,34 +144,5 @@ class FirebaseProfileRepository(
 
     private fun saveImages(images: List<Any?>) {
         imagesReference.setValue(images)
-    }
-
-    /** Returns null when the picture cannot be read. */
-    @Suppress("DEPRECATION") // The replacement needs Android 9
-    private fun readBitmap(picture: Uri): Bitmap? = try {
-        val bitmap = MediaStore.Images.Media.getBitmap(context.contentResolver, picture)
-        val orientation = context.contentResolver.openInputStream(picture)?.use {
-            ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-        }
-        when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> rotate(bitmap, 90f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> rotate(bitmap, 180f)
-            ExifInterface.ORIENTATION_ROTATE_270 -> rotate(bitmap, 270f)
-            else -> bitmap
-        }
-    } catch (e: IOException) {
-        Log.w(TAG, "readBitmap: ", e)
-        null
-    }
-
-    private fun rotate(bitmap: Bitmap, angle: Float): Bitmap {
-        val rotation = Matrix()
-        rotation.postRotate(angle)
-        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, rotation, true)
-    }
-
-    private companion object {
-        const val TAG = "ProfileRepository"
-        const val JPEG_QUALITY = 20
     }
 }
