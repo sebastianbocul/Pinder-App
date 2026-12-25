@@ -17,6 +17,9 @@ interface AuthRepository {
 
     fun signIn(credential: AuthCredential)
 
+    /** Sends a message with a link to set a new password. */
+    suspend fun resetPassword(email: String): PasswordReset
+
     /** Reports in signInResult whether the signed-in user has a profile. */
     fun checkProfile()
 

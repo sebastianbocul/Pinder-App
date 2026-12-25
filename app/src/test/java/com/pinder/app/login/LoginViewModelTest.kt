@@ -6,6 +6,7 @@ import com.pinder.app.MainDispatcherExtension
 import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -69,6 +70,16 @@ class LoginViewModelTest {
         results.value = Event(Resource.error("Authentication failed.", null))
         assertEquals(LoginUiState(error = LoginError.OTHER), viewModel.uiState.value)
         viewModel.errorShown()
+        assertEquals(LoginUiState(), viewModel.uiState.value)
+    }
+
+    @Test
+    fun newPassword_isAskedFor_andTheResultIsShownOnce() {
+        runBlocking { whenever(repository.resetPassword("ania@example.com")).thenReturn(PasswordReset.SENT) }
+        val viewModel = login()
+        viewModel.resetPassword("ania@example.com")
+        assertEquals(LoginUiState(passwordReset = PasswordReset.SENT), viewModel.uiState.value)
+        viewModel.passwordResetShown()
         assertEquals(LoginUiState(), viewModel.uiState.value)
     }
 

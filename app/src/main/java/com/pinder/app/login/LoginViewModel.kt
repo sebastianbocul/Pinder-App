@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
  * @param inProgress the chosen way of signing in, or null when nothing happens
  * @param isCodeSent whether a message with a code was sent to the phone
  * @param error why signing in failed, until it is shown
+ * @param passwordReset what happened after asking for a new password, until it is shown
  * @param hasProfile where to go next: to the app, or to the registration. Null when nobody has signed in
  */
 data class LoginUiState(
@@ -26,6 +27,7 @@ data class LoginUiState(
         val inProgress: SignInMethod? = null,
         val isCodeSent: Boolean = false,
         val error: LoginError? = null,
+        val passwordReset: PasswordReset? = null,
         val hasProfile: Boolean? = null)
 
 @HiltViewModel
@@ -55,6 +57,16 @@ class LoginViewModel @Inject constructor(private val authRepository: AuthReposit
         signInStarted(method)
         authRepository.signIn(credential)
     }
+
+    fun resetPassword(email: String) {
+        signInStarted(SignInMethod.EMAIL)
+        viewModelScope.launch {
+            val result = authRepository.resetPassword(email)
+            _uiState.update { it.copy(inProgress = null, passwordReset = result) }
+        }
+    }
+
+    fun passwordResetShown() = _uiState.update { it.copy(passwordReset = null) }
 
     fun codeSent(verificationId: String) {
         saved[VERIFICATION_ID] = verificationId

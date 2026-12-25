@@ -53,6 +53,15 @@ class LoginTest : DeviceTest() {
     }
 
     @Test
+    fun forgottenPassword_sendsALink() {
+        open()
+        see("Forgot your password?").assertIsNotEnabled()
+        write("Email", myEmail)
+        tap("Forgot your password?")
+        waitUntil("the link is sent") { LocalFirebase.passwordResets().contains(myEmail) }
+    }
+
+    @Test
     fun signedInBefore_goesStraightToTheApp() {
         openApp().close()
         open()

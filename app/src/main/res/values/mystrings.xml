@@ -84,6 +84,10 @@
     <string name="login_email">Email</string>
     <string name="login_password">Password</string>
     <string name="login_sign_in">Sign in</string>
+    <string name="login_reset">Forgot your password?</string>
+    <string name="login_reset_sent">If there is an account with this email, you will get a link to set a new password. Check the spam folder too.</string>
+    <string name="login_reset_wrong_email">Check the email address</string>
+    <string name="login_reset_failed">The message could not be sent. Please try again</string>
     <string name="login_register">Create an account</string>
     <string name="login_phone">Phone number, e.g. +48 123456789</string>
     <string name="login_send_code">Send code</string>

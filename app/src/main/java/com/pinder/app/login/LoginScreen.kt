@@ -58,6 +58,7 @@ enum class SignInMethod { EMAIL, FACEBOOK, GOOGLE, PHONE }
 
 class LoginActions(
         val onEmail: (email: String, password: String) -> Unit = { _, _ -> },
+        val onForgottenPassword: (email: String) -> Unit = {},
         val onRegister: () -> Unit = {},
         val onFacebook: () -> Unit = {},
         val onGoogle: () -> Unit = {},
@@ -120,6 +121,8 @@ private fun EmailForm(isEnabled: Boolean, actions: LoginActions) {
     PasswordField(password, stringResource(R.string.login_password), ContentType.Password) { password = it }
     LookButton(onClick = { actions.onEmail(email.trim(), password) }, enabled = isEnabled && email.isNotBlank() && password.isNotEmpty(),
             modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.login_sign_in)) }
+    // Needs the email, which is written above
+    TextButton(onClick = { actions.onForgottenPassword(email.trim()) }, enabled = isEnabled && email.isNotBlank()) { Text(stringResource(R.string.login_reset)) }
     TextButton(onClick = actions.onRegister, enabled = isEnabled) { Text(stringResource(R.string.login_register)) }
 }
 

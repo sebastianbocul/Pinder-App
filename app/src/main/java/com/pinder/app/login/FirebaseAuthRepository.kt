@@ -3,14 +3,18 @@ package com.pinder.app.login
 import android.util.Log
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.ValueEventListener
 import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
+import kotlin.coroutines.resume
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 class FirebaseAuthRepository(private val auth: FirebaseAuth, private val database: DatabaseReference) : AuthRepository {
     private var checkingProfile = false
@@ -31,6 +35,19 @@ class FirebaseAuthRepository(private val auth: FirebaseAuth, private val databas
                 .addOnFailureListener {
                     Log.w(TAG, "signIn: ", it)
                     _signInResult.value = Event(Resource.error("Authentication failed.", null))
+                }
+    }
+
+    override suspend fun resetPassword(email: String): PasswordReset = suspendCancellableCoroutine { continuation ->
+        auth.sendPasswordResetEmail(email)
+                .addOnSuccessListener { continuation.resume(PasswordReset.SENT) }
+                .addOnFailureListener {
+                    Log.w(TAG, "resetPassword: ", it)
+                    continuation.resume(when (it) {
+                        is FirebaseAuthInvalidUserException -> PasswordReset.SENT
+                        is FirebaseAuthInvalidCredentialsException -> PasswordReset.WRONG_EMAIL
+                        else -> PasswordReset.FAILED
+                    })
                 }
     }
 

@@ -36,6 +36,11 @@ fun LoginRoute(onSignedIn: () -> Unit, onRegister: (withEmail: Boolean) -> Unit,
         LoginManager.getInstance().logOut()
         viewModel.errorShown()
     }
+    LaunchedEffect(state.passwordReset) {
+        val result = state.passwordReset ?: return@LaunchedEffect
+        Toast.makeText(activity, result.message, Toast.LENGTH_LONG).show()
+        viewModel.passwordResetShown()
+    }
     LaunchedEffect(state.hasProfile) {
         val hasProfile = state.hasProfile ?: return@LaunchedEffect
         viewModel.leave()
@@ -44,6 +49,7 @@ fun LoginRoute(onSignedIn: () -> Unit, onRegister: (withEmail: Boolean) -> Unit,
     if (state.isCheckingProfile) return SplashScreen()
     val actions = LoginActions(
             onEmail = { email, password -> viewModel.signIn(SignInMethod.EMAIL, EmailAuthProvider.getCredential(email, password)) },
+            onForgottenPassword = viewModel::resetPassword,
             onRegister = { onRegister(true) },
             onFacebook = providers::signInWithFacebook,
             onGoogle = providers::signInWithGoogle,
