@@ -31,16 +31,19 @@ class FirebaseCardsRepository(
         private val preferences: SharedPreferences,
         private val onlyTag: String? = null) : CardsRepository {
     private val _foundCards = MutableStateFlow<Resource<List<Card>>?>(null)
+    private val _hasMore = MutableStateFlow(false)
     private val _nearestFirst = MutableStateFlow(false)
     private var myLocation: LatLng? = null
 
     /** Empty also after a failed search, so that the next one is not skipped. */
     private var searchedTags = emptyList<TagsObject>()
+    private var search: Search? = null
     private var running: Job? = null
     private val users get() = database.child("Users")
     private val currentUserId get() = auth.currentUser!!.uid
 
     override val foundCards: StateFlow<Resource<List<Card>>?> get() = _foundCards
+    override val hasMore: StateFlow<Boolean> get() = _hasMore
     override val nearestFirst: StateFlow<Boolean> get() = _nearestFirst
 
     override suspend fun search(again: Boolean): Unit = coroutineScope {
@@ -50,12 +53,23 @@ class FirebaseCardsRepository(
         val tags = users.child(currentUserId).child("tags").read()?.children?.mapNotNull { it.toTag() }
                 ?.map { it.copy(tagName = it.tagName.lowercase()) }
                 ?.filter { onlyTag == null || it.tagName == onlyTag }
+        val hadNearestFirst = _nearestFirst.value
         _nearestFirst.value = nearestFirst.await()
-        if (tags == null || !again && tags.isNotEmpty() && tags == searchedTags) return@coroutineScope
+        // The order decides who is downloaded first
+        val isSame = tags == searchedTags && _nearestFirst.value == hadNearestFirst
+        if (tags == null || !again && tags.isNotEmpty() && isSame) return@coroutineScope
         running?.cancel()
         searchedTags = tags
+        search = null
+        _hasMore.value = false
         if (tags.isEmpty()) _foundCards.value = Resource.emptydata(emptyList())
-        else running = launch { search(location, tags) }
+        else running = launch { start(location, tags) }
+    }
+
+    override suspend fun loadMore(): Unit = coroutineScope {
+        while (running?.isActive == true) running?.join()
+        val search = search ?: return@coroutineScope
+        if (_hasMore.value) running = launch { load(search) }
     }
 
     /** The settings save it on the phone too. */
@@ -64,7 +78,7 @@ class FirebaseCardsRepository(
         return saved.toString() == "true"
     }
 
-    private suspend fun search(location: LatLng, tags: List<TagsObject>) {
+    private suspend fun start(location: LatLng, tags: List<TagsObject>) {
         _foundCards.value = Resource.loading(emptyList())
         val myId = currentUserId
         val me = users.child(myId).read()
@@ -76,16 +90,49 @@ class FirebaseCardsRepository(
         val cards = readUsers(whoLikesMe)
                 .filterNot { it.child("connections/nope").hasChild(myId) }
                 .mapNotNull { user -> user.toPerson()?.let { rules.cardFor(it, likesMe = true) } }
+        load(Search(location, tags.maxOf { it.distance.toDoubleOrNull() ?: 0.0 }, rules, whoLikesMe + myId, cards).also { search = it })
+    }
+
+    private suspend fun load(search: Search) {
         try {
-            val near = findNear(location, tags.maxOf { it.distance.toDoubleOrNull() ?: 0.0 })
-            val others = readUsers(near - myId - whoLikesMe.toSet())
-                    .filterNot { it.child("connections/nope").hasChild(myId) || it.child("connections/yes").hasChild(myId) }
-                    .mapNotNull { user -> user.toPerson()?.let { rules.cardFor(it, likesMe = false) } }
-            _foundCards.value = Resource.success(cards + others)
+            search.findMore()
+            _hasMore.value = search.hasMore
+            _foundCards.value = Resource.success(search.cards)
         } catch (e: IOException) {
-            Log.e(TAG, "search: ", e)
+            Log.e(TAG, "load: ", e)
             searchedTags = emptyList()
-            _foundCards.value = Resource.error(e.toString(), cards)
+            _hasMore.value = false
+            _foundCards.value = Resource.error(e.toString(), search.cards)
+        }
+    }
+
+    /**
+     * Looks farther and farther, and downloads profiles only until there are enough of cards.
+     *
+     * @param farthest in kilometers
+     * @param known people who are not looked for
+     */
+    private inner class Search(private val location: LatLng, farthest: Double, private val rules: MatchingRules, known: List<String>, var cards: List<Card>) {
+        private val myId = currentUserId
+        private val known = known.toMutableSet()
+        private val distances = ArrayDeque(DISTANCES.filter { it < farthest } + farthest)
+
+        /** People in the searched area whose profiles are not downloaded yet. */
+        private val waiting = ArrayDeque<String>()
+        val hasMore get() = waiting.isNotEmpty() || distances.isNotEmpty()
+
+        suspend fun findMore() {
+            val enough = cards.size + ENOUGH
+            while (cards.size < enough && hasMore) {
+                if (waiting.isEmpty()) {
+                    waiting += findNear(location, distances.first()).filter(known::add)
+                    distances.removeFirst()
+                } else {
+                    cards = cards + readUsers(List(minOf(READ_AT_ONCE, waiting.size)) { waiting.removeFirst() })
+                            .filterNot { it.child("connections/nope").hasChild(myId) || it.child("connections/yes").hasChild(myId) }
+                            .mapNotNull { user -> user.toPerson()?.let { rules.cardFor(it, likesMe = false) } }
+                }
+            }
         }
     }
 
@@ -94,7 +141,11 @@ class FirebaseCardsRepository(
         ids.map { async { users.child(it).read() } }.awaitAll().filterNotNull()
     }
 
-    /** GeoFire's own search is not used, because it ends with what the phone remembers from the last time. */
+    /**
+     * GeoFire's own search is not used, because it ends with what the phone remembers from the last time.
+     *
+     * @return user ids, from the nearest one when it was chosen in the settings
+     */
     private suspend fun findNear(location: LatLng, kilometers: Double): List<String> = coroutineScope {
         val center = GeoLocation(location.latitude, location.longitude)
         val meters = kilometers * 1000
@@ -105,8 +156,10 @@ class FirebaseCardsRepository(
         areas.map { async { it.read() } }
                 .awaitAll()
                 .flatMap { it?.children ?: throw IOException("Locations cannot be read") }
-                .filter { person -> person.geoLocation()?.let { GeoFireUtils.getDistanceBetween(it, center) <= meters } == true }
-                .mapNotNull { it.key }
+                .mapNotNull { person -> person.geoLocation()?.let { person.key!! to GeoFireUtils.getDistanceBetween(it, center) } }
+                .filter { (_, distance) -> distance <= meters }
+                .let { near -> if (_nearestFirst.value) near.sortedBy { it.second } else near }
+                .map { it.first }
                 .distinct()
     }
 
@@ -121,6 +174,11 @@ class FirebaseCardsRepository(
 
         /** The biggest distance in kilometers which can be chosen, apart from any. */
         private const val BIGGEST_AREA = 1000
+
+        /** Kilometers of the next searched areas. */
+        private val DISTANCES = listOf(25.0, 100.0, 400.0, 1000.0)
+        internal const val ENOUGH = 10
+        internal const val READ_AT_ONCE = 20
 
         /** Returns null when the account is incomplete, and so it is not shown. */
         @JvmStatic

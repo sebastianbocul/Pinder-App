@@ -231,6 +231,74 @@ class FirebaseCardsRepositoryTest {
         assertEquals(listOf("adam"), shown)
     }
 
+    @Test
+    fun manyPeople_areLoadedInParts() {
+        repeat(45) { person("p$it") }
+        search()
+        assertEquals(20, shown.size)
+        assertEquals(true, cards.hasMore.value)
+        loadMore()
+        assertEquals(40, shown.size)
+        loadMore()
+        assertEquals(45, shown.toSet().size)
+        assertEquals(45, shown.size)
+        loadMore()
+        assertEquals(false, cards.hasMore.value)
+        loadMore()
+        assertEquals(45, shown.size)
+    }
+
+    @Test
+    fun whenNobodyNearFits_fartherOnesAreFoundAtOnce() {
+        repeat(30) {
+            person("old$it")
+            firebase.set("Users/old$it/dateOfBirth", "01/01/1900")
+        }
+        person("adam", latitude = 53.0)
+        search()
+        assertEquals(listOf("adam"), shown)
+        assertEquals(false, cards.hasMore.value)
+    }
+
+    @Test
+    fun nearestPeople_areLoadedFirst() {
+        phone.values["sortByDistance"] = "true"
+        repeat(25) { person("far$it", latitude = 52.1) }
+        person("near", latitude = 52.23, longitude = 21.01)
+        search()
+        assertEquals("near", shown.first())
+        assertEquals(20, shown.size)
+    }
+
+    @Test
+    fun changedOrder_startsTheSearchAgain() {
+        person("adam")
+        search()
+        person("ewa")
+        phone.values["sortByDistance"] = "true"
+        search()
+        assertEquals(setOf("adam", "ewa"), shown.toSet())
+    }
+
+    @Test
+    fun whenMoreCannotBeLoaded_foundPeopleStay() {
+        repeat(20) { person("p$it") }
+        search()
+        firebase.denyReading("Geofire")
+        loadMore()
+        assertEquals(Status.ERROR, status)
+        assertEquals(20, shown.size)
+        assertEquals(false, cards.hasMore.value)
+    }
+
+    @Test
+    fun beforeTheSearch_thereIsNothingToLoad() {
+        loadMore()
+        assertNull(status)
+    }
+
+    private fun loadMore() = runBlocking { cards.loadMore() }
+
     private fun search() = runBlocking { cards.search() }
 
     private fun person(id: String, sex: String = "Male", latitude: Double = 52.2, longitude: Double = 21.0) {
