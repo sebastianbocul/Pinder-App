@@ -86,29 +86,18 @@ class SettingsFirebaseSavingTest {
     }
 
     @Test
-    void changes_areSavedOnlyWhenLeavingTheScreen() {
+    void changes_areShownAndSavedAtOnce() {
         SettingsFirebase settings = new SettingsFirebase();
         settings.setDate("01/02/1990");
         settings.setShowMyLocation(false);
         settings.setSortByDistance(true);
-        assertEquals("14/05/1997", firebase.get("Users/me/dateOfBirth"));
 
-        settings.updateMyDb(true, 1);
-
+        assertEquals("01/02/1990", settings.getDate().getValue().data);
+        assertEquals(false, settings.getShowMyLocation().getValue().data);
+        assertEquals(true, settings.getSortByDistance().getValue().data);
         assertEquals("01/02/1990", firebase.get("Users/me/dateOfBirth"));
         assertEquals(false, firebase.get("Users/me/showMyLocation"));
         assertEquals(true, firebase.get("Users/me/sortByDistance"));
-        assertEquals(1, settings.getLogoutLiveData().getValue().data);
-    }
-
-    @Test
-    void unfinishedDate_isReplacedWithTheSavedOne() {
-        SettingsFirebase settings = new SettingsFirebase();
-        settings.setDate("01/0M/YYYY");
-        settings.updateMyDb(false, 0);
-
-        assertEquals("14/05/1997", settings.getDate().getValue().data);
-        assertEquals("14/05/1997", firebase.get("Users/me/dateOfBirth"));
     }
 
     @Test
@@ -122,8 +111,8 @@ class SettingsFirebaseSavingTest {
         SettingsFirebase settings = new SettingsFirebase();
         settings.deleteAccount();
 
-        assertEquals(Resource.Status.SUCCESS, settings.getLogoutLiveData().getValue().status);
-        assertEquals(1, settings.getLogoutLiveData().getValue().data);
+        assertEquals(Resource.Status.SUCCESS, settings.getAccountDeletion().getValue().status);
+        assertEquals(true, settings.getAccountDeletion().getValue().data);
         assertEquals(Collections.singletonMap("Users", Collections.singletonMap("adam", Collections.singletonMap("name", "Adam"))), firebase.get(""));
         verify(image).delete();
         verify(firebase.user).delete();
@@ -135,9 +124,11 @@ class SettingsFirebaseSavingTest {
         SettingsFirebase settings = new SettingsFirebase();
         settings.deleteAccount();
 
-        assertEquals(Resource.Status.ERROR, settings.getLogoutLiveData().getValue().status);
-        assertEquals("Due to safety reasons please re-login and try again", settings.getLogoutLiveData().getValue().message);
+        assertEquals(Resource.Status.ERROR, settings.getAccountDeletion().getValue().status);
+        assertEquals("Due to safety reasons please re-login and try again", settings.getAccountDeletion().getValue().message);
         assertTrue(firebase.exists("Users/me"));
+        settings.closeAccountDeletionError();
+        assertNull(settings.getAccountDeletion().getValue());
         verify(image, never()).delete();
         verify(firebase.user, never()).delete();
     }
@@ -149,7 +140,7 @@ class SettingsFirebaseSavingTest {
         firebase.denyWriting();
         settings.deleteAccount();
 
-        assertEquals("Account could not be deleted. Check your internet connection and try again", settings.getLogoutLiveData().getValue().message);
+        assertEquals("Account could not be deleted. Check your internet connection and try again", settings.getAccountDeletion().getValue().message);
         verify(firebase.user, never()).delete();
     }
 

@@ -35,8 +35,6 @@ import com.pinder.app.util.HideSoftKeyboard;
 import dagger.hilt.android.AndroidEntryPoint;
 import dagger.hilt.android.HiltAndroidApp;
 
-import static com.pinder.app.BaseApplication.LoginEnum.LOGGED;
-import static com.pinder.app.BaseApplication.UserStatus;
 
 @AndroidEntryPoint
 public class MainFragmentManager extends AppCompatActivity {
@@ -54,7 +52,6 @@ public class MainFragmentManager extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: ON CREATE");
         setContentView(R.layout.activity_main_fragment_menager);
-        UserStatus = LOGGED;
         bottomNavigationView = findViewById(R.id.bottom_navigation);
         bottomNavigationView.setSelectedItemId(R.id.nav_main);
 

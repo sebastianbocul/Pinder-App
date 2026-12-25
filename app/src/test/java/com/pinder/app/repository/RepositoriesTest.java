@@ -143,20 +143,21 @@ class RepositoriesTest {
     @Test
     void settings() {
         SettingsFirebase firebase = mock(SettingsFirebase.class);
-        SettingsViewModel viewModel = new SettingsViewModel(new SettingsRepository(firebase));
+        SettingsRepository repository = new SettingsRepository(firebase);
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getDate, viewModel::getDate);
-        returnsTheSame(new MutableLiveData<>(), firebase::getSortByDistance, viewModel::getSortByDistance);
-        returnsTheSame(new MutableLiveData<>(), firebase::getShowMyLocation, viewModel::getShowMyLocation);
-        returnsTheSame(new MutableLiveData<>(), firebase::getLogoutLiveData, viewModel::getLogoutLiveData);
+        returnsTheSame(new MutableLiveData<>(), firebase::getDate, repository::getDate);
+        returnsTheSame(new MutableLiveData<>(), firebase::getSortByDistance, repository::getSortByDistance);
+        returnsTheSame(new MutableLiveData<>(), firebase::getShowMyLocation, repository::getShowMyLocation);
+        returnsTheSame(new MutableLiveData<>(), firebase::getAccountDeletion, repository::getAccountDeletion);
+        SettingsViewModel viewModel = new SettingsViewModel(repository);
         viewModel.setDate("14/05/1997");
         verify(firebase).setDate("14/05/1997");
         viewModel.setShowMyLocation(true);
         verify(firebase).setShowMyLocation(true);
-        viewModel.updateMyDb(true, 1);
-        verify(firebase).updateMyDb(true, 1);
         viewModel.deleteAccount();
         verify(firebase).deleteAccount();
+        viewModel.closeAccountDeletionError();
+        verify(firebase).closeAccountDeletionError();
         viewModel.restartMatches();
         verify(firebase).restartMatches();
         viewModel.signOut();

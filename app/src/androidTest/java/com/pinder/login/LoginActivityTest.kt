@@ -1,5 +1,6 @@
 package com.pinder.login
 
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -23,18 +24,21 @@ class LoginActivityTest {
     @JvmField
     var repeatRule: RepeatRule = RepeatRule()
 
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
 
     @Test
     fun test_isActivityInView() {
         val activityScenario = ActivityScenario.launch(StartActivity::class.java)
-        logout()
+        logout(compose)
         onView(withId(R.id.loginActivity)).check(matches(isDisplayed()))
         loginEmail()
     }
 
     @Test
     fun test_elements_visibility() {
-        logout()
+        logout(compose)
         val activityScenario = ActivityScenario.launch(StartActivity::class.java)
         onView(withId(R.id.regulationsTextView)).check(matches(isDisplayed()))
         onView(withId(R.id.logo_text_view)).check(matches(isDisplayed()))
@@ -49,14 +53,14 @@ class LoginActivityTest {
     @Test
     @RepeatTest(5)
     fun test_loginEmail_goSettings_logout() {
-        logout()
+        logout(compose)
         loginEmail()
     }
 
     @Test
     @RepeatTest(5)
     fun test_loginGoogle_goSettings_logout() {
-        logout()
+        logout(compose)
         loginGoogle()
     }
 }
