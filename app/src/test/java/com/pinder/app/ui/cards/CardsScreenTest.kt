@@ -42,6 +42,14 @@ class CardsScreenTest {
     }
 
     @Test
+    fun nextCard_isNotReadBeforeItsTurn() {
+        show(card("Adam"), card("Ewa"))
+        compose.onNodeWithText("Ewa, ", substring = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Dislike").performClick()
+        compose.onNodeWithText("Ewa, ", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun cardOfSomeoneWhoLikesMe_saysIt() {
         show(card("Adam", likesMe = true))
         compose.onNodeWithText("Likes you").assertIsDisplayed()

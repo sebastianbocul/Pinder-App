@@ -31,7 +31,7 @@ class MainViewModel(private val mainRepository: MainRepository) : ViewModel() {
         addSource(answered) { update() }
     }
 
-    private val newMatchLD = MediatorLiveData<Card?>().apply {
+    private val newMatchLD: MediatorLiveData<Card?> = MediatorLiveData<Card?>().apply {
         addSource(mainRepository.newMatch) { event -> event.getContentIfNotHandled()?.let { value = it } }
     }
 

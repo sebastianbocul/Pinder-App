@@ -2,6 +2,12 @@ package com.pinder.app.ui
 
 import android.util.Log
 import android.view.View
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -35,6 +41,10 @@ class TagsFragmentTest {
 
     @get:Rule
     var activityScenarioRule = activityScenarioRule<StartActivity>()
+
+    /** The screens written in Compose. */
+    @get:Rule
+    val compose = createEmptyComposeRule()
 
     @Test
     @RepeatTest(1)
@@ -291,11 +301,12 @@ class TagsFragmentTest {
         //check cards not exists
         Thread.sleep(1000)
         //checking if frame is empty
-        onView(withId(R.id.item_card)).check(doesNotExist());
+        compose.onNodeWithContentDescription("Like").assertDoesNotExist()
         Thread.sleep(1000)
         //checking if tags are empty
         onView(withId(R.id.item_tags)).check(doesNotExist());
-        onView(withText(R.string.emptyTags)).check(matches(isDisplayed()))
+        waitForText("Change tags")
+        compose.onNodeWithText("Change tags").assertIsDisplayed()
         //go tags
         onView(withId(R.id.nav_tags)).check(matches(isDisplayed()))
         onView(withId(R.id.nav_tags)).perform(click())
@@ -349,7 +360,8 @@ class TagsFragmentTest {
         onView(withId(R.id.nav_main)).perform(click())
         Thread.sleep(5000)
         //click frame and if
-        onView(withId(R.id.frame)).perform(click())
+        waitForText("km away")
+        compose.onNodeWithText("km away", substring = true).performClick()
         Thread.sleep(1000)
         onView(withId(R.id.userProfileActivity)).check(matches(isDisplayed()))
 
@@ -369,7 +381,8 @@ class TagsFragmentTest {
         Thread.sleep(1000)
         onView(withId(R.id.nav_main)).check(matches(isDisplayed()))
         onView(withId(R.id.nav_main)).perform(click())
-        onView(withText(R.string.emptyTags)).check(matches(isDisplayed()))
+        waitForText("Change tags")
+        compose.onNodeWithText("Change tags").assertIsDisplayed()
         onView(withId(R.id.mainFragmentManager)).check(matches(isDisplayed()))
         Thread.sleep(3000)
     }
@@ -392,11 +405,12 @@ class TagsFragmentTest {
         //check cards not exists
         Thread.sleep(1000)
         //checking if frame is empty
-        onView(withId(R.id.item_card)).check(doesNotExist());
+        compose.onNodeWithContentDescription("Like").assertDoesNotExist()
         Thread.sleep(1000)
         //checking if tags are empty
         onView(withId(R.id.item_tags)).check(doesNotExist());
-        onView(withText(R.string.emptyTags)).check(matches(isDisplayed()))
+        waitForText("Change tags")
+        compose.onNodeWithText("Change tags").assertIsDisplayed()
         //go tags
         onView(withId(R.id.nav_tags)).check(matches(isDisplayed()))
         onView(withId(R.id.nav_tags)).perform(click())
@@ -499,7 +513,8 @@ class TagsFragmentTest {
         onView(withId(R.id.nav_main)).check(matches(isDisplayed()))
         onView(withId(R.id.nav_main)).perform(click())
         Thread.sleep(5000)
-        onView(withText(R.string.noMoreUsers)).check(matches(isDisplayed()))
+        waitForText("Change tags")
+        compose.onNodeWithText("Change tags").assertIsDisplayed()
 
 
         Thread.sleep(1000)
@@ -522,6 +537,11 @@ class TagsFragmentTest {
 
     }
 
+
+    /** People are loaded from the internet, which takes a different time every time. */
+    private fun waitForText(text: String) = compose.waitUntil(15_000) {
+        compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
 
     fun clickOnImageViewAtRow(position: Int) {
         onView(withId(R.id.tagsRecyclerView)).perform(actionOnItemAtPosition<RecyclerView.ViewHolder>(position, ClickOnImageView()))

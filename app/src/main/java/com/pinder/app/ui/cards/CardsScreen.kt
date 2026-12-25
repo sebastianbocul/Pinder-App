@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -100,7 +101,8 @@ private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card
                 if (card == top) {
                     SwipeableCard(card, swipe, onAnswer = { onAnswer(card, it) }, onClick = { onOpenProfile(card) })
                 } else {
-                    CardContent(card)
+                    // Only a picture until its turn comes; screen readers skip it
+                    CardContent(card, modifier = Modifier.clearAndSetSemantics {})
                 }
             }
         }
