@@ -1,26 +1,27 @@
 package com.pinder.app.viewmodels
 
 import android.content.SharedPreferences
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.pinder.app.repository.SettingsRepository
 import com.pinder.app.util.Resource
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 data class SettingsState(val birthDate: String, val showMyLocation: Boolean, val sortByDistance: Boolean)
 
 class SettingsViewModel(private val settingsRepository: SettingsRepository) : ViewModel() {
-    /** Has no value until the settings are loaded. */
-    val state: LiveData<SettingsState> = MediatorLiveData<SettingsState>().apply {
-        val sources = listOf(settingsRepository.date, settingsRepository.showMyLocation, settingsRepository.sortByDistance)
-        for (source in sources) addSource(source) {
-            value = SettingsState(
-                    settingsRepository.date.value?.data ?: return@addSource,
-                    settingsRepository.showMyLocation.value?.data ?: return@addSource,
-                    settingsRepository.sortByDistance.value?.data ?: return@addSource)
-        }
-    }
-    val accountDeletion: LiveData<Resource<Boolean>?> get() = settingsRepository.accountDeletion
+    /** Null until the settings are loaded. */
+    val state: StateFlow<SettingsState?> = combine(
+            settingsRepository.date, settingsRepository.showMyLocation, settingsRepository.sortByDistance) { date, showMyLocation, sortByDistance ->
+        SettingsState(
+                date?.data ?: return@combine null,
+                showMyLocation?.data ?: return@combine null,
+                sortByDistance?.data ?: return@combine null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val accountDeletion: StateFlow<Resource<Boolean>?> get() = settingsRepository.accountDeletion
 
     fun setDate(date: String) = settingsRepository.setDate(date)
 

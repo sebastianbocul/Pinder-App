@@ -1,8 +1,6 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.MutableLiveData;
-
-import com.pinder.app.InstantExecutorExtension;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.MatchesObject;
 import com.pinder.app.repository.MatchesRepository;
 
@@ -15,14 +13,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
+import static com.pinder.app.MainDispatcherExtension.show;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
+@ExtendWith(MainDispatcherExtension.class)
 class MatchesViewModelTest {
-    private final MutableLiveData<List<MatchesObject>> loaded = new MutableLiveData<>();
+    private final MutableStateFlow<List<MatchesObject>> loaded = MutableStateFlow(null);
     private MatchesViewModel viewModel;
 
     @BeforeEach
@@ -30,8 +32,7 @@ class MatchesViewModelTest {
         MatchesRepository repository = mock(MatchesRepository.class);
         when(repository.getMatches()).thenReturn(loaded);
         viewModel = new MatchesViewModel(repository);
-        viewModel.getState().observeForever(state -> {
-        });
+        show(viewModel.getState());
     }
 
     @Test

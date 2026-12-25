@@ -1,8 +1,6 @@
 package com.pinder.app.persistance
 
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.firebase.geofire.GeoFire
 import com.firebase.geofire.GeoLocation
 import com.google.android.gms.tasks.Task
@@ -17,21 +15,23 @@ import com.pinder.app.util.ApproximateLocation
 import com.pinder.app.util.Resource
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class SettingsFirebase {
-    private val dateLD = MutableLiveData<Resource<String>>()
-    private val showMyLocationLD = MutableLiveData<Resource<Boolean>>()
-    private val sortByDistanceLD = MutableLiveData<Resource<Boolean>>()
-    private val accountDeletionLD = MutableLiveData<Resource<Boolean>?>()
+    private val _date = MutableStateFlow<Resource<String>?>(null)
+    private val _showMyLocation = MutableStateFlow<Resource<Boolean>?>(null)
+    private val _sortByDistance = MutableStateFlow<Resource<Boolean>?>(null)
+    private val _accountDeletion = MutableStateFlow<Resource<Boolean>?>(null)
     private val database get() = FirebaseDatabase.getInstance().reference
     private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
 
-    val date: LiveData<Resource<String>> get() = dateLD
-    val showMyLocation: LiveData<Resource<Boolean>> get() = showMyLocationLD
-    val sortByDistance: LiveData<Resource<Boolean>> get() = sortByDistanceLD
+    val date: StateFlow<Resource<String>?> get() = _date
+    val showMyLocation: StateFlow<Resource<Boolean>?> get() = _showMyLocation
+    val sortByDistance: StateFlow<Resource<Boolean>?> get() = _sortByDistance
 
     /** Loading while the account is being deleted, success when it is gone. Null when nothing happens. */
-    val accountDeletion: LiveData<Resource<Boolean>?> get() = accountDeletionLD
+    val accountDeletion: StateFlow<Resource<Boolean>?> get() = _accountDeletion
 
     init {
         loadSettings()
@@ -46,19 +46,19 @@ class SettingsFirebase {
                 userReference.child(key).setValue(default)
                 default.toString()
             }
-            dateLD.postValue(Resource.success(read("dateOfBirth", "01/01/2000")))
-            showMyLocationLD.postValue(Resource.success(read("showMyLocation", false).toBoolean()))
-            sortByDistanceLD.postValue(Resource.success(read("sortByDistance", false).toBoolean()))
+            _date.value = Resource.success(read("dateOfBirth", "01/01/2000"))
+            _showMyLocation.value = Resource.success(read("showMyLocation", false).toBoolean())
+            _sortByDistance.value = Resource.success(read("sortByDistance", false).toBoolean())
         }
     }
 
-    fun setDate(date: String) = save("dateOfBirth", date, dateLD)
+    fun setDate(date: String) = save("dateOfBirth", date, _date)
 
-    fun setSortByDistance(sort: Boolean) = save("sortByDistance", sort, sortByDistanceLD)
+    fun setSortByDistance(sort: Boolean) = save("sortByDistance", sort, _sortByDistance)
 
-    fun setShowMyLocation(show: Boolean) = save("showMyLocation", show, showMyLocationLD)
+    fun setShowMyLocation(show: Boolean) = save("showMyLocation", show, _showMyLocation)
 
-    private fun <T> save(key: String, value: T, shown: MutableLiveData<Resource<T>>) {
+    private fun <T> save(key: String, value: T, shown: MutableStateFlow<Resource<T>?>) {
         shown.value = Resource.success(value)
         database.child("Users").child(currentUserId).child(key).setValue(value)
     }
@@ -68,7 +68,7 @@ class SettingsFirebase {
      * to the data any more, so the order matters.
      */
     fun deleteAccount() {
-        accountDeletionLD.value = Resource.loading(null)
+        _accountDeletion.value = Resource.loading(null)
         val user = FirebaseAuth.getInstance().currentUser!!
         user.getIdToken(true)
                 .onSuccessTask { token ->
@@ -80,10 +80,10 @@ class SettingsFirebase {
                 }
                 .onSuccessTask { deleteDatabaseData(user.uid) }
                 .onSuccessTask { user.delete() }
-                .addOnSuccessListener { accountDeletionLD.value = Resource.success(true) }
+                .addOnSuccessListener { _accountDeletion.value = Resource.success(true) }
                 .addOnFailureListener {
                     Log.e(TAG, "deleteAccount: ", it)
-                    accountDeletionLD.value = Resource.error(
+                    _accountDeletion.value = Resource.error(
                             if (it is FirebaseAuthRecentLoginRequiredException) "Due to safety reasons please re-login and try again"
                             else "Account could not be deleted. Check your internet connection and try again", null)
                 }
@@ -122,7 +122,7 @@ class SettingsFirebase {
     }
 
     fun closeAccountDeletionError() {
-        accountDeletionLD.value = null
+        _accountDeletion.value = null
     }
 
     fun signOut() = FirebaseAuth.getInstance().signOut()

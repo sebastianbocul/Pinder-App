@@ -1,7 +1,6 @@
 package com.pinder.app.persistance;
 
 import com.pinder.app.FakeFirebase;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.PopularTagsObject;
 import com.pinder.app.models.TagsObject;
 import com.pinder.app.util.Resource;
@@ -9,7 +8,6 @@ import com.pinder.app.util.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -21,7 +19,6 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-@ExtendWith(InstantExecutorExtension.class)
 class TagsFirebaseTest {
     private static final TagsObject BIKE = new TagsObject("bike", "Any", "20", "30", "100");
     private final FakeFirebase firebase = new FakeFirebase("me");

@@ -1,19 +1,19 @@
 package com.pinder.app.persistance
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.FirebaseDatabase
 import com.pinder.app.models.PopularTagsObject
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.Resource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class PopularTagsFirebase {
     private val tags = ArrayList<PopularTagsObject>()
-    private val tagsLD = MutableLiveData<Resource<List<PopularTagsObject>>>()
+    private val _allPopularTags = MutableStateFlow<Resource<List<PopularTagsObject>>?>(null)
 
     /** All tags with the number of people who use them. */
-    val allPopularTags: LiveData<Resource<List<PopularTagsObject>>> get() = tagsLD
+    val allPopularTags: StateFlow<Resource<List<PopularTagsObject>>?> get() = _allPopularTags
 
     init {
         FirebaseDatabase.getInstance().reference.child("Tags").addChildEventListener(object : ChildListener() {
@@ -22,7 +22,7 @@ class PopularTagsFirebase {
             override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) = update(snapshot)
 
             override fun onChildRemoved(snapshot: DataSnapshot) {
-                if (tags.removeAll { it.tagName == snapshot.key }) tagsLD.postValue(Resource.success(tags))
+                if (tags.removeAll { it.tagName == snapshot.key }) _allPopularTags.value = Resource.success(tags)
             }
         })
     }
@@ -31,6 +31,6 @@ class PopularTagsFirebase {
         val name = tag.key ?: return
         tags.removeAll { it.tagName == name }
         tags += PopularTagsObject(name, tag.childrenCount.toInt())
-        tagsLD.postValue(Resource.success(tags))
+        _allPopularTags.value = Resource.success(tags)
     }
 }

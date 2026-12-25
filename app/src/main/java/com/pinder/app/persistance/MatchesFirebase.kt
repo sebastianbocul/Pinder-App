@@ -1,8 +1,6 @@
 package com.pinder.app.persistance
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.FirebaseDatabase
@@ -11,6 +9,8 @@ import com.pinder.app.ui.dialogs.SharedPreferencesHelper
 import com.pinder.app.util.ChildListener
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class MatchesFirebase(private val context: Context) {
     private val currentUserId = FirebaseAuth.getInstance().currentUser!!.uid
@@ -18,10 +18,10 @@ class MatchesFirebase(private val context: Context) {
     private val currentUserReference = database.child("Users").child(currentUserId)
     private val matchesReference = currentUserReference.child("connections").child("matches")
     private val loaded = ArrayList<MatchesObject>()
-    private val matchesLD = MutableLiveData<List<MatchesObject>>()
+    private val _matches = MutableStateFlow<List<MatchesObject>?>(null)
 
     /** In no particular order. */
-    val matches: LiveData<List<MatchesObject>> get() = matchesLD
+    val matches: StateFlow<List<MatchesObject>?> get() = _matches
 
     init {
         loadMatches()
@@ -84,5 +84,7 @@ class MatchesFirebase(private val context: Context) {
         }
     }
 
-    private fun publish() = matchesLD.postValue(loaded.toList())
+    private fun publish() {
+        _matches.value = loaded.toList()
+    }
 }

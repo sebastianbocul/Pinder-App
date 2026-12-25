@@ -1,18 +1,18 @@
 package com.pinder.app.persistance
 
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.UserProfile
 import com.pinder.app.util.CalculateDistance
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** Reads only the fields the profile screen shows, never the whole list of users. */
 class UserProfileFirebase(private val databaseReference: DatabaseReference, val currentUserId: String) {
-    fun getProfile(userId: String): LiveData<UserProfile> {
+    fun getProfile(userId: String): StateFlow<UserProfile?> {
         val user = "Users/$userId/"
         val me = "Users/$currentUserId/"
         val tags = if (userId == currentUserId) me + "tags" else me + "connections/matches/$userId/mutualTags"
@@ -20,7 +20,7 @@ class UserProfileFirebase(private val databaseReference: DatabaseReference, val 
         val paths = setOf(user + "name", user + "sex", user + "dateOfBirth", user + "description", user + "images",
                 user + "location/locality", user + "location/latitude", user + "location/longitude",
                 me + "location/latitude", me + "location/longitude", tags)
-        val profile = MutableLiveData<UserProfile>()
+        val profile = MutableStateFlow<UserProfile?>(null)
         val values = HashMap<String, DataSnapshot?>()
 
         fun text(path: String) = values[path]?.value?.toString().orEmpty()
@@ -45,8 +45,8 @@ class UserProfileFirebase(private val databaseReference: DatabaseReference, val 
         return profile
     }
 
-    fun isMatch(userId: String): LiveData<Boolean> {
-        val isMatch = MutableLiveData<Boolean>()
+    fun isMatch(userId: String): StateFlow<Boolean?> {
+        val isMatch = MutableStateFlow<Boolean?>(null)
         read("Users/$currentUserId/connections/matches/$userId") { isMatch.value = it != null && it.exists() }
         return isMatch
     }

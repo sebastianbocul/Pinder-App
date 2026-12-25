@@ -7,8 +7,6 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
 import androidx.exifinterface.media.ExifInterface
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.storage.FirebaseStorage
@@ -19,28 +17,30 @@ import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** The current user's profile. Images are saved as a list, and the first one is the profile picture. */
 class ProfileFirebase(private val context: Context) {
     private val userId = FirebaseAuth.getInstance().currentUser!!.uid
     private val userReference = FirebaseDatabase.getInstance().reference.child("Users").child(userId)
     private val imagesReference = userReference.child("images")
-    private val nameLD = MutableLiveData<Resource<String>>()
-    private val descriptionLD = MutableLiveData<Resource<String>>()
-    private val imagesLD = MutableLiveData<Resource<ArrayList<String>>>()
-    private val messageLD = MutableLiveData<Event<ProfileMessage>>()
-    private val showProgressBarLD = MutableLiveData(false)
+    private val _name = MutableStateFlow<Resource<String>?>(null)
+    private val _description = MutableStateFlow<Resource<String>?>(null)
+    private val _images = MutableStateFlow<Resource<ArrayList<String>>?>(null)
+    private val _message = MutableStateFlow<Event<ProfileMessage>?>(null)
+    private val _showProgressBar = MutableStateFlow(false)
 
     /** Names of the image files, in the order of the images. */
     private var fileNames = emptyList<String>()
     private var chosenPosition = 0
     private var chosenFileName: String? = null
 
-    val name: LiveData<Resource<String>> get() = nameLD
-    val description: LiveData<Resource<String>> get() = descriptionLD
-    val images: LiveData<Resource<ArrayList<String>>> get() = imagesLD
-    val message: LiveData<Event<ProfileMessage>> get() = messageLD
-    val showProgressBar: LiveData<Boolean> get() = showProgressBarLD
+    val name: StateFlow<Resource<String>?> get() = _name
+    val description: StateFlow<Resource<String>?> get() = _description
+    val images: StateFlow<Resource<ArrayList<String>>?> get() = _images
+    val message: StateFlow<Event<ProfileMessage>?> get() = _message
+    val showProgressBar: StateFlow<Boolean> get() = _showProgressBar
 
     init {
         removeGapsBetweenImages()
@@ -50,7 +50,7 @@ class ProfileFirebase(private val context: Context) {
     fun loadImages() = imagesReference.readOnce { saved ->
         saved.child("$chosenPosition").text("name")?.let { chosenFileName = it }
         fileNames = saved.children.map { it.text("name").orEmpty() }
-        imagesLD.value = Resource.success(saved.children.mapTo(ArrayList()) { it.text("uri").orEmpty() })
+        _images.value = Resource.success(saved.children.mapTo(ArrayList()) { it.text("uri").orEmpty() })
     }
 
     fun setImagePosition(position: Int) {
@@ -59,8 +59,8 @@ class ProfileFirebase(private val context: Context) {
     }
 
     fun saveUserInformation(name: String, description: String) {
-        nameLD.postValue(Resource.success(name))
-        descriptionLD.postValue(Resource.success(description))
+        _name.value = Resource.success(name)
+        _description.value = Resource.success(description)
         userReference.updateChildren(mapOf("name" to name, "description" to description))
     }
 
@@ -92,7 +92,7 @@ class ProfileFirebase(private val context: Context) {
     }
 
     fun addImage(picture: Uri) {
-        showProgressBarLD.value = true
+        _showProgressBar.value = true
         val bitmap = readBitmap(picture)
         if (bitmap == null) {
             onImageNotAdded()
@@ -111,21 +111,21 @@ class ProfileFirebase(private val context: Context) {
     }
 
     private fun onImageUploaded(fileName: String, uri: Uri) {
-        val position = imagesLD.value?.data?.size ?: 0
+        val position = _images.value?.data?.size ?: 0
         imagesReference.updateChildren(mapOf("$position" to mapOf("uri" to uri.toString(), "name" to fileName)))
         report(ProfileMessage.IMAGE_ADDED)
         loadImages()
         loadUser()
-        showProgressBarLD.value = false
+        _showProgressBar.value = false
     }
 
     private fun onImageNotAdded() {
         report(ProfileMessage.IMAGE_NOT_ADDED)
-        showProgressBarLD.value = false
+        _showProgressBar.value = false
     }
 
     private fun report(message: ProfileMessage) {
-        messageLD.value = Event(message)
+        _message.value = Event(message)
     }
 
     private fun imageFile(name: String) =
@@ -134,8 +134,8 @@ class ProfileFirebase(private val context: Context) {
     /** Also makes sure that the first image is the profile picture. */
     private fun loadUser() = userReference.readOnce { user ->
         if (!user.exists()) return@readOnce
-        user.text("name")?.let { nameLD.value = Resource.success(it) }
-        user.text("description")?.let { descriptionLD.value = Resource.success(it) }
+        user.text("name")?.let { _name.value = Resource.success(it) }
+        user.text("description")?.let { _description.value = Resource.success(it) }
         val images = user.child("images")
         val profilePicture = if (images.exists()) images.child("0").text("uri") else "default"
         if (profilePicture != null) userReference.child("profileImageUrl").setValue(profilePicture)

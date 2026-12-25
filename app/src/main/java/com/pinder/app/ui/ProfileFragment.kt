@@ -9,15 +9,16 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.R
 import com.pinder.app.models.ProfileMessage
 import com.pinder.app.ui.profile.PhotoActions
 import com.pinder.app.ui.profile.ProfileScreen
 import com.pinder.app.ui.theme.PinderTheme
+import com.pinder.app.util.collectWhenStarted
 import com.pinder.app.viewmodels.ProfileViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -39,9 +40,9 @@ class ProfileFragment : Fragment() {
                 onDelete = profileViewModel::deletePhoto,
                 onMakeMain = profileViewModel::makePhotoMain)
         view.setContent {
-            val text by profileViewModel.text.observeAsState()
-            val photos by profileViewModel.photos.observeAsState()
-            val isPhotoSent by profileViewModel.isPhotoSent.observeAsState(false)
+            val text by profileViewModel.text.collectAsStateWithLifecycle()
+            val photos by profileViewModel.photos.collectAsStateWithLifecycle()
+            val isPhotoSent by profileViewModel.isPhotoSent.collectAsStateWithLifecycle()
             PinderTheme {
                 ProfileScreen(text, photos, isPhotoSent, photoActions, profileViewModel::editName, profileViewModel::editDescription)
             }
@@ -51,8 +52,8 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         profileViewModel.loadPhotos()
-        profileViewModel.message.observe(viewLifecycleOwner) { event ->
-            event.getContentIfNotHandled()?.let { Toast.makeText(requireContext(), describe(it), Toast.LENGTH_SHORT).show() }
+        profileViewModel.message.collectWhenStarted(viewLifecycleOwner) { event ->
+            event?.getContentIfNotHandled()?.let { Toast.makeText(requireContext(), describe(it), Toast.LENGTH_SHORT).show() }
         }
     }
 

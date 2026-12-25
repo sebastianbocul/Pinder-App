@@ -8,12 +8,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.ChatActivity
 import com.pinder.app.MainFragmentManager
 import com.pinder.app.R
@@ -46,8 +46,8 @@ class MainFragment : Fragment() {
         val view = ComposeView(requireContext())
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         view.setContent {
-            val state by mainViewModel.state.observeAsState()
-            val newMatch by mainViewModel.newMatch.observeAsState()
+            val state by mainViewModel.state.collectAsStateWithLifecycle()
+            val newMatch by mainViewModel.newMatch.collectAsStateWithLifecycle()
             PinderTheme {
                 CardsScreen(state, answerFromProfile, ::answer, ::openProfile,
                         onOpenTags = { mainActivity().replaceTabPage(R.id.nav_tags) })

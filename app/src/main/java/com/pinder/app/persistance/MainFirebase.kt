@@ -4,8 +4,6 @@ import android.content.Context
 import android.location.Address
 import android.preference.PreferenceManager
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.firebase.geofire.GeoFire
 import com.firebase.geofire.GeoLocation
 import com.firebase.geofire.GeoQueryEventListener
@@ -30,12 +28,14 @@ import com.pinder.app.util.text
 import com.pinder.app.util.toTag
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** Finds people to show on the cards: first those who like me, then others who are near. */
 class MainFirebase(private val context: Context, private val deviceLocation: DeviceLocation) {
     private val cards = ArrayList<Card>()
-    private val cardsLD = MutableLiveData<Resource<ArrayList<Card>>>()
-    private val newMatchLD = MutableLiveData<Event<Card>>()
+    private val _foundCards = MutableStateFlow<Resource<ArrayList<Card>>?>(null)
+    private val _newMatch = MutableStateFlow<Event<Card>?>(null)
     private val myInfo = HashMap<String, String>()
     private val usersWhoLikeMe = HashSet<String>()
 
@@ -48,8 +48,8 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
     private val users get() = database.child("Users")
     private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
 
-    val cardsArrayLD: LiveData<Resource<ArrayList<Card>>> get() = cardsLD
-    val newMatch: LiveData<Event<Card>> get() = newMatchLD
+    val foundCards: StateFlow<Resource<ArrayList<Card>>?> get() = _foundCards
+    val newMatch: StateFlow<Event<Card>?> get() = _newMatch
 
     /** "true", "false", or "notFound" when the user has not chosen yet. */
     var sortByDistance = "false"
@@ -81,7 +81,7 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
             } else {
                 myTags.clear()
                 cards.clear()
-                cardsLD.postValue(Resource.emptydata(cards))
+                _foundCards.value = Resource.emptydata(cards)
             }
         }
     }
@@ -100,12 +100,12 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
 
     private fun findUsers() {
         cards.clear()
-        cardsLD.postValue(Resource.loading(cards))
+        _foundCards.value = Resource.loading(cards)
         Completable.concatArray(loadMyInfo(), loadUsersWhoLikeMe(), loadUsersInRange())
                 .subscribeOn(Schedulers.io())
-                .subscribe({ cardsLD.postValue(Resource.success(cards)) }, {
+                .subscribe({ _foundCards.value = Resource.success(cards) }, {
                     Log.e(TAG, "findUsers: ", it)
-                    cardsLD.postValue(Resource.error(it.toString(), cards))
+                    _foundCards.value = Resource.error(it.toString(), cards)
                 })
     }
 
@@ -200,7 +200,7 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
             database.updateChildren(matchUpdates(myId, card.userId, chatId, card.mutualTagsMap)) { error, _ ->
                 if (error != null) Log.e(TAG, "like: $error")
             }
-            newMatchLD.value = Event(card)
+            _newMatch.value = Event(card)
         }
     }
 

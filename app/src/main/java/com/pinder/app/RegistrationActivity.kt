@@ -17,6 +17,7 @@ import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.util.StartScreen
+import com.pinder.app.util.collectWhenStarted
 import com.pinder.app.viewmodels.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -37,7 +38,7 @@ class RegistrationActivity : AppCompatActivity() {
             if (!withEmail) cancelRegistration()
             finish()
         }
-        authViewModel.registrationResult.observe(this) { event -> event.getContentIfNotHandled()?.let(::showResult) }
+        authViewModel.registrationResult.collectWhenStarted(this) { event -> event?.getContentIfNotHandled()?.let(::showResult) }
         val suggestedName = if (withEmail) "" else authViewModel.getDisplayName().orEmpty().substringBefore(" ")
         enableEdgeToEdge(lightSystemBar, lightSystemBar)
         setContent {

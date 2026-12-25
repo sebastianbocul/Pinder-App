@@ -1,13 +1,11 @@
 package com.pinder.app.persistance;
 
 import com.pinder.app.FakeFirebase;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.UserProfile;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -15,7 +13,6 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-@ExtendWith(InstantExecutorExtension.class)
 class UserProfileFirebaseSavingTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final UserProfileFirebase profiles = new UserProfileFirebase(firebase.reference(""), "me");

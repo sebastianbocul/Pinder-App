@@ -13,13 +13,11 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.pinder.app.FakeFirebase;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.ProfileMessage;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.MockedConstruction;
@@ -47,7 +45,6 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
 class ProfileFirebaseTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final ContentResolver resolver = mock(ContentResolver.class);

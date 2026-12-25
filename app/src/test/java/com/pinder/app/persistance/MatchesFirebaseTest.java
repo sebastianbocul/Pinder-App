@@ -1,7 +1,6 @@
 package com.pinder.app.persistance;
 
 import com.pinder.app.FakeFirebase;
-import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.FakePreferences;
 import com.pinder.app.models.MatchesObject;
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
@@ -9,7 +8,6 @@ import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -25,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(InstantExecutorExtension.class)
 class MatchesFirebaseTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final FakePreferences phone = new FakePreferences();

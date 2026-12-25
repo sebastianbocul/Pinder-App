@@ -1,14 +1,14 @@
 package com.pinder.app.repository
 
-import androidx.lifecycle.LiveData
 import com.pinder.app.persistance.SettingsFirebase
 import com.pinder.app.util.Resource
+import kotlinx.coroutines.flow.StateFlow
 
 class SettingsRepository(private val settingsFirebase: SettingsFirebase) {
-    val date: LiveData<Resource<String>> get() = settingsFirebase.date
-    val sortByDistance: LiveData<Resource<Boolean>> get() = settingsFirebase.sortByDistance
-    val showMyLocation: LiveData<Resource<Boolean>> get() = settingsFirebase.showMyLocation
-    val accountDeletion: LiveData<Resource<Boolean>?> get() = settingsFirebase.accountDeletion
+    val date: StateFlow<Resource<String>?> get() = settingsFirebase.date
+    val sortByDistance: StateFlow<Resource<Boolean>?> get() = settingsFirebase.sortByDistance
+    val showMyLocation: StateFlow<Resource<Boolean>?> get() = settingsFirebase.showMyLocation
+    val accountDeletion: StateFlow<Resource<Boolean>?> get() = settingsFirebase.accountDeletion
 
     fun setDate(date: String) = settingsFirebase.setDate(date)
 

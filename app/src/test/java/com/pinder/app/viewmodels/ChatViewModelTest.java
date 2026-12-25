@@ -1,8 +1,6 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.MutableLiveData;
-
-import com.pinder.app.InstantExecutorExtension;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.ChatObject;
 import com.pinder.app.repository.ChatRepository;
 import com.pinder.app.util.Resource;
@@ -15,6 +13,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.ArrayList;
 import java.util.List;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -26,9 +27,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
+@ExtendWith(MainDispatcherExtension.class)
 class ChatViewModelTest {
-    private final MutableLiveData<Resource<List<ChatObject>>> messages = new MutableLiveData<>();
+    private final MutableStateFlow<Resource<List<ChatObject>>> messages = MutableStateFlow(null);
     private ChatRepository repository;
     private ChatViewModel viewModel;
 

@@ -1,9 +1,6 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
-import com.pinder.app.InstantExecutorExtension;
+import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.PopularTagsObject;
 import com.pinder.app.models.TagsObject;
 import com.pinder.app.repository.PopularTagsRepository;
@@ -20,6 +17,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+import kotlinx.coroutines.flow.StateFlow;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
+import static com.pinder.app.MainDispatcherExtension.show;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,10 +31,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(InstantExecutorExtension.class)
+@ExtendWith(MainDispatcherExtension.class)
 class TagsViewModelTest {
     private static final TagsObject BIKE = new TagsObject("bike", "Any", "18", "99", "100");
-    private final MutableLiveData<Resource<List<TagsObject>>> loaded = new MutableLiveData<>();
+    private final MutableStateFlow<Resource<List<TagsObject>>> loaded = MutableStateFlow(null);
     private final TagsRepository repository = mock(TagsRepository.class);
     private TagsViewModel viewModel;
 
@@ -40,8 +42,7 @@ class TagsViewModelTest {
     void setup() {
         when(repository.getAllTags()).thenReturn(loaded);
         viewModel = new TagsViewModel(repository);
-        viewModel.getTags().observeForever(tags -> {
-        });
+        show(viewModel.getTags());
     }
 
     @Test
@@ -89,10 +90,9 @@ class TagsViewModelTest {
         PopularTagsObject popular = new PopularTagsObject("popular", 100);
         PopularTagsObject medium = new PopularTagsObject("medium", 20);
         PopularTagsRepository popularTags = mock(PopularTagsRepository.class);
-        when(popularTags.getAllPopularTags()).thenReturn(new MutableLiveData<>(Resource.success(Arrays.asList(rare, popular, medium))));
-        LiveData<List<PopularTagsObject>> shown = new PopularTagsViewModel(popularTags).getTags();
-        shown.observeForever(tags -> {
-        });
+        when(popularTags.getAllPopularTags()).thenReturn(MutableStateFlow(Resource.success(Arrays.asList(rare, popular, medium))));
+        StateFlow<List<PopularTagsObject>> shown = new PopularTagsViewModel(popularTags).getTags();
+        show(shown);
         assertEquals(Arrays.asList(popular, medium, rare), shown.getValue());
     }
 }
