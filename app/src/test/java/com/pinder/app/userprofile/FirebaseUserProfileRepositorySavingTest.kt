@@ -65,6 +65,9 @@ class FirebaseUserProfileRepositorySavingTest {
         assertFalse(firebase.exists("Chat/chat1"))
         assertEquals(true, firebase.get("Users/me/connections/blocked/adam"))
         assertEquals(null, firebase.get("Users/adam/connections/blocked"))
+        // They would hide the person also after unblocking
+        assertFalse(firebase.exists("Users/me/connections/nope"))
+        assertFalse(firebase.exists("Users/adam/connections/nope"))
     }
 
     @Test

@@ -58,23 +58,21 @@ class FirebaseUserProfileRepositoryTest {
     }
 
     @Test
-    fun unmatch_removesMatchAndChatForBothUsers() {
+    fun matchAndChat_areRemovedForBothUsers() {
         val expected = mutableMapOf<String, Any?>()
         expected["Chat/chat1"] = null
         expected["ChatMembers/chat1"] = null
         expected["Users/me/connections/matches/adam"] = null
         expected["Users/me/connections/yes/adam"] = null
-        expected["Users/me/connections/nope/adam"] = true
         expected["Users/adam/connections/matches/me"] = null
         expected["Users/adam/connections/yes/me"] = null
-        expected["Users/adam/connections/nope/me"] = true
 
-        assertEquals(expected, FirebaseUserProfileRepository.unmatchUpdates("me", "adam", "chat1"))
+        assertEquals(expected, FirebaseUserProfileRepository.removedMatch("me", "adam", "chat1"))
     }
 
     @Test
     fun unmatch_withoutChatId_neverTouchesAllChats() {
-        assertTrue(FirebaseUserProfileRepository.unmatchUpdates("me", "adam", null).keys
+        assertTrue(FirebaseUserProfileRepository.removedMatch("me", "adam", null).keys
                 .none { path -> path.startsWith("Chat") })
     }
 

@@ -144,7 +144,8 @@ def main():
 
     print("\nBlock")
     reset()
-    block = {**unmatch("ann", "bob", "c1"), "Users/ann/connections/blocked/bob": True}
+    block = {path: value for path, value in unmatch("ann", "bob", "c1").items() if "/nope/" not in path}
+    block["Users/ann/connections/blocked/bob"] = True
     check(False, "block in another user's name", "eve", "PATCH", "", block)
     check(True, "block a match", "ann", "PATCH", "", block)
     check(True, "block somebody unknown", "ann", "PUT", "Users/ann/connections/blocked/eve", True)
@@ -152,6 +153,12 @@ def main():
     check(False, "like somebody who blocked me", "bob", "PUT", "Users/ann/connections/yes/bob", True)
     check(False, "like somebody I blocked", "ann", "PUT", "Users/bob/connections/yes/ann", True)
     check(False, "read the chat after being blocked", "bob", "GET", "Chat/c1")
+
+    unblock = {"Users/ann/connections/blocked/bob": None, "Users/bob/connections/nope/ann": None}
+    check(True, "dislike somebody I blocked", "ann", "PUT", "Users/bob/connections/nope/ann", True)
+    check(False, "unblock in another user's name", "bob", "PATCH", "", unblock)
+    check(True, "unblock", "ann", "PATCH", "", unblock)
+    check(True, "like somebody who unblocked me", "bob", "PUT", "Users/ann/connections/yes/bob", True)
 
     print("\nOther data")
     check(True, "search by location", "eve", "GET", "Geofire", query='&orderBy="g"&startAt="a"&endAt="b"')

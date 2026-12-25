@@ -22,4 +22,7 @@ object SettingsModules {
     @Provides
     fun accountRepository(auth: FirebaseAuth, database: DatabaseReference, storage: FirebaseStorage): AccountRepository =
             FirebaseAccountRepository(auth, database, storage)
+
+    @Provides
+    fun blockedRepository(auth: FirebaseAuth, database: DatabaseReference): BlockedRepository = FirebaseBlockedRepository(auth, database)
 }

@@ -31,6 +31,10 @@ sealed interface Route : NavKey {
     @Serializable
     data object Looks : Route
 
+    /** People I blocked. */
+    @Serializable
+    data object Blocked : Route
+
     /** @param isOnCard whether the person waits for my answer */
     @Serializable
     data class Profile(val userId: String, val isOnCard: Boolean) : Route

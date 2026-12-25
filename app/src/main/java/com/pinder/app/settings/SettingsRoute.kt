@@ -16,7 +16,8 @@ import com.pinder.app.notifications.rememberNotificationsState
 
 /** @param onSignedOut the whole app should start again */
 @Composable
-fun SettingsRoute(onSignedOut: () -> Unit, onOpenLooks: () -> Unit, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(onSignedOut: () -> Unit, onOpenLooks: () -> Unit, onOpenBlocked: () -> Unit, onBack: () -> Unit,
+                  viewModel: SettingsViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -42,6 +43,7 @@ fun SettingsRoute(onSignedOut: () -> Unit, onOpenLooks: () -> Unit, onBack: () -
             onOpenLooks = onOpenLooks,
             onAppearance = viewModel::setAppearance,
             onNotifications = if (notifications.areOn) notifications.openSettings else notifications.turnOn,
+            onOpenBlocked = onOpenBlocked,
             onReport = viewModel::report,
             onSignOut = ::signOut,
             onDeleteAccount = viewModel::deleteAccount,

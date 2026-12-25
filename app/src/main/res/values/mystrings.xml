@@ -69,7 +69,7 @@
     <string name="user_report_and_block">Also block this person</string>
     <string name="user_block">Block</string>
     <string name="user_block_title">Block %1$s?</string>
-    <string name="user_block_details">You will not see each other again, and your chat will be deleted. This cannot be undone.</string>
+    <string name="user_block_details">You will not see each other, and your chat will be deleted. You can unblock this person in the settings, but the chat will not come back.</string>
     <string name="user_blocked">%1$s is blocked</string>
     <string name="user_unmatch">Unmatch</string>
     <string name="user_unmatch_title">Unmatch %1$s?</string>
@@ -110,6 +110,17 @@
     <string name="location_denied">Without the location nobody can be found. If the question does not appear again, allow it in the settings of the phone.</string>
     <string name="location_settings">Open settings</string>
     <string name="settings">Settings</string>
+    <string name="blocked">Blocked people</string>
+    <string name="blocked_details">You and these people cannot see each other.</string>
+    <string name="blocked_nobody">You have not blocked anybody.</string>
+    <string name="blocked_failed">Blocked people could not be loaded.</string>
+    <string name="blocked_again">Try again</string>
+    <string name="blocked_deleted">Deleted account</string>
+    <string name="blocked_unblock">Unblock</string>
+    <string name="blocked_question">Unblock %1$s?</string>
+    <string name="blocked_question_details">You may see each other on the cards again. Your old chat will not come back.</string>
+    <string name="blocked_unblocked">%1$s is unblocked</string>
+    <string name="blocked_not_unblocked">%1$s could not be unblocked</string>
     <string name="settings_you">You</string>
     <string name="settings_birth_date">Date of birth</string>
     <string name="settings_show_location">Show me on the map</string>

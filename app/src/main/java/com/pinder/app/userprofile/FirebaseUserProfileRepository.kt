@@ -51,13 +51,15 @@ class FirebaseUserProfileRepository(private val databaseReference: DatabaseRefer
         return isMatch
     }
 
-    override fun unmatch(userId: String) = separateFrom(userId, emptyMap())
+    override fun unmatch(userId: String) =
+            separateFrom(userId, mapOf("Users/$currentUserId/connections/nope/$userId" to true, "Users/$userId/connections/nope/$currentUserId" to true))
 
+    /** Without dislikes, because a blocked person is hidden anyway, and should not be after unblocking. */
     override fun block(userId: String) = separateFrom(userId, mapOf("Users/$currentUserId/connections/blocked/$userId" to true))
 
     private fun separateFrom(userId: String, more: Map<String, Any>) {
         read("Users/$currentUserId/connections/matches/$userId/ChatId") { chatId ->
-            databaseReference.updateChildren(unmatchUpdates(currentUserId, userId, chatId?.value?.toString()) + more) { error, _ ->
+            databaseReference.updateChildren(removedMatch(currentUserId, userId, chatId?.value?.toString()) + more) { error, _ ->
                 if (error != null) Log.e(TAG, "separateFrom: $error")
             }
         }
@@ -71,7 +73,7 @@ class FirebaseUserProfileRepository(private val databaseReference: DatabaseRefer
         private const val TAG = "UserProfileRepository"
 
         @JvmStatic
-        fun unmatchUpdates(currentUserId: String, userId: String, chatId: String?): Map<String, Any?> {
+        fun removedMatch(currentUserId: String, userId: String, chatId: String?): Map<String, Any?> {
             val updates = HashMap<String, Any?>()
             if (chatId != null) {
                 updates["Chat/$chatId"] = null
@@ -81,7 +83,6 @@ class FirebaseUserProfileRepository(private val databaseReference: DatabaseRefer
                 val connections = "Users/$one/connections/"
                 updates[connections + "matches/$other"] = null
                 updates[connections + "yes/$other"] = null
-                updates[connections + "nope/$other"] = true
             }
             return updates
         }
