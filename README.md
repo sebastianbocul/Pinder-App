@@ -43,7 +43,7 @@ The people in the screenshots are drawings, and the data is made up.
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
 | Location | GeoFire, Google Maps, Play services location |
-| Tests | JUnit 5, Mockito, Compose UI tests on Robolectric |
+| Tests | JUnit 5, Mockito, Compose UI tests on Robolectric and on a device |
 | Build | Gradle 9, Android Gradle Plugin 9, KSP, GitHub Actions |
 
 ## Architecture
@@ -99,6 +99,16 @@ With the placeholders, debug builds use Firebase emulators on your computer, so 
 ```
 
 Start the app in the Android Emulator. After registering, run `./config/local-firebase/seed.py <your email>` to add made-up people to match and chat with. You can browse the data at http://127.0.0.1:4000. Stop the script with Ctrl+C to keep it for next time. It uses the draft rules described below.
+
+### Tests on a device
+
+These tests tap through the whole app: signing in, cards, matches, chat, tags, profile and settings. Start the local Firebase and the Android Emulator, then run:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
+
+Every test adds its own user and people and removes them at the end, so your local data stays the same. Gradle uninstalls the app from the emulator afterwards, so you have to sign in again. The tests stop at once when the app is connected to a real Firebase project. They do not run in GitHub Actions.
 
 ### Database rules
 
