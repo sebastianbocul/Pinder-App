@@ -20,8 +20,4 @@ object MatchesModules {
             auth: FirebaseAuth,
             database: DatabaseReference): MatchesRepository =
             FirebaseMatchesRepository(context, auth, database)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun matchesViewModel(matchesRepository: MatchesRepository) = MatchesViewModel(matchesRepository)
 }

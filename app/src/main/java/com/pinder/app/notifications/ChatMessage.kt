@@ -11,7 +11,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.pinder.app.R
-import com.pinder.app.chat.ChatActivity
+import com.pinder.app.main.MainActivity
+import com.pinder.app.main.Route
 import kotlin.random.Random
 
 /** What a notification about a new message shows. */
@@ -20,11 +21,8 @@ internal class ChatMessage(private val senderId: String, val senderName: String?
     val notificationId = senderId.hashCode()
 
     fun openChat(context: Context): PendingIntent? {
-        val intent = Intent(context, ChatActivity::class.java)
-        intent.putExtra("matchId", senderId)
-        intent.putExtra("matchName", senderName)
-        intent.putExtra("matchImageUrl", senderPicture)
-        intent.putExtra("fromActivity", "notification")
+        val intent = Intent(context, MainActivity::class.java)
+        Route.Chat(senderId, senderName.orEmpty(), senderPicture).putInto(intent)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return PendingIntent.getActivity(context, notificationId, intent, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
     }

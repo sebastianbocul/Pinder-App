@@ -1,12 +1,14 @@
 package com.pinder.app.profile
 
 import com.pinder.app.MainDispatcherExtension
-import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.anything
+import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -22,6 +24,8 @@ class ProfileViewModelTest {
     private val name = MutableStateFlow<Resource<String>?>(null)
     private val description = MutableStateFlow<Resource<String>?>(null)
     private val images = MutableStateFlow<Resource<ArrayList<String>>?>(null)
+    private val isSending = MutableStateFlow(false)
+    private val messages = MutableStateFlow<Event<ProfileMessage>?>(null)
     private val repository = mock(ProfileRepository::class.java)
     private lateinit var viewModel: ProfileViewModel
 
@@ -30,14 +34,14 @@ class ProfileViewModelTest {
         whenever(repository.name).thenReturn(name)
         whenever(repository.description).thenReturn(description)
         whenever(repository.images).thenReturn(images)
+        whenever(repository.showProgressBar).thenReturn(isSending)
+        whenever(repository.message).thenReturn(messages)
         doAnswer {
             name.value = Resource.success(it.getArgument(0))
             description.value = Resource.success(it.getArgument(1))
             null
         }.`when`(repository).saveUserInformation(anything(), anything())
         viewModel = ProfileViewModel(repository)
-        show(viewModel.text)
-        show(viewModel.photos)
     }
 
     @Test
@@ -45,7 +49,7 @@ class ProfileViewModelTest {
         viewModel.editName("Ania")
         viewModel.saveText()
 
-        assertNull(viewModel.text.value)
+        assertNull(viewModel.uiState.value.text)
         assertNothingSaved()
     }
 
@@ -63,7 +67,7 @@ class ProfileViewModelTest {
     @Test
     fun profileWithoutDescription_canGetOne() {
         name.value = Resource.success("Ania")
-        assertEquals(ProfileText("Ania", ""), viewModel.text.value)
+        assertEquals(ProfileText("Ania", ""), viewModel.uiState.value.text)
         viewModel.editDescription("Bio")
         viewModel.saveText()
         verify(repository).saveUserInformation("Ania", "Bio")
@@ -78,19 +82,19 @@ class ProfileViewModelTest {
         viewModel.saveText()
 
         verify(repository).saveUserInformation("Anna", "")
-        assertEquals(ProfileText("Anna", ""), viewModel.text.value)
+        assertEquals(ProfileText("Anna", ""), viewModel.uiState.value.text)
     }
 
     @Test
     fun emptyName_isNotSaved_andTheOldOneComesBack() {
         load("Ania", "Bio")
         viewModel.editName(" ")
-        assertEquals(" ", viewModel.text.value!!.name)
+        assertEquals(" ", viewModel.uiState.value.text!!.name)
         viewModel.editDescription("New bio")
         viewModel.saveText()
 
         verify(repository).saveUserInformation("Ania", "New bio")
-        assertEquals(ProfileText("Ania", "New bio"), viewModel.text.value)
+        assertEquals(ProfileText("Ania", "New bio"), viewModel.uiState.value.text)
     }
 
     @Test
@@ -98,7 +102,7 @@ class ProfileViewModelTest {
         load("Ania", "Bio")
         viewModel.editDescription("New bio")
         load("Ania", "Bio")
-        assertEquals("New bio", viewModel.text.value!!.description)
+        assertEquals("New bio", viewModel.uiState.value.text!!.description)
     }
 
     @Test
@@ -107,25 +111,25 @@ class ProfileViewModelTest {
         viewModel.editDescription("New bio")
         viewModel.saveText()
         load("Ania", "From another phone")
-        assertEquals("From another phone", viewModel.text.value!!.description)
+        assertEquals("From another phone", viewModel.uiState.value.text!!.description)
     }
 
     @Test
     fun tooLongTexts_areCut() {
         load("Ania", "Bio")
         viewModel.editName("A name longer than allowed")
-        assertEquals("A name longer t", viewModel.text.value!!.name)
+        assertEquals("A name longer t", viewModel.uiState.value.text!!.name)
         viewModel.editDescription("1\n2\n3\n4\n5")
         viewModel.editDescription("1\n2\n3\n4\n5\n")
-        assertEquals("1\n2\n3\n4\n5", viewModel.text.value!!.description)
+        assertEquals("1\n2\n3\n4\n5", viewModel.uiState.value.text!!.description)
         viewModel.editDescription("a".repeat(201))
-        assertEquals(200, viewModel.text.value!!.description.length)
+        assertEquals(200, viewModel.uiState.value.text!!.description.length)
     }
 
     @Test
     fun photos_areChosenByTheirPosition() {
         images.value = Resource.success(arrayListOf("a", "b", "c"))
-        assertEquals(listOf("a", "b", "c"), viewModel.photos.value)
+        assertEquals(listOf("a", "b", "c"), viewModel.uiState.value.photos)
 
         viewModel.deletePhoto(2)
         viewModel.makePhotoMain(1)
@@ -134,6 +138,20 @@ class ProfileViewModelTest {
         order.verify(repository).deleteImage()
         order.verify(repository).setImagePosition(1)
         order.verify(repository).setDefault()
+    }
+
+    @Test
+    fun sendingAPhoto_isShown_andItsResultOnlyOnce() {
+        isSending.value = true
+        assertTrue(viewModel.uiState.value.isPhotoSent)
+        isSending.value = false
+        assertFalse(viewModel.uiState.value.isPhotoSent)
+        messages.value = Event(ProfileMessage.IMAGE_ADDED)
+        assertEquals(ProfileMessage.IMAGE_ADDED, viewModel.uiState.value.message)
+        viewModel.messageShown()
+        assertNull(viewModel.uiState.value.message)
+        // Another phone screen with the same repository
+        assertNull(ProfileViewModel(repository).uiState.value.message)
     }
 
     private fun load(name: String, description: String) {

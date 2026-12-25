@@ -13,10 +13,9 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object TagsModules {
     @ActivityRetainedScoped
     @Provides
-    fun tagsRepository(auth: FirebaseAuth, database: DatabaseReference): TagsRepository =
-            FirebaseTagsRepository(auth, database)
+    fun tagsRepository(auth: FirebaseAuth, database: DatabaseReference): TagsRepository = FirebaseTagsRepository(auth, database)
 
     @ActivityRetainedScoped
     @Provides
-    fun tagsViewModel(tagsRepository: TagsRepository) = TagsViewModel(tagsRepository)
+    fun popularTagsRepository(database: DatabaseReference): PopularTagsRepository = FirebasePopularTagsRepository(database)
 }

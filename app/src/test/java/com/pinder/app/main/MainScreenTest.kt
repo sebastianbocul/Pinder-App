@@ -26,7 +26,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import com.pinder.app.cards.Card
 import com.pinder.app.cards.CardsScreen
-import com.pinder.app.cards.CardsState
+import com.pinder.app.cards.CardsUiState
 import com.pinder.app.common.Resource.Status
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.keepSwipes
@@ -89,7 +89,7 @@ class MainScreenTest {
     fun swipingACard_answers_andDoesNotChangeTheTab() {
         val answers = mutableListOf<Boolean>()
         val adam = Card("adam", "Adam", "default", emptyList(), "Male", "01/01/1995", "#bike ", emptyMap(), 5.0, "", false, "")
-        show { CardsScreen(CardsState(Status.SUCCESS, listOf(adam)), null, { _, isLiked -> answers += isLiked }, {}, {}) }
+        show { CardsScreen(CardsUiState(Status.SUCCESS, listOf(adam)), null, { _, isLiked -> answers += isLiked }, {}, {}) }
         compose.onNodeWithText("Adam, ", substring = true).performTouchInput { swipeLeft() }
         compose.runOnIdle { assertEquals(listOf(false), answers) }
         compose.onNodeWithText("Home").assertIsSelected()

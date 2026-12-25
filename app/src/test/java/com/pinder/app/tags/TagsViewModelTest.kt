@@ -5,7 +5,6 @@ import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.anything
 import com.pinder.app.common.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
@@ -22,22 +21,25 @@ class TagsViewModelTest {
     private val BIKE = TagsObject("bike", "Any", "18", "99", "100")
     private val loaded = MutableStateFlow<Resource<List<TagsObject>>?>(null)
     private val repository = mock(TagsRepository::class.java)
+    private val everyone = MutableStateFlow<Resource<List<PopularTagsObject>>?>(null)
+    private val popularTags = mock(PopularTagsRepository::class.java)
     private lateinit var viewModel: TagsViewModel
 
     @BeforeEach
     fun setup() {
         whenever(repository.allTags).thenReturn(loaded)
-        viewModel = TagsViewModel(repository)
-        show(viewModel.tags)
+        whenever(popularTags.allPopularTags).thenReturn(everyone)
+        viewModel = TagsViewModel(repository, popularTags)
+        show(viewModel.uiState)
     }
 
     @Test
     fun shownTags_doNotChangeTogetherWithTheRepository() {
-        assertNull(viewModel.tags.value)
+        assertNull(viewModel.uiState.value.mine)
         val tags = arrayListOf(BIKE)
         loaded.value = Resource.success(tags)
         tags.clear()
-        assertEquals(listOf(BIKE), viewModel.tags.value)
+        assertEquals(listOf(BIKE), viewModel.uiState.value.mine)
     }
 
     @Test
@@ -75,10 +77,7 @@ class TagsViewModelTest {
         val rare = PopularTagsObject("rare", 9)
         val popular = PopularTagsObject("popular", 100)
         val medium = PopularTagsObject("medium", 20)
-        val popularTags = mock(PopularTagsRepository::class.java)
-        whenever(popularTags.allPopularTags).thenReturn(MutableStateFlow(Resource.success(listOf(rare, popular, medium))))
-        val shown: StateFlow<List<PopularTagsObject>?> = PopularTagsViewModel(popularTags).tags
-        show(shown)
-        assertEquals(listOf(popular, medium, rare), shown.value)
+        everyone.value = Resource.success(listOf(rare, popular, medium))
+        assertEquals(listOf(popular, medium, rare), viewModel.uiState.value.popular)
     }
 }

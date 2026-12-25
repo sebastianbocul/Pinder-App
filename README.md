@@ -37,9 +37,9 @@ The people in the screenshots are drawings, and the data is made up.
 
 | Area | Used |
 |---|---|
-| Languages | Kotlin; some tests are in Java |
+| Language | Kotlin, tests too |
 | UI | Jetpack Compose with Material 3, light and dark |
-| Architecture | MVVM, repositories, StateFlow, coroutines |
+| Architecture | [Recommended by Google](https://developer.android.com/topic/architecture/recommendations): one activity, Navigation 3, view models with one `uiState`, repositories, StateFlow, coroutines |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
 | Location | GeoFire, Google Maps, Play services location |
@@ -50,19 +50,28 @@ The people in the screenshots are drawings, and the data is made up.
 
 ```mermaid
 flowchart LR
-    UI["Compose screen"] -->|user actions| VM[ViewModel]
-    VM -->|StateFlow| UI
+    A[MainActivity] --> N["PinderApp (Navigation 3)"]
+    N --> UI["Compose screen"]
+    UI -->|user actions| VM[ViewModel]
+    VM -->|"uiState (StateFlow)"| UI
     VM --> R["Repository (interface)"]
     F["Firebase repository"] -->|implements| R
     F --> DB[("Firebase")]
 ```
 
-Every feature has its own package with everything it needs: the screen in Compose, the ViewModel, the interface of its repository, the implementation with Firebase and the Hilt module.
+Every feature has its own package with everything it needs:
+
+- `…Screen` draws the state it is given and knows nothing about view models, so tests and previews can show it with made-up data
+- `…Route` connects the screen with its view model and with other screens
+- `…ViewModel` has one `uiState` for the whole screen. What should happen once, like a message, is a part of the state until the screen says it was shown
+- the interface of the repository, its implementation with Firebase, and the Hilt module
+
+All the places in the app are in [`Route`](app/src/main/java/com/pinder/app/main/Route.kt), and the ways between them in [`PinderApp`](app/src/main/java/com/pinder/app/main/PinderApp.kt).
 
 | Package | Contents |
 |---|---|
 | `login` | Signing in, registration and asking for the location |
-| `main` | The screen with the tabs and ads |
+| `main` | The only activity, moving between screens, the tabs and ads |
 | `cards` | People to like or dislike, the search and the matching rules |
 | `matches`, `chat`, `map` | People who like each other, their messages and places |
 | `tags`, `profile`, `settings` | What the user sets about themselves, also deleting the account |
@@ -139,6 +148,7 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Screens reach Firebase data and accounts only through ViewModels
 - [x] Logic moved to Kotlin
 - [x] Screens redesigned in Jetpack Compose
+- [x] One activity with Navigation 3, and everything in Kotlin
 - [ ] Send push notifications from a backend; the app can currently only receive them
 
 ## Links and contact

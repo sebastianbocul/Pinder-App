@@ -15,8 +15,4 @@ object UserProfileModules {
     @Provides
     fun userProfileRepository(auth: FirebaseAuth, database: DatabaseReference): UserProfileRepository =
             FirebaseUserProfileRepository(database, auth.currentUser!!.uid)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun userProfileViewModel(userProfileRepository: UserProfileRepository) = UserProfileViewModel(userProfileRepository)
 }

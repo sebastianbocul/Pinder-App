@@ -1,33 +1,56 @@
 package com.pinder.app.chat
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.pinder.app.common.Resource
+import com.pinder.app.common.Resource.Status
+import com.pinder.app.common.whileShown
+import com.pinder.app.main.Route
+import com.pinder.app.settings.PhoneSettings
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
-class ChatViewModel(private val chatRepository: ChatRepository) : ViewModel() {
+/**
+ * @param status LOADING until the conversation is found, EMPTY when we are not a match
+ * @param messages from the oldest
+ */
+data class ChatUiState(val status: Status = Status.LOADING, val messages: List<ChatObject> = emptyList())
+
+@HiltViewModel(assistedFactory = ChatViewModel.Factory::class)
+class ChatViewModel @AssistedInject constructor(
+        @Assisted route: Route.Chat,
+        private val chatRepository: ChatRepository,
+        phoneSettings: PhoneSettings) : ViewModel() {
     enum class SendResult { SENT, BLANK, NOT_READY, NOT_A_MATCH }
 
-    private var messages: StateFlow<Resource<List<ChatObject>>?>? = null
+    private val conversation: StateFlow<Resource<List<ChatObject>>?> =
+            chatRepository.getMessages(route.matchId, route.imageUrl, phoneSettings.myPicture)
+    private val status get() = conversation.value?.status ?: Status.LOADING
 
-    private val status get() = messages?.value?.status ?: Resource.Status.LOADING
-
-    /** Whether the conversation has been looked up, so that a message can be sent or rejected. */
-    val isReady get() = status == Resource.Status.SUCCESS || status == Resource.Status.EMPTY
-
-    /** Loads the conversation once; later calls, e.g. after a rotation, return the same messages. */
-    fun getMessages(matchId: String, matchImageUrl: String?, myImageUrl: String?): StateFlow<Resource<List<ChatObject>>?> =
-            messages ?: chatRepository.getMessages(matchId, matchImageUrl, myImageUrl).also { messages = it }
+    /** The repository adds messages to the same list, in which Compose does not see changes, so the screen gets copies. */
+    val uiState: StateFlow<ChatUiState> = conversation.map { it?.run { ChatUiState(status, data.orEmpty().toList()) } ?: ChatUiState() }
+            .stateIn(viewModelScope, whileShown, ChatUiState())
 
     fun sendMessage(text: String): SendResult {
         val message = text.trim()
         return when {
-            !isReady -> SendResult.NOT_READY
+            status != Status.SUCCESS && status != Status.EMPTY -> SendResult.NOT_READY
             message.isEmpty() -> SendResult.BLANK
-            status == Resource.Status.EMPTY -> SendResult.NOT_A_MATCH
+            status == Status.EMPTY -> SendResult.NOT_A_MATCH
             else -> {
                 chatRepository.sendMessage(message)
                 SendResult.SENT
             }
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(route: Route.Chat): ChatViewModel
     }
 }

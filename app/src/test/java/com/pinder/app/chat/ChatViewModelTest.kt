@@ -1,20 +1,19 @@
 package com.pinder.app.chat
 
 import com.pinder.app.MainDispatcherExtension
+import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.anything
 import com.pinder.app.chat.ChatViewModel.SendResult
 import com.pinder.app.common.Resource
+import com.pinder.app.main.Route
+import com.pinder.app.settings.PhoneSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
-import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when` as whenever
 
@@ -28,7 +27,10 @@ class ChatViewModelTest {
     fun setup() {
         repository = mock(ChatRepository::class.java)
         whenever(repository.getMessages("match", "matchImage", "myImage")).thenReturn(messages)
-        viewModel = ChatViewModel(repository)
+        val phone = mock(PhoneSettings::class.java)
+        whenever(phone.myPicture).thenReturn("myImage")
+        viewModel = ChatViewModel(Route.Chat("match", "Adam", "matchImage"), repository, phone)
+        show(viewModel.uiState)
     }
 
     @Test
@@ -41,7 +43,6 @@ class ChatViewModelTest {
     fun sendMessage_whileTheChatIsLoading_isNotSent() {
         open(Resource.loading(ArrayList()))
 
-        assertFalse(viewModel.isReady)
         assertEquals(SendResult.NOT_READY, viewModel.sendMessage("Hi"))
         verify(repository, never()).sendMessage(anything())
     }
@@ -50,7 +51,6 @@ class ChatViewModelTest {
     fun sendMessage_afterALoadingError_isNotSent() {
         open(Resource.error("Permission denied", ArrayList()))
 
-        assertFalse(viewModel.isReady)
         assertEquals(SendResult.NOT_READY, viewModel.sendMessage("Hi"))
         verify(repository, never()).sendMessage(anything())
     }
@@ -59,7 +59,6 @@ class ChatViewModelTest {
     fun sendMessage_onceTheChatIsLoaded_sendsTrimmedText() {
         open(Resource.success(ArrayList()))
 
-        assertTrue(viewModel.isReady)
         assertEquals(SendResult.SENT, viewModel.sendMessage("  Hi there \n"))
         verify(repository).sendMessage("Hi there")
     }
@@ -77,20 +76,24 @@ class ChatViewModelTest {
         open(Resource.success(ArrayList()))
         messages.value = Resource.emptydata(ArrayList())
 
-        assertTrue(viewModel.isReady)
         assertEquals(SendResult.NOT_A_MATCH, viewModel.sendMessage("Hi"))
         verify(repository, never()).sendMessage(anything())
     }
 
     @Test
-    fun messages_calledAgain_doesNotReloadTheChat() {
-        assertSame(viewModel.getMessages("match", "matchImage", "myImage"),
-                viewModel.getMessages("match", "matchImage", "myImage"))
-        verify(repository, times(1)).getMessages("match", "matchImage", "myImage")
+    fun messages_areShown_alsoWhenTheRepositoryAddsThemToTheSameList() {
+        assertEquals(ChatUiState(Resource.Status.LOADING, emptyList()), viewModel.uiState.value)
+        val hi = ChatObject("Hi", false, null)
+        val hello = ChatObject("Hello", true, null)
+        val list = arrayListOf(hi)
+        open(Resource.success(list))
+        assertEquals(ChatUiState(Resource.Status.SUCCESS, listOf(hi)), viewModel.uiState.value)
+        list += hello
+        open(Resource.success(list))
+        assertEquals(listOf(hi, hello), viewModel.uiState.value.messages)
     }
 
     private fun open(resource: Resource<List<ChatObject>>) {
-        viewModel.getMessages("match", "matchImage", "myImage")
         messages.value = resource
     }
 }

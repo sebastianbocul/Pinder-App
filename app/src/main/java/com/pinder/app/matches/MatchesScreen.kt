@@ -45,7 +45,7 @@ import com.pinder.app.ui.PinderTheme
  * @param onChooseTag gets null when all matches should be shown
  */
 @Composable
-fun MatchesScreen(state: MatchesState?, onChooseTag: (String?) -> Unit, onOpenChat: (MatchesObject) -> Unit, onOpenMap: () -> Unit) {
+fun MatchesScreen(state: MatchesUiState?, onChooseTag: (String?) -> Unit, onOpenChat: (MatchesObject) -> Unit, onOpenMap: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column {
             Header(onOpenMap)
@@ -121,7 +121,7 @@ private fun Centered(content: @Composable () -> Unit) =
 @Preview
 @Composable
 private fun MatchesPreview() = PinderTheme {
-    MatchesScreen(MatchesState(listOf("bike", "music"), "bike", listOf(
+    MatchesScreen(MatchesUiState(listOf("bike", "music"), "bike", listOf(
             MatchesObject("1", "Adam", "default", "Saturday at 8?", false, "3", listOf("bike")),
             MatchesObject("2", "Ewa", "default", "See you!", true, "2", listOf("bike")),
             MatchesObject("3", "Ola", "default", null, false, "1", listOf("bike", "music")))), {}, {}, {})

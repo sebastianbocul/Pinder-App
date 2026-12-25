@@ -20,7 +20,7 @@ import com.pinder.app.FakeFirebase
 import com.pinder.app.FakePreferences
 import com.pinder.app.PartialMock
 import com.pinder.app.anything
-import com.pinder.app.chat.ChatActivity
+import com.pinder.app.main.MainActivity
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -111,8 +111,8 @@ class NotificationsTest {
 
         verify(manager).notify(eq(SENDER.hashCode()), any())
         assertEquals(listOf("Adam"), titles)
-        assertEquals(listOf(ChatActivity::class.java), openedScreens)
-        assertEquals(mapOf("matchId" to SENDER, "matchName" to "Adam", "matchImageUrl" to "default", "fromActivity" to "notification"), openedWith)
+        assertEquals(listOf(MainActivity::class.java), openedScreens)
+        assertEquals(mapOf("matchId" to SENDER, "matchName" to "Adam", "matchImageUrl" to "default"), openedWith)
     }
 
     @ParameterizedTest

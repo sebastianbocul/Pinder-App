@@ -1,16 +1,13 @@
 package com.pinder.app.cards
 
-import android.content.Context
-import android.preference.PreferenceManager
+import android.content.SharedPreferences
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.location.LocationRepository
-import com.pinder.app.notifications.NotificationsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityRetainedComponent
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ActivityRetainedScoped
 
 @Module
@@ -18,20 +15,14 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object CardsModules {
     @ActivityRetainedScoped
     @Provides
-    @Suppress("DEPRECATION") // The replacement is a separate library
     fun cardsRepository(
-            @ApplicationContext context: Context,
             auth: FirebaseAuth,
             database: DatabaseReference,
-            locationRepository: LocationRepository): CardsRepository =
-            FirebaseCardsRepository(auth, database, locationRepository, PreferenceManager.getDefaultSharedPreferences(context))
+            locationRepository: LocationRepository,
+            preferences: SharedPreferences): CardsRepository =
+            FirebaseCardsRepository(auth, database, locationRepository, preferences)
 
     @ActivityRetainedScoped
     @Provides
     fun likesRepository(auth: FirebaseAuth, database: DatabaseReference): LikesRepository = FirebaseLikesRepository(auth, database)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun cardsViewModel(cardsRepository: CardsRepository, likesRepository: LikesRepository, notificationsRepository: NotificationsRepository) =
-            CardsViewModel(cardsRepository, likesRepository, notificationsRepository)
 }

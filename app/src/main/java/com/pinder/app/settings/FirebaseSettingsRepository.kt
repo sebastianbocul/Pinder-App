@@ -1,5 +1,7 @@
 package com.pinder.app.settings
 
+import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.firebase.geofire.GeoFire
 import com.firebase.geofire.GeoLocation
 import com.google.firebase.auth.FirebaseAuth
@@ -12,7 +14,11 @@ import com.pinder.app.location.ApproximateLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class FirebaseSettingsRepository(private val auth: FirebaseAuth, private val database: DatabaseReference) : SettingsRepository {
+/** @param preferences where the search for people looks first */
+class FirebaseSettingsRepository(
+        private val auth: FirebaseAuth,
+        private val database: DatabaseReference,
+        private val preferences: SharedPreferences) : SettingsRepository {
     private val _date = MutableStateFlow<Resource<String>?>(null)
     private val _showMyLocation = MutableStateFlow<Resource<Boolean>?>(null)
     private val _sortByDistance = MutableStateFlow<Resource<Boolean>?>(null)
@@ -43,7 +49,10 @@ class FirebaseSettingsRepository(private val auth: FirebaseAuth, private val dat
 
     override fun setDate(date: String) = save("dateOfBirth", date, _date)
 
-    override fun setSortByDistance(sort: Boolean) = save("sortByDistance", sort, _sortByDistance)
+    override fun setSortByDistance(sort: Boolean) {
+        preferences.edit { putString("sortByDistance", sort.toString()) }
+        save("sortByDistance", sort, _sortByDistance)
+    }
 
     override fun setShowMyLocation(show: Boolean) = save("showMyLocation", show, _showMyLocation)
 

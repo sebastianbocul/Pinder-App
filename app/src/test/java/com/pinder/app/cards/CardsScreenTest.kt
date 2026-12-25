@@ -26,7 +26,7 @@ class CardsScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private var state by mutableStateOf<CardsState?>(null)
+    private var state by mutableStateOf(CardsUiState())
     private var answerFromProfile by mutableStateOf<Answer?>(null)
     private val events = mutableListOf<String>()
 
@@ -118,7 +118,7 @@ class CardsScreenTest {
 
     @Test
     fun whileSearching_thereIsProgress_andNoButtons() {
-        showState(CardsState(Status.LOADING, emptyList()))
+        showState(CardsUiState(Status.LOADING, emptyList()))
         compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
         compose.onNodeWithContentDescription("Like").assertDoesNotExist()
     }
@@ -134,7 +134,7 @@ class CardsScreenTest {
 
     @Test
     fun error_isShown() {
-        showState(CardsState(Status.ERROR, emptyList()))
+        showState(CardsUiState(Status.ERROR, emptyList()))
         compose.onNodeWithText("People could not be loaded", substring = true).assertIsDisplayed()
     }
 
@@ -156,16 +156,16 @@ class CardsScreenTest {
         compose.waitForIdle()
     }
 
-    private fun show(vararg cards: Card) = showState(CardsState(Status.SUCCESS, cards.toList()))
+    private fun show(vararg cards: Card) = showState(CardsUiState(Status.SUCCESS, cards.toList()))
 
-    private fun showState(first: CardsState) {
+    private fun showState(first: CardsUiState) {
         state = first
         compose.setContent {
             PinderTheme {
                 CardsScreen(state, answerFromProfile,
                         onAnswer = { card, isLiked ->
                             events += (if (isLiked) "like " else "dislike ") + card.name
-                            state = state!!.copy(cards = state!!.cards - card)
+                            state = state.copy(cards = state.cards - card)
                         },
                         onOpenProfile = { events += "profile ${it.name}" },
                         onOpenTags = { events += "tags" })

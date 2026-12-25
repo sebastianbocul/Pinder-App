@@ -48,14 +48,14 @@ class RefusedReadsTest {
     @Test
     fun settings_stayEmpty_andAreNotReplacedWithDefaults() {
         firebase.denyReading("Users/me")
-        val settings = FirebaseSettingsRepository(firebase.auth, firebase.database)
+        val settings = FirebaseSettingsRepository(firebase.auth, firebase.database, FakePreferences().preferences)
 
         assertNull(settings.date.value)
     }
 
     @Test
     fun restartingMatches_changesNothing() {
-        val settings = FirebaseSettingsRepository(firebase.auth, firebase.database)
+        val settings = FirebaseSettingsRepository(firebase.auth, firebase.database, FakePreferences().preferences)
         saved = firebase.get("")
         firebase.denyReading("Geofire")
         settings.restartMatches()
