@@ -7,6 +7,7 @@ import com.firebase.geofire.GeoLocation;
 import com.firebase.geofire.GeoQuery;
 import com.firebase.geofire.GeoQueryEventListener;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.pinder.app.FakeFirebase;
 import com.pinder.app.FakePreferences;
@@ -17,6 +18,7 @@ import com.pinder.app.util.Resource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.MockedConstruction;
@@ -48,16 +50,19 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(InstantExecutorExtension.class)
 class MainFirebaseLoadingTest {
-    private final FakeFirebase firebase = new FakeFirebase("me");
+    private FakeFirebase firebase;
     private final FakePreferences phone = new FakePreferences();
     private final DeviceLocation deviceLocation = mock(DeviceLocation.class);
     private final MainFirebase main = new MainFirebase(phone.context, deviceLocation);
     private final List<Double> searchedDistances = new ArrayList<>();
+    private boolean searchFails = false;
     private MockedStatic<PreferenceManager> preferences;
     private MockedConstruction<GeoFire> geoFire;
 
     @BeforeEach
     void setup() {
+        // Not in the field: disabled tests create it as well, but never reach tearDown
+        firebase = new FakeFirebase("me");
         RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
         RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
         preferences = mockStatic(PreferenceManager.class);
@@ -234,6 +239,62 @@ class MainFirebaseLoadingTest {
         assertEquals("me", SharedPreferencesHelper.getCurrentUserID(phone.context));
     }
 
+    @Test
+    void nearbyPersonWhoCannotBeRead_isSkipped() {
+        person("adam", "Male");
+        person("ewa", "Female");
+        firebase.denyReading("Users/ewa");
+        main.fetchDataOrUpdateLocationAndFetchData();
+
+        assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+        assertEquals(Collections.singleton("adam"), shown());
+    }
+
+    @Test
+    void failedSearch_isReported() {
+        searchFails = true;
+        main.fetchDataOrUpdateLocationAndFetchData();
+        assertEquals(Resource.Status.ERROR, main.getCardsArrayLD().getValue().status);
+    }
+
+    @Test
+    void tagsThatCannotBeRead_startNoSearch() {
+        firebase.denyReading("Users/me/tags");
+        main.fetchDataOrUpdateLocationAndFetchData();
+
+        assertNull(main.getCardsArrayLD().getValue());
+        assertTrue(searchedDistances.isEmpty());
+    }
+
+    @Test
+    void savedLocationThatCannotBeRead_startsNoSearch() {
+        phoneIsAt(null);
+        firebase.denyReading("Geofire/me");
+        main.fetchDataOrUpdateLocationAndFetchData();
+        assertTrue(searchedDistances.isEmpty());
+    }
+
+    @Test
+    void likeThatCannotBeChecked_isNoMatch() {
+        firebase.denyReading("Users/me/connections/yes/adam");
+        main.like(card("adam"));
+
+        assertEquals(true, firebase.get("Users/adam/connections/yes/me"));
+        assertNull(main.getNewMatch().getValue());
+    }
+
+    @Test
+    @Disabled("Known bug: when somebody who likes me cannot be read, the search never ends")
+    void personWhoLikesMeAndCannotBeRead_isSkipped() {
+        person("adam", "Male");
+        person("ewa", "Female");
+        firebase.set("Users/me/connections/yes/ewa", true);
+        firebase.denyReading("Users/ewa");
+        main.fetchDataOrUpdateLocationAndFetchData();
+
+        assertEquals(Resource.Status.SUCCESS, main.getCardsArrayLD().getValue().status);
+    }
+
     private void phoneIsAt(LatLng area) {
         doAnswer(call -> {
             call.<DeviceLocation.OnLocation>getArgument(0).onLocation(area, null);
@@ -258,6 +319,10 @@ class MainFirebaseLoadingTest {
         GeoQuery query = mock(GeoQuery.class);
         doAnswer(call -> {
             GeoQueryEventListener listener = call.getArgument(0);
+            if (searchFails) {
+                listener.onGeoQueryError(mock(DatabaseError.class));
+                return null;
+            }
             ((Map<?, ?>) firebase.get("Geofire")).keySet().forEach(id -> listener.onKeyEntered((String) id, new GeoLocation(52.2, 21.0)));
             listener.onGeoQueryReady();
             return null;

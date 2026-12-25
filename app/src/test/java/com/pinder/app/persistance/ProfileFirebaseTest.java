@@ -3,8 +3,11 @@ package com.pinder.app.persistance;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Matrix;
 import android.net.Uri;
 import android.provider.MediaStore;
+
+import androidx.exifinterface.media.ExifInterface;
 
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -17,6 +20,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
 import java.io.ByteArrayInputStream;
@@ -31,9 +37,14 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(InstantExecutorExtension.class)
@@ -46,6 +57,8 @@ class ProfileFirebaseTest {
     private MockedStatic<FirebaseStorage> storageStatic;
     private MockedStatic<MediaStore.Images.Media> media;
     private Exception uploadError;
+    private Exception addressError;
+    private Exception deletionError;
 
     @BeforeEach
     void setup() throws Exception {
@@ -173,6 +186,39 @@ class ProfileFirebaseTest {
         checkImageIsNotAdded();
     }
 
+    @Test
+    void addressThatCannotBeRead_meansNoImage() {
+        addressError = new Exception("offline");
+        checkImageIsNotAdded();
+    }
+
+    @Test
+    void fileThatCannotBeDeleted_isReported() {
+        deletionError = new Exception("offline");
+        ProfileFirebase profile = load();
+        profile.deleteImage();
+        assertEquals(ProfileMessage.IMAGE_NOT_DELETED, message(profile));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"6, 90", "3, 180", "8, 270"})
+    void photoTakenSideways_isRotated(int orientation, float angle) {
+        List<Float> angles = new ArrayList<>();
+        ProfileFirebase profile = load();
+        try (MockedConstruction<ExifInterface> exif = mockConstruction(ExifInterface.class, (mock, call) ->
+                when(mock.getAttributeInt(any(), anyInt())).thenReturn(orientation));
+             MockedConstruction<Matrix> matrix = mockConstruction(Matrix.class, (mock, call) ->
+                     when(mock.postRotate(anyFloat())).thenAnswer(it -> angles.add(it.getArgument(0))));
+             MockedStatic<Bitmap> bitmap = mockStatic(Bitmap.class)) {
+            Bitmap rotated = mock(Bitmap.class);
+            bitmap.when(() -> Bitmap.createBitmap(any(Bitmap.class), anyInt(), anyInt(), anyInt(), anyInt(), any(Matrix.class), anyBoolean())).thenReturn(rotated);
+            profile.addImage(picture);
+            verify(rotated).compress(any(), anyInt(), any());
+        }
+        assertEquals(Collections.singletonList(angle), angles);
+        assertEquals(ProfileMessage.IMAGE_ADDED, message(profile));
+    }
+
     private void checkImageIsNotAdded() {
         ProfileFirebase profile = load();
         profile.addImage(picture);
@@ -197,14 +243,14 @@ class ProfileFirebaseTest {
         when(file.child(anyString())).thenAnswer(call -> file(path.isEmpty() ? call.getArgument(0) : path + "/" + call.getArgument(0)));
         when(file.delete()).thenAnswer(call -> {
             deletedFiles.add(path);
-            return FakeFirebase.done(null);
+            return deletionError == null ? FakeFirebase.done(null) : FakeFirebase.failed(deletionError);
         });
         when(file.putBytes(any())).thenAnswer(call ->
                 FakeFirebase.finish(mock(UploadTask.class), mock(UploadTask.TaskSnapshot.class), uploadError));
         when(file.getDownloadUrl()).thenAnswer(call -> {
             Uri uri = mock(Uri.class);
             when(uri.toString()).thenReturn("uri-" + path.substring(path.lastIndexOf('/') + 1));
-            return FakeFirebase.done(uri);
+            return addressError == null ? FakeFirebase.done(uri) : FakeFirebase.failed(addressError);
         });
         return file;
     }
