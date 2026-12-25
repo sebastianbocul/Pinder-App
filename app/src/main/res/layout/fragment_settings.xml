@@ -70,8 +70,8 @@
 
                 <Button
                     android:id="@+id/restartMatches"
-                    android:layout_width="100dp"
-                    android:layout_height="50dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center|bottom"
                     android:layout_marginBottom="10sp"
                     android:background="@drawable/view_rounded_button"
@@ -81,14 +81,14 @@
 
                 <Button
                     android:id="@+id/moveUsersLocToGeoFire"
-                    android:layout_width="100dp"
-                    android:layout_height="50dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center|bottom"
                     android:layout_marginBottom="10sp"
                     android:background="@drawable/view_rounded_button"
                     android:paddingLeft="10sp"
                     android:paddingRight="10sp"
-                    android:text="move Users Loc To GeoFire" />
+                    android:text="Move locations to GeoFire" />
 
                 <Button
                     android:id="@+id/logoutUser"
@@ -99,7 +99,7 @@
                     android:background="@drawable/view_rounded_button"
                     android:paddingLeft="10sp"
                     android:paddingRight="10sp"
-                    android:text="SignOut" />
+                    android:text="Sign out" />
 
                 <Button
                     android:id="@+id/deleteUser"
@@ -178,7 +178,7 @@
                         android:background="@android:color/transparent"
                         android:paddingLeft="10sp"
                         android:paddingRight="10sp"
-                        android:text="Terms &amp; Conditinons"
+                        android:text="Terms &amp; Conditions"
                         android:textSize="12sp" />
 
                     <Button
