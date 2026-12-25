@@ -56,6 +56,8 @@ public class DateInputWatcher implements TextWatcher {
                     int year = Integer.parseInt(clean.substring(4, 8));
                     if (mon > 12) mon = 12;
                     if (mon == 0) mon = 1;
+                    // Today can be the 31st, which would move a shorter month to the next one
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
                     cal.set(Calendar.MONTH, mon - 1);
                     year = (year < 1920) ? 1920 : (year > 2019) ? 2019 : year;
                     cal.set(Calendar.YEAR, year);
