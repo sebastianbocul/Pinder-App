@@ -2,13 +2,11 @@ package com.pinder.app.persistance
 
 import android.content.SharedPreferences
 import android.util.Log
-import com.firebase.geofire.GeoFire
+import com.firebase.geofire.GeoFireUtils
 import com.firebase.geofire.GeoLocation
-import com.firebase.geofire.GeoQueryEventListener
 import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.Card
 import com.pinder.app.models.Person
@@ -21,8 +19,6 @@ import com.pinder.app.util.read
 import com.pinder.app.util.text
 import com.pinder.app.util.toTag
 import java.io.IOException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -30,7 +26,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 class FirebaseCardsRepository(
         private val auth: FirebaseAuth,
@@ -100,33 +95,33 @@ class FirebaseCardsRepository(
         ids.map { async { users.child(it).read() } }.awaitAll().filterNotNull()
     }
 
-    private suspend fun findNear(location: LatLng, kilometers: Double): List<String> = suspendCancellableCoroutine { continuation ->
-        val ids = ArrayList<String>()
-        val query = GeoFire(database.child("Geofire")).queryAtLocation(GeoLocation(location.latitude, location.longitude), kilometers)
-        query.addGeoQueryEventListener(object : GeoQueryEventListener {
-            override fun onKeyEntered(key: String, location: GeoLocation) {
-                ids += key
-            }
+    /** GeoFire's own search is not used, because it ends with what the phone remembers from the last time. */
+    private suspend fun findNear(location: LatLng, kilometers: Double): List<String> = coroutineScope {
+        val center = GeoLocation(location.latitude, location.longitude)
+        val meters = kilometers * 1000
+        val all = database.child("Geofire").orderByChild("g")
+        // GeoFire leaves out half of the world when the distance is very big
+        val areas = if (kilometers > BIGGEST_AREA) listOf(all.startAt(""))
+        else GeoFireUtils.getGeoHashQueryBounds(center, meters).map { all.startAt(it.startHash).endAt(it.endHash) }
+        areas.map { async { it.read() } }
+                .awaitAll()
+                .flatMap { it?.children ?: throw IOException("Locations cannot be read") }
+                .filter { person -> person.geoLocation()?.let { GeoFireUtils.getDistanceBetween(it, center) <= meters } == true }
+                .mapNotNull { it.key }
+                .distinct()
+    }
 
-            override fun onKeyExited(key: String) {}
-
-            override fun onKeyMoved(key: String, location: GeoLocation) {}
-
-            override fun onGeoQueryReady() {
-                query.removeAllListeners()
-                if (continuation.isActive) continuation.resume(ids)
-            }
-
-            override fun onGeoQueryError(error: DatabaseError) {
-                query.removeAllListeners()
-                if (continuation.isActive) continuation.resumeWithException(IOException("The search for people failed: $error"))
-            }
-        })
-        continuation.invokeOnCancellation { query.removeAllListeners() }
+    private fun DataSnapshot.geoLocation(): GeoLocation? {
+        val latitude = child("l").text("0")?.toDoubleOrNull() ?: return null
+        val longitude = child("l").text("1")?.toDoubleOrNull() ?: return null
+        return if (GeoLocation.coordinatesValid(latitude, longitude)) GeoLocation(latitude, longitude) else null
     }
 
     companion object {
         private const val TAG = "CardsRepository"
+
+        /** The biggest distance in kilometers which can be chosen, apart from any. */
+        private const val BIGGEST_AREA = 1000
 
         /** Returns null when the account is incomplete, and so it is not shown. */
         @JvmStatic

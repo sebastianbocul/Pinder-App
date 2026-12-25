@@ -13,6 +13,7 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseException;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 
 import org.mockito.MockedStatic;
@@ -60,6 +61,7 @@ public class FakeFirebase implements AutoCloseable {
     private final Map<String, Object> remembered = new HashMap<>();
     private Object root;
     private boolean writesDenied = false;
+    private boolean disconnected = false;
     private int pushed = 0;
 
     public FakeFirebase(String currentUserId) {
@@ -98,9 +100,18 @@ public class FakeFirebase implements AutoCloseable {
         denied.add(path);
     }
 
-    /** The phone has an older value than the server, and a single read returns it. */
+    public void allowReading() {
+        denied.clear();
+    }
+
+    /** The phone has an older value than the server, and a single listener returns it. */
     public void rememberOnPhone(String path, Object value) {
         remembered.put(path, value);
+    }
+
+    /** From now on the server does not answer. */
+    public void disconnect() {
+        disconnected = true;
     }
 
     public void denyWriting() {
@@ -119,8 +130,8 @@ public class FakeFirebase implements AutoCloseable {
         when(reference.getKey()).thenReturn(keys.isEmpty() ? null : keys.get(keys.size() - 1));
         when(reference.child(anyString())).thenAnswer(call -> reference(prefix + call.getArgument(0)));
         when(reference.push()).thenAnswer(call -> reference(prefix + "pushed" + ++pushed));
-        when(reference.orderByChild(anyString())).thenReturn(reference);
-        when(reference.startAt(anyString())).thenReturn(reference);
+        when(reference.orderByChild(anyString())).thenAnswer(call -> query(path, call.getArgument(0), "", null));
+        when(reference.limitToLast(1)).thenAnswer(call -> last(path));
         when(reference.setValue(any())).thenAnswer(call -> tryToWrite(Collections.singletonMap(path, call.getArgument(0))));
         when(reference.removeValue()).thenAnswer(call -> tryToWrite(Collections.singletonMap(path, null)));
         when(reference.updateChildren(any())).thenAnswer(call -> tryToWrite(under(prefix, call.getArgument(0))));
@@ -136,8 +147,7 @@ public class FakeFirebase implements AutoCloseable {
             else listener.onDataChange(snapshot(keys, remembered.containsKey(path) ? toNode(remembered.get(path)) : find(root, keys)));
             return null;
         }).when(reference).addListenerForSingleValueEvent(any());
-        when(reference.get()).thenAnswer(call -> isDenied(path)
-                ? failed(new DatabaseException("Permission denied")) : done(snapshot(keys, find(root, keys))));
+        when(reference.get()).thenAnswer(call -> ask(path, find(root, keys)));
         when(reference.addValueEventListener(any())).thenAnswer(call -> {
             ValueEventListener listener = call.getArgument(0);
             if (isDenied(path)) listener.onCancelled(permissionDenied());
@@ -157,8 +167,55 @@ public class FakeFirebase implements AutoCloseable {
         return reference;
     }
 
+    private Task<DataSnapshot> ask(String path, Object node) {
+        if (isDenied(path)) return failed(new DatabaseException("Permission denied"));
+        return disconnected ? failed(new Exception("Client is offline")) : done(snapshot(split(path), node));
+    }
+
+    /** Children whose text under the given key is between two others. */
+    private Query query(String path, String key, String from, String to) {
+        Query query = mock(Query.class);
+        when(query.startAt(anyString())).thenAnswer(call -> query(path, key, call.getArgument(0), to));
+        when(query.endAt(anyString())).thenAnswer(call -> query(path, key, from, call.getArgument(0)));
+        when(query.get()).thenAnswer(call -> ask(path, between(path, key, from, to)));
+        doAnswer(call -> {
+            ValueEventListener listener = call.getArgument(0);
+            if (isDenied(path)) listener.onCancelled(permissionDenied());
+            else listener.onDataChange(snapshot(split(path), between(path, key, from, to)));
+            return null;
+        }).when(query).addListenerForSingleValueEvent(any());
+        return query;
+    }
+
+    private Object between(String path, String key, String from, String to) {
+        Map<String, Object> result = new TreeMap<>(KEY_ORDER);
+        children(find(root, split(path))).forEach((name, child) -> {
+            Object value = children(child).get(key);
+            if (value instanceof String && from.compareTo((String) value) <= 0 && (to == null || to.compareTo((String) value) >= 0)) result.put(name, child);
+        });
+        return result.isEmpty() ? null : result;
+    }
+
+    /** Only the last child. */
+    private Query last(String path) {
+        Query query = mock(Query.class);
+        when(query.addChildEventListener(any())).thenAnswer(call -> {
+            ChildEventListener listener = call.getArgument(0);
+            if (isDenied(path)) {
+                listener.onCancelled(permissionDenied());
+                return listener;
+            }
+            Subscription subscription = new Subscription(split(path), null, listener);
+            subscription.onlyLast = true;
+            subscribe(subscription);
+            return listener;
+        });
+        return query;
+    }
+
     private static final class Subscription {
         final List<String> path;
+        boolean onlyLast = false;
         final ValueEventListener valueListener;
         final ChildEventListener childListener;
         Object last;
@@ -183,6 +240,10 @@ public class FakeFirebase implements AutoCloseable {
     private void notifyAboutChanges(Subscription subscription) {
         Object before = subscription.last;
         Object now = find(root, subscription.path);
+        if (subscription.onlyLast && now != null) {
+            Map.Entry<String, Object> last = ((TreeMap<String, Object>) children(now)).lastEntry();
+            now = new TreeMap<>(Collections.singletonMap(last.getKey(), last.getValue()));
+        }
         if (Objects.equals(before, now)) return;
         subscription.last = now;
         if (subscription.valueListener != null) {

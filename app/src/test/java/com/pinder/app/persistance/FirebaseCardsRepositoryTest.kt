@@ -1,11 +1,8 @@
 package com.pinder.app.persistance
 
-import com.firebase.geofire.GeoFire
+import com.firebase.geofire.GeoFireUtils
 import com.firebase.geofire.GeoLocation
-import com.firebase.geofire.GeoQuery
-import com.firebase.geofire.GeoQueryEventListener
 import com.google.android.gms.maps.model.LatLng
-import com.google.firebase.database.DatabaseError
 import com.pinder.app.FakeFirebase
 import com.pinder.app.FakePreferences
 import com.pinder.app.repository.LocationRepository
@@ -16,13 +13,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.ArgumentMatchers.any
-import org.mockito.ArgumentMatchers.anyDouble
-import org.mockito.MockedConstruction
-import org.mockito.Mockito.doAnswer
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.mockConstruction
-import org.mockito.Mockito.`when`
 
 class FirebaseCardsRepositoryTest {
     private val firebase = FakeFirebase("me")
@@ -32,29 +22,14 @@ class FirebaseCardsRepositoryTest {
         override suspend fun findMe() = myLocation
     }
     private val cards = FirebaseCardsRepository(firebase.auth, firebase.database, location, phone.preferences)
-    private val searchedDistances = ArrayList<Double>()
-    private var searchFails = false
-    private lateinit var geoFire: MockedConstruction<GeoFire>
     private val status get() = cards.foundCards.value?.status
     private val shown get() = cards.foundCards.value?.data.orEmpty().map { it.userId }
 
     @BeforeEach
-    fun setup() {
-        // Everyone in the database is near
-        geoFire = mockConstruction(GeoFire::class.java) { mock, _ ->
-            `when`(mock.queryAtLocation(any(), anyDouble())).thenAnswer {
-                searchedDistances += it.getArgument<Double>(1)
-                everyone()
-            }
-        }
-        person("me", "Female")
-    }
+    fun setup() = person("me", "Female")
 
     @AfterEach
-    fun tearDown() {
-        geoFire.close()
-        firebase.close()
-    }
+    fun tearDown() = firebase.close()
 
     @Test
     fun peopleWithMyTag_areShown_andIAmNot() {
@@ -63,7 +38,35 @@ class FirebaseCardsRepositoryTest {
         search()
         assertEquals(Status.SUCCESS, status)
         assertEquals(listOf("adam", "ewa"), shown)
-        assertEquals(listOf(100.0), searchedDistances)
+    }
+
+    @Test
+    fun peopleOutOfRange_areNotShown() {
+        person("adam", latitude = 53.0)
+        person("ewa", latitude = 53.3)
+        search()
+        assertEquals(listOf("adam"), shown)
+    }
+
+    @Test
+    fun anyDistance_findsPeopleOnOtherContinents() {
+        firebase.set("Users/me/tags/date/maxDistance", "100000")
+        person("adam", latitude = -33.9, longitude = 151.2)
+        firebase.set("Users/adam/tags/date/maxDistance", "100000")
+        person("ewa", latitude = 40.7, longitude = -74.0)
+        firebase.set("Users/ewa/tags/date/maxDistance", "100000")
+        search()
+        assertEquals(listOf("adam", "ewa"), shown)
+    }
+
+    @Test
+    fun brokenLocations_areSkipped() {
+        person("adam")
+        firebase.set("Geofire/ewa/g", firebase.get("Geofire/adam/g"))
+        firebase.set("Geofire/ola/g", firebase.get("Geofire/adam/g"))
+        firebase.set("Geofire/ola/l", listOf(1000.0, "x"))
+        search()
+        assertEquals(listOf("adam"), shown)
     }
 
     @Test
@@ -122,17 +125,19 @@ class FirebaseCardsRepositoryTest {
 
     @Test
     fun unchangedTags_doNotLoadPeopleAgain() {
+        person("adam")
         // The second one is nearer, so the order is not by distance
         for ((key, value) in mapOf("gender" to "Any", "minAge" to "18", "maxAge" to "99", "maxDistance" to "30")) {
             firebase.set("Users/me/tags/music/$key", value)
         }
         search()
+        person("ewa")
         search()
-        assertEquals(listOf(100.0), searchedDistances)
+        assertEquals(listOf("adam"), shown)
 
         firebase.set("Users/me/tags/date/maxDistance", "200")
         search()
-        assertEquals(listOf(100.0, 200.0), searchedDistances)
+        assertEquals(listOf("adam", "ewa"), shown)
     }
 
     @Test
@@ -140,7 +145,6 @@ class FirebaseCardsRepositoryTest {
         myLocation = null
         search()
         assertNull(status)
-        assertEquals(emptyList<Double>(), searchedDistances)
 
         myLocation = LatLng(52.23, 21.01)
         search()
@@ -175,12 +179,12 @@ class FirebaseCardsRepositoryTest {
     fun failedSearch_isReported_andTheNextOneTriesAgain() {
         person("adam")
         firebase.set("Users/me/connections/yes/adam", true)
-        searchFails = true
+        firebase.denyReading("Geofire")
         search()
         assertEquals(Status.ERROR, status)
         assertEquals(listOf("adam"), shown)
 
-        searchFails = false
+        firebase.allowReading()
         search()
         assertEquals(Status.SUCCESS, status)
     }
@@ -190,7 +194,6 @@ class FirebaseCardsRepositoryTest {
         firebase.denyReading("Users/me/tags")
         search()
         assertNull(status)
-        assertEquals(emptyList<Double>(), searchedDistances)
     }
 
     @Test
@@ -207,28 +210,15 @@ class FirebaseCardsRepositoryTest {
 
     private fun search() = runBlocking { cards.search() }
 
-    private fun person(id: String, sex: String = "Male") {
+    private fun person(id: String, sex: String = "Male", latitude: Double = 52.2, longitude: Double = 21.0) {
         firebase.set("Users/$id", mapOf(
                 "name" to id,
                 "sex" to sex,
                 "dateOfBirth" to "01/01/1995",
-                "location" to mapOf("latitude" to 52.2, "longitude" to 21.0),
+                "location" to mapOf("latitude" to latitude, "longitude" to longitude),
                 "tags" to mapOf("date" to mapOf("gender" to "Any", "minAge" to "18", "maxAge" to "99", "maxDistance" to "100"))))
-        firebase.set("Geofire/$id/l", listOf(52.2, 21.0))
-    }
-
-    private fun everyone(): GeoQuery {
-        val query = mock(GeoQuery::class.java)
-        doAnswer {
-            val listener = it.getArgument<GeoQueryEventListener>(0)
-            if (searchFails) {
-                listener.onGeoQueryError(mock(DatabaseError::class.java))
-            } else {
-                (firebase.get("Geofire") as Map<*, *>?).orEmpty().keys.sortedBy { id -> id.toString() }
-                        .forEach { id -> listener.onKeyEntered(id.toString(), GeoLocation(52.2, 21.0)) }
-                listener.onGeoQueryReady()
-            }
-        }.`when`(query).addGeoQueryEventListener(any())
-        return query
+        firebase.set("Geofire/$id", mapOf(
+                "g" to GeoFireUtils.getGeoHashForLocation(GeoLocation(latitude, longitude)),
+                "l" to listOf(latitude, longitude)))
     }
 }
