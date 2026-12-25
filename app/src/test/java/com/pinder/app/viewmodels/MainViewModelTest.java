@@ -1,7 +1,5 @@
 package com.pinder.app.viewmodels;
 
-import android.app.Application;
-
 import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.LiveDataTestUtil;
 import com.pinder.app.models.Card;
@@ -12,13 +10,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockitoAnnotations;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(InstantExecutorExtension.class)
 public class MainViewModelTest {
@@ -27,11 +26,7 @@ public class MainViewModelTest {
 
     @BeforeEach
     public void init() {
-        MainRepository mainRepository=null;
-        MockitoAnnotations.initMocks(this);
-        Application application = new Application();
-        mainViewModel=new MainViewModel(mainRepository);
-        System.out.println("DUpa");
+        mainViewModel = new MainViewModel(mock(MainRepository.class));
     }
 
     HashMap<String, Boolean> tagsMap = new HashMap<String, Boolean>(){
