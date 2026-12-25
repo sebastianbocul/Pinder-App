@@ -83,14 +83,14 @@ class RepositoriesTest {
     void main() {
         MainFirebase firebase = mock(MainFirebase.class);
         MainRepository repository = new MainRepository(firebase);
-        MainViewModel viewModel = new MainViewModel(repository);
         Card card = new Card("adam", "Adam", "default", Collections.emptyList(), "Male", "01/01/1990", "",
                 Collections.emptyMap(), 1, "", false, "");
 
         returnsTheSame(new MutableLiveData<>(), firebase::getCardsArrayLD, repository::getCardsArrayLD);
-        returnsTheSame(new MutableLiveData<>(), firebase::getNewMatch, viewModel::getNewMatch);
+        returnsTheSame(new MutableLiveData<>(), firebase::getNewMatch, repository::getNewMatch);
         when(firebase.getSortByDistance()).thenReturn("true");
         assertEquals("true", repository.getSortByDistanceString());
+        MainViewModel viewModel = new MainViewModel(repository);
         viewModel.like(card);
         verify(firebase).like(card);
         viewModel.dislike(card);

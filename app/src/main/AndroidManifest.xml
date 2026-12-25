@@ -27,9 +27,6 @@
         <activity
             android:name=".MainFragmentManager"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".MainPopUpActivity"
-            android:theme="@style/AppTheme.PopMe" />
         <activity android:name=".UsersProfilesActivity" />
 
         <meta-data

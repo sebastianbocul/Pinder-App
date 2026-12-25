@@ -29,6 +29,9 @@ import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class UsersProfilesActivity extends AppCompatActivity {
+    /** The answer returned to the cards. */
+    public static final String USER_ID = "userId";
+    public static final String IS_LIKED = "isLiked";
     @Inject
     UserProfileViewModel userProfileViewModel;
     private String userId;
@@ -73,8 +76,8 @@ public class UsersProfilesActivity extends AppCompatActivity {
     }
 
     private void setButtons() {
-        dislikeButton.setOnClickListener(v -> goToMain("dislikeButtonClicked"));
-        likeButton.setOnClickListener(v -> goToMain("likeButtonClicked"));
+        dislikeButton.setOnClickListener(v -> answer(false));
+        likeButton.setOnClickListener(v -> answer(true));
         reportUserButton.setOnClickListener(v -> openReportDialog());
         unmatchButton.setOnClickListener(v -> {
             userProfileViewModel.unmatch(userId);
@@ -83,21 +86,24 @@ public class UsersProfilesActivity extends AppCompatActivity {
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(intent);
         });
+        // Only the cards wait for an answer; a chat or the map does not
+        int answerVisibility = getIntent().hasExtra("user") ? View.VISIBLE : View.INVISIBLE;
+        dislikeButton.setVisibility(answerVisibility);
+        likeButton.setVisibility(answerVisibility);
         boolean isMe = userId.equals(userProfileViewModel.getCurrentUserId());
         reportUserButton.setEnabled(!isMe);
         if (!isMe) {
             userProfileViewModel.isMatch(userId).observe(this, isMatch -> {
                 unmatchButton.setVisibility(isMatch ? View.VISIBLE : View.INVISIBLE);
-                dislikeButton.setVisibility(isMatch ? View.INVISIBLE : View.VISIBLE);
-                likeButton.setVisibility(isMatch ? View.INVISIBLE : View.VISIBLE);
+                dislikeButton.setVisibility(isMatch ? View.INVISIBLE : answerVisibility);
+                likeButton.setVisibility(isMatch ? View.INVISIBLE : answerVisibility);
             });
         }
     }
 
-    private void goToMain(String clickedButton) {
-        Intent intent = new Intent(this, MainFragmentManager.class);
-        intent.putExtra("fromUsersProfilesActivity", clickedButton);
-        startActivity(intent);
+    private void answer(boolean isLiked) {
+        setResult(RESULT_OK, new Intent().putExtra(USER_ID, userId).putExtra(IS_LIKED, isLiked));
+        finish();
     }
 
     private void showCard(Card card) {

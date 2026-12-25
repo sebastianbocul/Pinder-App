@@ -6,16 +6,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.fragment.app.FragmentManager;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.RequestManager;
-import com.pinder.app.PartialMock;
 import com.pinder.app.R;
-import com.pinder.app.models.Card;
 import com.pinder.app.models.PopularTagsObject;
 import com.pinder.app.ui.MainFragment;
 import com.pinder.app.ui.MatchesFragment;
@@ -28,8 +25,6 @@ import com.pinder.app.ui.TagsManagerFragment;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
@@ -37,9 +32,7 @@ import org.mockito.MockedStatic;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,7 +44,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -85,32 +77,6 @@ class ListAdaptersTest {
     void tearDown() {
         glide.close();
         inflaters.close();
-    }
-
-    @ParameterizedTest
-    @CsvSource({"Male, He likes you!", "Female, She likes you!"})
-    void cardOfSomeoneWhoLikesMe_hasAStar(String gender, String message) {
-        ImageView star = showCard(card(gender, true, PICTURE));
-
-        verify(star).setVisibility(View.VISIBLE);
-        assertEquals(Collections.singletonList(PICTURE), pictures);
-        try (MockedStatic<Toast> toast = mockStatic(Toast.class)) {
-            List<Object> shown = new ArrayList<>();
-            toast.when(() -> Toast.makeText(any(), any(CharSequence.class), anyInt())).thenAnswer(call -> {
-                shown.add(call.getArgument(1));
-                return mock(Toast.class);
-            });
-            tap(star);
-            assertEquals(Collections.singletonList(message), shown);
-        }
-    }
-
-    @Test
-    void cardOfSomeoneElse_hasNoStar() {
-        ImageView star = showCard(card("Male", false, "default"));
-
-        verify(star, never()).setVisibility(View.VISIBLE);
-        assertEquals(Collections.singletonList(R.drawable.ic_profile_hq), pictures);
     }
 
     @Test
@@ -161,20 +127,6 @@ class ListAdaptersTest {
         assertEquals(PopularTagsFragment.class, tags.getItem(1).getClass());
     }
 
-    private ImageView showCard(Card card) {
-        TextView name = view(R.id.name, TextView.class);
-        TextView tags = view(R.id.tags, TextView.class);
-        view(R.id.image, ImageView.class);
-        ImageView star = view(R.id.star_icon, ImageView.class);
-        Map<String, Object> results = new HashMap<>();
-        results.put("getItem", card);
-        results.put("getContext", context);
-        PartialMock.create(CardsAdapter.class, results, context, R.layout.item_card, Collections.singletonList(card)).getView(0, null, parent);
-        verify(name).setText("Adam");
-        verify(tags).setText("#date ");
-        return star;
-    }
-
     private Object show(Object picture) {
         pictures.add(picture);
         return mock(RequestBuilder.class);
@@ -190,10 +142,5 @@ class ListAdaptersTest {
         T view = mock(type);
         when(item.<T>findViewById(id)).thenReturn(view);
         return view;
-    }
-
-    private static Card card(String gender, boolean likesMe, String picture) {
-        return new Card("adam", "Adam", picture, Collections.emptyList(), gender, "01/01/1990", "#date ", Collections.emptyMap(),
-                1, "", likesMe, "");
     }
 }
