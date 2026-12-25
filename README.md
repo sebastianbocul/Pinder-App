@@ -160,7 +160,7 @@ Before deploying them:
 
 ### Notifications
 
-[`functions`](functions) has three Cloud Functions. Two of them wait for a new message or a new match in the database and send a notification to the other person. The app asks for the permission in the list of matches, when there is already somebody who can write, and it can be changed in the settings.
+[`functions`](functions) has four Cloud Functions. Two of them wait for a new message or a new match in the database and send a notification to the other person. The app asks for the permission in the list of matches, when there is already somebody who can write, and it can be changed in the settings.
 
 Install the libraries once and run the tests:
 
@@ -177,9 +177,13 @@ The functions are **not deployed**. Before `firebase deploy --only functions`:
 
 ### Searching on the server
 
-The third function, `findPeople`, chooses people for the cards. It has the same search and rules as the phone, but the phone gets only finished cards, so it downloads less and does not see the places and likes of others. The app uses it when `Settings/searchOnServer` is `true` in the database, and otherwise it searches on the phone, so it also works without functions. Set it only after the functions are deployed.
+Another function, `findPeople`, chooses people for the cards. It has the same search and rules as the phone, but the phone gets only finished cards, so it downloads less and does not see the places and likes of others. The app uses it when `Settings/searchOnServer` is `true` in the database, and otherwise it searches on the phone, so it also works without functions. Set it only after the functions are deployed.
 
 A match is still created by the app, and the database rules check it.
+
+### Deleting an account
+
+The app deletes the profile, photos, matches and chats itself. Likes and dislikes are saved under the people who got them, and the app cannot look for them, so the function `forgetDeletedPerson` removes them afterwards. Until the functions are deployed they stay in the database, but only as an id of somebody who does not exist.
 
 ### Using a real Firebase project
 

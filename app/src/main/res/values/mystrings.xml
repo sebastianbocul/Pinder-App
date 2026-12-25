@@ -225,6 +225,7 @@
     <string name="settings_account">Account</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_delete">Delete account</string>
+    <string name="settings_delete_password">Your password</string>
     <string name="settings_delete_question">Delete your account?</string>
     <string name="settings_delete_details">Your profile, photos, matches and messages will be deleted. It cannot be undone.</string>
     <string name="settings_not_deleted">Account not deleted</string>

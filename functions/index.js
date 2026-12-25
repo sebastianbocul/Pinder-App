@@ -2,8 +2,9 @@ const { initializeApp } = require("firebase-admin/app");
 const { getDatabase, getDatabaseWithUrl } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
 const { logger } = require("firebase-functions");
-const { onValueCreated } = require("firebase-functions/database");
+const { onValueCreated, onValueDeleted } = require("firebase-functions/database");
 const { HttpsError, onCall } = require("firebase-functions/https");
+const { createCleaner } = require("./deletion");
 const { createSender } = require("./notifications");
 const { createSearch } = require("./people");
 
@@ -27,6 +28,16 @@ exports.notifyAboutMessage = onValueCreated("/Chat/{chatId}/{messageId}", (event
 
 exports.notifyAboutMatch = onValueCreated("/Users/{userId}/connections/matches/{matchId}", (event) =>
   senderFor(event).matchCreated(event.params.userId, event.params.matchId));
+
+/** The app deletes the profile as a whole, together with the account. */
+exports.forgetDeletedPerson = onValueDeleted("/Users/{userId}", async (event) => {
+  const database = event.data.ref.root;
+  const cleaner = createCleaner({
+    readIds: async (path) => Object.keys((await database.child(path).get()).val() ?? {}),
+    update: (changes) => database.update(changes),
+  });
+  await cleaner.profileDeleted(event.params.userId, event.data.val());
+});
 
 /** The emulator does not know which database is the default one, so this is the one from the app. */
 const LOCAL_DATABASE = `http://${process.env.FIREBASE_DATABASE_EMULATOR_HOST}?ns=${process.env.GCLOUD_PROJECT}-default-rtdb`;

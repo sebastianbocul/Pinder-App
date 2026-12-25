@@ -20,6 +20,7 @@ data class AccountSettings(val birthDate: String, val showMyLocation: Boolean, v
 /**
  * @param account null until it is loaded
  * @param accountDeletion null when the account is not being deleted
+ * @param hasPassword whether it has to be written before deleting the account
  * @param isReportSent until [SettingsViewModel.reportShown]
  */
 data class SettingsUiState(
@@ -27,7 +28,8 @@ data class SettingsUiState(
         val look: Look = Look.DEFAULT,
         val appearance: Appearance = Appearance.PHONE,
         val accountDeletion: Resource<Boolean>? = null,
-        val isReportSent: Boolean = false)
+        val isReportSent: Boolean = false,
+        val hasPassword: Boolean = false)
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -43,8 +45,9 @@ class SettingsViewModel @Inject constructor(
                 sortByDistance?.data ?: return@combine null)
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(account, phoneSettings.look, phoneSettings.appearance, accountRepository.deletion, isReportSent, ::SettingsUiState)
-            .stateIn(viewModelScope, whileShown, SettingsUiState(look = phoneSettings.look.value, appearance = phoneSettings.appearance.value))
+    val uiState: StateFlow<SettingsUiState> = combine(account, phoneSettings.look, phoneSettings.appearance, accountRepository.deletion, isReportSent) { account, look, appearance, deletion, isReportSent ->
+        SettingsUiState(account, look, appearance, deletion, isReportSent, accountRepository.hasPassword)
+    }.stateIn(viewModelScope, whileShown, SettingsUiState(look = phoneSettings.look.value, appearance = phoneSettings.appearance.value))
 
     fun setDate(date: String) = settingsRepository.setDate(date)
 
@@ -64,7 +67,7 @@ class SettingsViewModel @Inject constructor(
         isReportSent.value = false
     }
 
-    fun deleteAccount() = accountRepository.delete()
+    fun deleteAccount(password: String?) = accountRepository.delete(password)
 
     fun closeAccountDeletionError() = accountRepository.closeDeletionError()
 

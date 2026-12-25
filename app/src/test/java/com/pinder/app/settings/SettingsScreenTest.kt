@@ -38,6 +38,7 @@ class SettingsScreenTest {
     private var accountDeletion by mutableStateOf<Resource<Boolean>?>(null)
     private var appearance by mutableStateOf(Appearance.PHONE)
     private var areNotificationsOn by mutableStateOf(true)
+    private var hasPassword = false
     private val events = mutableListOf<String>()
 
     @Test
@@ -158,9 +159,20 @@ class SettingsScreenTest {
 
         tap("Delete account")
         compose.onNodeWithText("Delete").performClick()
-        assertEquals(listOf("delete"), events)
+        assertEquals(listOf("delete null"), events)
         accountDeletion = Resource.loading(null)
         compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
+    }
+
+    @Test
+    fun accountWithAPassword_isDeletedAfterWritingIt() {
+        hasPassword = true
+        show()
+        tap("Delete account")
+        compose.onNodeWithText("Delete").assertIsNotEnabled()
+        compose.onNodeWithText("Your password").performTextInput("secret")
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(listOf("delete secret"), events)
     }
 
     @Test
@@ -196,7 +208,7 @@ class SettingsScreenTest {
 
     private fun show(isDebug: Boolean = false) = compose.setContent {
         PinderTheme {
-            SettingsScreen(SettingsUiState(state, appearance = appearance, accountDeletion = accountDeletion), "1.7", isDebug, SettingsActions(
+            SettingsScreen(SettingsUiState(state, appearance = appearance, accountDeletion = accountDeletion, hasPassword = hasPassword), "1.7", isDebug, SettingsActions(
                     onBirthDate = { events += "date $it" },
                     onShowMyLocation = {
                         events += "location $it"
@@ -214,7 +226,7 @@ class SettingsScreenTest {
                     onOpenBlocked = { events += "blocked" },
                     onReport = { events += "report $it" },
                     onSignOut = { events += "sign out" },
-                    onDeleteAccount = { events += "delete" },
+                    onDeleteAccount = { events += "delete $it" },
                     onCloseDeletionError = { accountDeletion = null },
                     onRestartMatches = { events += "restart" },
                     onMoveLocations = { events += "move" }), onBack = { events += "back" }, areNotificationsOn = areNotificationsOn)

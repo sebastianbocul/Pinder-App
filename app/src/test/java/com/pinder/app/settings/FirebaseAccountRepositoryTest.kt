@@ -1,10 +1,14 @@
 package com.pinder.app.settings
 
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.GetTokenResult
+import com.google.firebase.auth.UserInfo
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.ListResult
 import com.google.firebase.storage.StorageReference
 import com.pinder.app.FakeFirebase
+import com.pinder.app.anything
 import com.pinder.app.common.Resource
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -52,7 +56,7 @@ class FirebaseAccountRepositoryTest {
         firebase.set("Chat/chat1/m1/text", "Hi")
         signedInSecondsAgo(10)
         whenever(firebase.user.delete()).thenAnswer { FakeFirebase.done(null) }
-        account.delete()
+        account.delete(null)
 
         assertEquals(Resource.Status.SUCCESS, account.deletion.value!!.status)
         assertEquals(true, account.deletion.value!!.data)
@@ -64,7 +68,7 @@ class FirebaseAccountRepositoryTest {
     @Test
     fun afterAnOldSignIn_theAccountIsNotTouched() {
         signedInSecondsAgo(3600)
-        account.delete()
+        account.delete(null)
 
         assertEquals(Resource.Status.ERROR, account.deletion.value!!.status)
         assertEquals("Due to safety reasons please re-login and try again", account.deletion.value!!.message)
@@ -76,10 +80,42 @@ class FirebaseAccountRepositoryTest {
     }
 
     @Test
+    fun password_isEnoughAlsoAfterAnOldSignIn() {
+        signedInSecondsAgo(3600)
+        withPassword(FakeFirebase.done(null))
+        whenever(firebase.user.delete()).thenAnswer { FakeFirebase.done(null) }
+        assertTrue(account.hasPassword)
+        account.delete("secret")
+
+        assertEquals(Resource.Status.SUCCESS, account.deletion.value!!.status)
+        assertFalse(firebase.exists("Users/me"))
+        verify(firebase.user).delete()
+    }
+
+    @Test
+    fun wrongPassword_deletesNothing() {
+        withPassword(FakeFirebase.failed(mock(FirebaseAuthInvalidCredentialsException::class.java)))
+        account.delete("something else")
+
+        assertEquals("Wrong password", account.deletion.value!!.message)
+        assertTrue(firebase.exists("Users/me"))
+        verify(image, never()).delete()
+        verify(firebase.user, never()).delete()
+    }
+
+    @Test
+    fun accountFromGoogle_hasNoPassword() {
+        val google = mock(UserInfo::class.java)
+        whenever(google.providerId).thenReturn("google.com")
+        whenever(firebase.user.providerData).thenReturn(listOf(google))
+        assertFalse(account.hasPassword)
+    }
+
+    @Test
     fun whenDataCannotBeDeleted_theAccountStays() {
         signedInSecondsAgo(10)
         firebase.denyWriting()
-        account.delete()
+        account.delete(null)
 
         assertEquals("Account could not be deleted. Check your internet connection and try again", account.deletion.value!!.message)
         verify(firebase.user, never()).delete()
@@ -119,6 +155,14 @@ class FirebaseAccountRepositoryTest {
         assertTrue(FirebaseAccountRepository.isSignInRecent(1000, 1000))
         assertTrue(FirebaseAccountRepository.isSignInRecent(1000, 1239))
         assertFalse(FirebaseAccountRepository.isSignInRecent(1000, 1240))
+    }
+
+    private fun withPassword(answer: Task<Void>) {
+        val email = mock(UserInfo::class.java)
+        whenever(email.providerId).thenReturn("password")
+        whenever(firebase.user.providerData).thenReturn(listOf(email))
+        whenever(firebase.user.email).thenReturn("me@example.com")
+        whenever(firebase.user.reauthenticate(anything())).thenReturn(answer)
     }
 
     private fun signedInSecondsAgo(seconds: Long) {
