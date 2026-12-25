@@ -5,6 +5,7 @@ import com.pinder.app.common.Resource
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -48,6 +49,20 @@ class FirebaseChatRepositoryConversationTest {
 
         assertEquals(message("me", "How are you?"), firebase.get("Chat/chat1/pushed1"))
         assertEquals(listOf("Hello", "How are you?"), texts(messages))
+    }
+
+    @Test
+    fun seenMessages_areRemembered_butNotMyOwn() {
+        chat.markAsRead()
+        open()
+        assertNull(firebase.get("LastRead"))
+        chat.sendMessage("Hi")
+        chat.markAsRead()
+        assertEquals("m1", firebase.get("LastRead/me/chat1"))
+
+        firebase.set("Chat/chat1/m2", message("adam", "How are you?"))
+        chat.markAsRead()
+        assertEquals("m2", firebase.get("LastRead/me/chat1"))
     }
 
     @Test

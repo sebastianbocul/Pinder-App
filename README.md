@@ -150,7 +150,7 @@ Every test adds its own user and people and removes them at the end, so your loc
 
 `config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running. GitHub Actions runs the same checks for every pull request.
 
-With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, because the phone chooses people when there are no functions. That is why the app saves only the area someone is in, rounded to about 1 km, and no address.
+With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Which messages somebody has read is known only to them. Any signed-in user can still read a whole single profile, because the phone chooses people when there are no functions. That is why the app saves only the area someone is in, rounded to about 1 km, and no address.
 
 Before deploying them:
 

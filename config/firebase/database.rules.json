@@ -104,6 +104,16 @@
         ".write": "auth != null && auth.uid === $uid"
       }
     },
+    // What I have read in each chat is nobody else's business
+    "LastRead": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$chatId": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        }
+      }
+    },
     // Changed only in the Firebase console
     "Settings": {
       ".read": "auth != null"

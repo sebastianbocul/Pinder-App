@@ -91,6 +91,6 @@ class MatchesViewModelTest {
     }
 
     private fun match(id: String, sortId: String, tag: String): MatchesObject {
-        return MatchesObject(id, id, "default", "Hi", true, sortId, listOf(tag))
+        return MatchesObject(id, id, "default", "Hi", true, false, sortId, listOf(tag))
     }
 }

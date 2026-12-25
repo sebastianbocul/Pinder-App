@@ -27,13 +27,13 @@ enum class Tab(@param:StringRes val title: Int, @param:DrawableRes val icon: Int
 
 /** The chosen tab above the buttons which change it. Each tab remembers where it was scrolled to. */
 @Composable
-fun MainScreen(tab: Tab, onOpen: (Tab) -> Unit, /* ad: @Composable () -> Unit, */ content: @Composable (Tab) -> Unit) {
+fun MainScreen(tab: Tab, onOpen: (Tab) -> Unit, unreadConversations: Int = 0, /* ad: @Composable () -> Unit, */ content: @Composable (Tab) -> Unit) {
     val opened = rememberSaveableStateHolder()
     LookScreen {
         Column(Modifier.safeDrawingPadding()) {
             Box(Modifier.weight(1f)) { opened.SaveableStateProvider(tab) { content(tab) } }
             // ad()
-            LookNavigation(Tab.entries.map { NavigationItem(stringResource(it.title), it.icon, isChosen = it == tab, onChoose = { onOpen(it) }) })
+            LookNavigation(Tab.entries.map { NavigationItem(stringResource(it.title), it.icon, isChosen = it == tab, unread = if (it == Tab.MATCHES) unreadConversations else 0, onChoose = { onOpen(it) }) })
         }
     }
 }

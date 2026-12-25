@@ -49,6 +49,8 @@ class ChatViewModel @AssistedInject constructor(
         }
     }
 
+    fun markAsRead() = chatRepository.markAsRead()
+
     fun loadOlder() = chatRepository.loadOlder()
 
     @AssistedFactory

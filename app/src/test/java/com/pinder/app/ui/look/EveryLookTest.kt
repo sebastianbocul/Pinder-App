@@ -73,8 +73,14 @@ class EveryLookTest(private val look: Look) {
     }
 
     @Test
+    fun unreadConversations_areCounted() {
+        show { MainScreen(Tab.CARDS, onOpen = {}, unreadConversations = 7) {} }
+        compose.onNode(hasContentDescription("7 unread conversations") or hasText("(7)", substring = true) or hasContentDescription("(7)", substring = true)).assertIsDisplayed()
+    }
+
+    @Test
     fun conversations_areOpened() {
-        fun match(name: String, message: String?) = MatchesObject(name, name, "default", message, false, "1", emptyList())
+        fun match(name: String, message: String?) = MatchesObject(name, name, "default", message, false, message != null, "1", emptyList())
         show { MatchesScreen(MatchesUiState(emptyList(), null, listOf(match("Ola", null), match("Ewa", "Good morning"), match("Jan", "Hello"), match("Iga", "Hey"))), { events += it.name }) }
         for (text in listOf("Ola", "Good morning", "Hello", "Hey")) compose.onNode(hasText(text, substring = true, ignoreCase = true)).performScrollTo().performClick()
         assertEquals(listOf("Ola", "Ewa", "Jan", "Iga"), events)

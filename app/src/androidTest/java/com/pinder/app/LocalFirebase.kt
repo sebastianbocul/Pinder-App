@@ -63,7 +63,7 @@ object LocalFirebase {
             for (key in path.split('/')) parent = (parent as? JSONObject)?.opt(key)
             (parent as? JSONObject)?.let { all -> all.keys().forEach { if (shouldRemove(it, all.get(it))) changes["$path/$it"] = null } }
         }
-        for (path in listOf("Users", "Geofire", "Tokens", "Chat", "Reports")) remove(path) { id, _ -> isTest(id) }
+        for (path in listOf("Users", "Geofire", "Tokens", "LastRead", "Chat", "Reports")) remove(path) { id, _ -> isTest(id) }
         remove("BugsAndImprovements") { _, report -> isTest((report as JSONObject).optString("reportedBy")) }
         remove("ChatMembers") { chatId, members ->
             val isOurs = isTest(chatId) || (members as JSONObject).keys().asSequence().any(::isTest)

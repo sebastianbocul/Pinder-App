@@ -125,7 +125,7 @@ private fun Centered(content: @Composable () -> Unit) =
 @Composable
 private fun MatchesPreview() = PinderTheme {
     MatchesScreen(MatchesUiState(listOf("bike", "music"), "bike", listOf(
-            MatchesObject("1", "Adam", "default", "Saturday at 8?", false, "3", listOf("bike")),
-            MatchesObject("2", "Ewa", "default", "See you!", true, "2", listOf("bike")),
-            MatchesObject("3", "Ola", "default", null, false, "1", listOf("bike", "music")))), {})
+            MatchesObject("1", "Adam", "default", "Saturday at 8?", false, true, "3", listOf("bike")),
+            MatchesObject("2", "Ewa", "default", "See you!", true, false, "2", listOf("bike")),
+            MatchesObject("3", "Ola", "default", null, false, false, "1", listOf("bike", "music")))), {})
 }

@@ -137,6 +137,12 @@ def main():
     check(False, "send an empty message", "bob", "PUT", "Chat/c1/m3", {"createdByUser": "bob", "text": ""})
     check(False, "claim a chat without members", "eve", "PATCH", "", {"ChatMembers/c9": {"eve": True, "ann": True}})
 
+    check(True, "save what I have read", "bob", "PUT", "LastRead/bob/c1", "m1")
+    check(True, "see what I have read", "bob", "GET", "LastRead/bob")
+    check(False, "see what the other person has read", "ann", "GET", "LastRead/bob")
+    check(False, "change what the other person has read", "ann", "PUT", "LastRead/bob/c1", "m2")
+    check(False, "save something else than a message", "bob", "PUT", "LastRead/bob/c1", {"a": True})
+
     print("\nUnmatch")
     check(False, "unmatch others", "eve", "PATCH", "", unmatch("ann", "bob", "c1"))
     check(True, "unmatch", "ann", "PATCH", "", unmatch("ann", "bob", "c1"))

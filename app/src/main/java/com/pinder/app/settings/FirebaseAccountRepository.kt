@@ -8,6 +8,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.storage.FirebaseStorage
+import com.pinder.app.chat.LAST_READ
 import com.pinder.app.common.Resource
 import com.pinder.app.common.readOnce
 import com.pinder.app.common.text
@@ -84,7 +85,7 @@ class FirebaseAccountRepository(
         /** @param chatIds chat id, which may be null, for the id of each match */
         @JvmStatic
         fun deletionUpdates(userId: String, tags: List<String>, chatIds: Map<String, String?>): Map<String, Any?> {
-            val deleted = mutableListOf("Users/$userId", "Geofire/$userId", "Tokens/$userId")
+            val deleted = mutableListOf("Users/$userId", "Geofire/$userId", "Tokens/$userId", "$LAST_READ/$userId")
             tags.mapTo(deleted) { "Tags/$it/$userId" }
             for ((matchId, chatId) in chatIds) {
                 deleted += "Users/$matchId/connections/matches/$userId"

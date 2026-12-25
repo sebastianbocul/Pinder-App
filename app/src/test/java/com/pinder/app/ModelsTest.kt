@@ -33,6 +33,6 @@ class ModelsTest {
     }
 
     private fun match(lastMessage: String, createdByMe: Boolean): MatchesObject {
-        return MatchesObject("adam", "Adam", "default", lastMessage, createdByMe, "1", ArrayList())
+        return MatchesObject("adam", "Adam", "default", lastMessage, createdByMe, false, "1", ArrayList())
     }
 }

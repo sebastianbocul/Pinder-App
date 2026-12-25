@@ -119,6 +119,40 @@ class FirebaseMatchesRepositoryTest {
         assertEquals("default", SharedPreferencesHelper.getCurrentProfilePicture(phone.context))
     }
 
+    @Test
+    fun messageOfTheOtherPerson_isUnreadUntilItIsSeen() {
+        val loaded = load()
+        assertFalse(matches(loaded)[0].isUnread)
+        write("chat1", "m1", "adam", "Hello")
+        assertTrue(matches(loaded)[0].isUnread)
+
+        firebase.set("LastRead/me/chat1", "m1")
+        assertFalse(matches(loaded)[0].isUnread)
+        write("chat1", "m2", "adam", "Are you there?")
+        assertTrue(matches(loaded)[0].isUnread)
+    }
+
+    @Test
+    fun myOwnMessage_isNeverUnread() {
+        write("chat1", "m1", "adam", "Hello")
+        write("chat1", "m2", "me", "Hi")
+        assertFalse(matches(load())[0].isUnread)
+    }
+
+    @Test
+    fun messagesReadBefore_areNotUnreadAfterOpeningTheApp() {
+        write("chat1", "m1", "adam", "Hello")
+        firebase.set("LastRead/me/chat1", "m1")
+        assertFalse(matches(load())[0].isUnread)
+    }
+
+    @Test
+    fun withoutAccessToWhatWasRead_matchesAreShownAnyway() {
+        firebase.denyReading("LastRead")
+        write("chat1", "m1", "adam", "Hello")
+        assertTrue(matches(load())[0].isUnread)
+    }
+
     private fun load(): FirebaseMatchesRepository {
         return FirebaseMatchesRepository(phone.context, firebase.auth, firebase.database)
     }

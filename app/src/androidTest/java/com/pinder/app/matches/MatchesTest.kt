@@ -21,6 +21,9 @@ class MatchesTest : DeviceTest() {
         see(match("Tomek", "You: Chess?"))
         see("New, say hi!")
         see("Marek")
+        see(match("Adam", "Coffee on Saturday?") and hasContentDescription("New message"))
+        // Only what somebody else wrote last
+        see(hasContentDescription("1 unread conversation"))
 
         // Tags are switched off
         // tap(hasText("#uitest-coffee") and isSelectable())
@@ -47,6 +50,9 @@ class MatchesTest : DeviceTest() {
         see("See you!")
         tapIcon("Back")
         see(match("Adam", "See you!"))
+        doNotSee(hasContentDescription("New message"))
+        addMessage(adam, "zz", isMine = false, "Are you there?")
+        see(match("Adam", "Are you there?") and hasContentDescription("New message"))
     }
 
     @Test

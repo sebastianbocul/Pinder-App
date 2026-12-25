@@ -88,7 +88,7 @@ class LookPictures {
                 card("kuba", "30/01/1999", 6.0, ""))
 
     private fun matches(): MatchesUiState {
-        fun match(name: String, message: String?, isMine: Boolean) = MatchesObject(name, name.replaceFirstChar(Char::uppercase), photo(name), message, isMine, "1", emptyList())
+        fun match(name: String, message: String?, isMine: Boolean) = MatchesObject(name, name.replaceFirstChar(Char::uppercase), photo(name), message, isMine, message != null && !isMine, "1", emptyList())
         return MatchesUiState(emptyList(), null, listOf(match("zosia", null, false), match("marek", null, false), match("iga", null, false),
                 match("tomek", "Saturday at 8, by the fountain?", false), match("ola", "I will bring the blanket", true),
                 match("adam", "That film was so good!", false), match("kuba", "Good night :)", true), match("ania", "See you on Sunday", false)))
@@ -127,7 +127,7 @@ class LookPictures {
             "18-offline" to { _ -> WithOfflineMessage(isOnline = false) { Main(Tab.MATCHES) { MatchesScreen(matches(), {}) } } })
 
     @Composable
-    private fun Main(tab: Tab, content: @Composable () -> Unit) = MainScreen(tab, {}) { content() }
+    private fun Main(tab: Tab, content: @Composable () -> Unit) = MainScreen(tab, {}, unreadConversations = matches().matches.count { it.isUnread }) { content() }
 
     @Composable
     private fun Cards(state: CardsUiState) = CardsScreen(state, null, { _, _ -> }, {}, {}, {})

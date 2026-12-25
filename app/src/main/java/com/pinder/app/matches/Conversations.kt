@@ -52,7 +52,7 @@ private fun Line(match: MatchesObject, modifier: Modifier) =
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
             Avatar(match.profileImageUrl, 58.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Texts(match) }
-            Unanswered(match)
+            UnreadMark(match)
         }
 
 /** People live at the stations of one line. */
@@ -66,7 +66,7 @@ private fun Stop(match: MatchesObject, onClick: () -> Unit, modifier: Modifier) 
             }.padding(horizontal = 16.dp, vertical = 9.dp)) {
         Box(Modifier.size(60.dp).background(color, LocalLook.current.avatar).padding(4.dp), contentAlignment = Alignment.Center) { Avatar(match.profileImageUrl, 52.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Texts(match) }
-        Unanswered(match)
+        UnreadMark(match)
     }
 }
 
@@ -79,7 +79,7 @@ private fun Speech(match: MatchesObject, onClick: () -> Unit, modifier: Modifier
             LookPanel(Modifier.weight(1f), shape = LocalLook.current.bubble(isMine = false, isLast = true)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Texts(match) }
-                    Unanswered(match)
+                    UnreadMark(match)
                 }
             }
         }
@@ -92,7 +92,7 @@ internal fun ConversationTiles(matches: List<MatchesObject>, onOpenChat: (Matche
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.padding(12.dp)) {
                     Box(Modifier.padding(bottom = 6.dp)) {
                         Avatar(match.profileImageUrl, 116.dp)
-                        Box(Modifier.align(Alignment.TopEnd)) { Unanswered(match) }
+                        Box(Modifier.align(Alignment.TopEnd)) { UnreadMark(match) }
                     }
                     Texts(match)
                 }
@@ -103,19 +103,17 @@ internal fun ConversationTiles(matches: List<MatchesObject>, onOpenChat: (Matche
 @Composable
 private fun ColumnScope.Texts(match: MatchesObject) {
     val message = match.lastMessage.orEmpty()
-    val isUnanswered = !match.isCreatedByMe
     Text(inLook(match.name), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(if (match.isCreatedByMe) stringResource(R.string.matches_my_message, message) else message,
             style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = if (isUnanswered) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (isUnanswered) FontWeight.Bold else null)
+            color = if (match.isUnread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (match.isUnread) FontWeight.Bold else null)
 }
 
-/** Points out that it is my turn to write. */
 @Composable
-private fun Unanswered(match: MatchesObject) {
-    if (match.isCreatedByMe) return
-    val description = stringResource(R.string.matches_unanswered)
+private fun UnreadMark(match: MatchesObject) {
+    if (!match.isUnread) return
+    val description = stringResource(R.string.matches_unread)
     Box(Modifier.size(22.dp).background(MaterialTheme.colorScheme.background, CircleShape).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         ShapeIcon(LocalLook.current.yesShape, MaterialTheme.colorScheme.secondary, 15.dp)
     }

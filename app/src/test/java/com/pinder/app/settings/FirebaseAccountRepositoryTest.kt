@@ -100,7 +100,7 @@ class FirebaseAccountRepositoryTest {
                 listOf("default", "bike"), mapOf("adam" to "chat1"))
 
         assertEquals(setOf(
-                "Users/me", "Geofire/me", "Tokens/me", "Tags/default/me", "Tags/bike/me",
+                "Users/me", "Geofire/me", "Tokens/me", "LastRead/me", "Tags/default/me", "Tags/bike/me",
                 "Users/adam/connections/matches/me", "Users/adam/connections/yes/me", "Chat/chat1", "ChatMembers/chat1"), updates.keys)
         assertEquals(setOf(null), updates.values.toSet())
     }
