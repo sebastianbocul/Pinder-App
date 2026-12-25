@@ -1,12 +1,9 @@
 package com.pinder.app.chat
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -14,6 +11,7 @@ import com.pinder.app.common.Resource
 import com.pinder.app.common.SharedPreferencesHelper
 import com.pinder.app.main.MainActivity
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.drawBehindSystemBars
 import com.pinder.app.userprofile.UsersProfilesActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -34,9 +32,7 @@ class ChatActivity : AppCompatActivity() {
         if (intent.getStringExtra("fromActivity") == "notification") {
             onBackPressedDispatcher.addCallback(this) { openMatches() }
         }
-        enableEdgeToEdge(
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0)))
+        drawBehindSystemBars()
         setContent {
             val chat by messages.collectAsStateWithLifecycle()
             PinderTheme {

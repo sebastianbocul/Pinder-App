@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,7 +14,7 @@ import com.pinder.app.common.Resource
 import com.pinder.app.common.Resource.Status
 import com.pinder.app.common.collectWhenStarted
 import com.pinder.app.ui.PinderTheme
-import com.pinder.app.ui.lightSystemBar
+import com.pinder.app.ui.drawBehindSystemBars
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -37,7 +36,7 @@ class RegistrationActivity : AppCompatActivity() {
         }
         authViewModel.registrationResult.collectWhenStarted(this) { event -> event?.getContentIfNotHandled()?.let(::showResult) }
         val suggestedName = if (withEmail) "" else authViewModel.getDisplayName().orEmpty().substringBefore(" ")
-        enableEdgeToEdge(lightSystemBar, lightSystemBar)
+        drawBehindSystemBars()
         setContent {
             PinderTheme {
                 RegistrationScreen(withEmail, suggestedName, isSending, error, ::register, onBack = { onBackPressedDispatcher.onBackPressed() })

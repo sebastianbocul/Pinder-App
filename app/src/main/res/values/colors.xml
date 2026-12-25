@@ -3,4 +3,13 @@
     <!-- The same as in PinderTheme.kt, for windows before Compose draws in them -->
     <color name="primary">#713471</color>
     <color name="background">#FFFBFD</color>
+
+    <!-- Pictures -->
+    <color name="logo_purple">#713471</color>
+    <color name="logo_navy">#213487</color>
+    <color name="picture">#1A1A1A</color>
+    <color name="no_photo">#464646</color>
+    <color name="no_photo_background">#E0E0E0</color>
+
+    <bool name="is_light">true</bool>
 </resources>

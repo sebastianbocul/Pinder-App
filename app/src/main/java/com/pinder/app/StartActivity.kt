@@ -7,7 +7,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
@@ -45,7 +44,7 @@ import com.pinder.app.login.SignInMethod
 import com.pinder.app.login.SplashScreen
 import com.pinder.app.login.StartScreen
 import com.pinder.app.ui.PinderTheme
-import com.pinder.app.ui.lightSystemBar
+import com.pinder.app.ui.drawBehindSystemBars
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -79,7 +78,7 @@ class StartActivity : AppCompatActivity() {
                 onGoogle = ::signInWithGoogle,
                 onSendCode = ::sendCode,
                 onCode = { code -> verificationId?.let { signIn(SignInMethod.PHONE, PhoneAuthProvider.getCredential(it, code)) } })
-        enableEdgeToEdge(lightSystemBar, lightSystemBar)
+        drawBehindSystemBars()
         setContent {
             PinderTheme {
                 if (isCheckingProfile) {

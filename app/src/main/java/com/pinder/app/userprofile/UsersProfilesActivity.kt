@@ -1,12 +1,9 @@
 package com.pinder.app.userprofile
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.core.content.IntentCompat
@@ -15,6 +12,7 @@ import com.pinder.app.R
 import com.pinder.app.cards.Card
 import com.pinder.app.main.MainActivity
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.drawBehindSystemBars
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,9 +41,7 @@ class UsersProfilesActivity : AppCompatActivity() {
                 onReport = {
                     if (reportViewModel.reportUser(userId, it)) Toast.makeText(this, R.string.user_reported, Toast.LENGTH_SHORT).show()
                 })
-        enableEdgeToEdge(
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0)))
+        drawBehindSystemBars()
         setContent {
             val profile by profiles.collectAsStateWithLifecycle()
             val isMatch by matches.collectAsStateWithLifecycle()
