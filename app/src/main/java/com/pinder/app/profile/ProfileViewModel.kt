@@ -91,7 +91,9 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
         _uiState.update { it.copy(text = correct) }
     }
 
-    fun addPhoto(picture: Uri) = profileRepository.addImage(picture)
+    fun addPhoto(picture: Uri) {
+        viewModelScope.launch { profileRepository.addImage(picture) }
+    }
 
     fun deletePhoto(position: Int) {
         profileRepository.setImagePosition(position)
