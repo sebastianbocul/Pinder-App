@@ -75,16 +75,24 @@ class FirebaseProfileRepository(
         }
     }
 
-    override fun setDefault() = imagesReference.readOnce { saved ->
-        val first = saved.child("0")
-        val chosen = saved.child("$chosenPosition")
-        imagesReference.child("0").setValue(chosen.value)
-        imagesReference.child("$chosenPosition").setValue(first.value)
-        userReference.child("profileImageUrl").setValue(chosen.child("uri").value)
-        report(ProfileMessage.PROFILE_PICTURE_CHANGED)
-        setImagePosition(0)
-        loadImages()
+    override fun moveImage(from: Int, to: Int) {
+        // Shown before the database answers, so that the photo does not jump back for a moment
+        val shown = _images.value?.data.orEmpty()
+        if (from in shown.indices && to in shown.indices) {
+            fileNames = fileNames.moved(from, to)
+            _images.value = Resource.success(ArrayList(shown.moved(from, to)))
+        }
+        imagesReference.readOnce { saved ->
+            val images = saved.children.toList()
+            if (from == to || from !in images.indices || to !in images.indices) return@readOnce
+            val ordered = images.moved(from, to)
+            userReference.updateChildren(mapOf("images" to ordered.map { it.value }, "profileImageUrl" to ordered[0].child("uri").value))
+            if (from == 0 || to == 0) report(ProfileMessage.PROFILE_PICTURE_CHANGED)
+            loadImages()
+        }
     }
+
+    private fun <T> List<T>.moved(from: Int, to: Int): List<T> = toMutableList().apply { add(to, removeAt(from)) }
 
     /** Once started it is finished also when the user leaves the screen. */
     override suspend fun addImage(picture: Uri) = withContext(NonCancellable) {

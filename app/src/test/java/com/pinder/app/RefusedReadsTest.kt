@@ -68,7 +68,7 @@ class RefusedReadsTest {
         firebase.denyReading("Users/me")
         val profile = FirebaseProfileRepository({ null }, firebase.auth, firebase.database, mock(FirebaseStorage::class.java))
         profile.loadImages()
-        profile.setDefault()
+        profile.moveImage(0, 1)
 
         assertNull(profile.name.value)
         assertNull(profile.images.value)

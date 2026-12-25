@@ -1,5 +1,6 @@
 package com.pinder.app.profile
 
+import android.net.Uri
 import com.pinder.app.MainDispatcherExtension
 import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.anything
@@ -8,6 +9,7 @@ import com.pinder.app.common.Resource
 import com.pinder.app.settings.SettingsRepository
 import java.util.Calendar
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -135,12 +137,22 @@ class ProfileViewModelTest {
         assertEquals(listOf("a", "b", "c"), viewModel.uiState.value.photos)
 
         viewModel.deletePhoto(2)
-        viewModel.makePhotoMain(1)
+        viewModel.movePhoto(1, 0)
         val order = inOrder(repository)
         order.verify(repository).setImagePosition(2)
         order.verify(repository).deleteImage()
-        order.verify(repository).setImagePosition(1)
-        order.verify(repository).setDefault()
+        order.verify(repository).moveImage(1, 0)
+    }
+
+    @Test
+    fun seventhPhoto_isNotSent() {
+        val picture = mock(Uri::class.java)
+        images.value = Resource.success(ArrayList((1..6).map { "$it" }))
+        viewModel.addPhoto(picture)
+        runBlocking { verify(repository, never()).addImage(anything()) }
+        images.value = Resource.success(ArrayList((1..5).map { "$it" }))
+        viewModel.addPhoto(picture)
+        runBlocking { verify(repository).addImage(picture) }
     }
 
     @Test

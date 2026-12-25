@@ -24,7 +24,7 @@ fun ProfileRoute(onBack: () -> Unit, viewModel: ProfileViewModel = hiltViewModel
     val photoActions = PhotoActions(
             onAdd = rememberPhotoPicker(viewModel::addPhoto),
             onDelete = viewModel::deletePhoto,
-            onMakeMain = viewModel::makePhotoMain)
+            onMove = viewModel::movePhoto)
     ProfileScreen(state.text, state.photos, state.isPhotoSent, photoActions, viewModel::editName, viewModel::editDescription, onBack)
 }
 

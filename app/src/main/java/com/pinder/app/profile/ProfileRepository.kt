@@ -19,12 +19,12 @@ interface ProfileRepository {
 
     suspend fun addImage(picture: Uri)
 
-    /** Chooses the image for the two methods below. */
+    /** Images between the two places move by one. */
+    fun moveImage(from: Int, to: Int)
+
+    /** Chooses the image for the method below. */
     fun setImagePosition(position: Int)
 
     /** Deletes the chosen image. */
     fun deleteImage()
-
-    /** Makes the chosen image the profile picture. */
-    fun setDefault()
 }
