@@ -14,4 +14,7 @@ interface ChatRepository {
     fun loadOlder()
 
     fun sendMessage(text: String)
+
+    /** Remembers that I have seen all messages loaded so far. */
+    fun markAsRead()
 }

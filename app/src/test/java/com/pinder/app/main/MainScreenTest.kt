@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -69,6 +70,17 @@ class MainScreenTest {
         compose.onNodeWithText("Adam is close").performTouchInput { swipeLeft() }
         compose.runOnIdle { assertEquals(listOf(false), answers) }
         compose.onNodeWithText("Discover").assertIsSelected()
+    }
+
+    @Test
+    fun unreadConversations_areCountedOnTheTab() {
+        var unread by mutableIntStateOf(0)
+        compose.setContent { PinderTheme { MainScreen(Tab.CARDS, onOpen = {}, unreadConversations = unread) {} } }
+        compose.onNodeWithContentDescription("unread", substring = true).assertDoesNotExist()
+        unread = 1
+        compose.onNodeWithContentDescription("1 unread conversation").assertIsDisplayed()
+        unread = 3
+        compose.onNodeWithContentDescription("3 unread conversations").assertIsDisplayed()
     }
 
     private fun show(cards: @Composable () -> Unit = { Text("content of CARDS") }) = compose.setContent {

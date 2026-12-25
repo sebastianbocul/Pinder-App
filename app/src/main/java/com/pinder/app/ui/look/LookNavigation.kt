@@ -17,6 +17,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -33,15 +35,26 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pinder.app.R
 
-/** @param icon a drawing from the resources */
-class NavigationItem(val title: String, val icon: Int, val isChosen: Boolean, val onChoose: () -> Unit)
+/**
+ * @param icon a drawing from the resources
+ * @param unread how many things wait there. Nothing is shown for 0
+ */
+class NavigationItem(val title: String, val icon: Int, val isChosen: Boolean, val unread: Int = 0, val onChoose: () -> Unit) {
+    val count get() = if (unread > 99) "99+" else "$unread"
+
+    /** For looks without pictures, which have no place for a badge. */
+    val titleWithCount get() = if (unread == 0) title else "$title ($count)"
+}
 
 /** The buttons at the bottom of the main screen, drawn in one of ten ways. */
 @Composable
@@ -64,11 +77,18 @@ fun LookNavigation(items: List<NavigationItem>, modifier: Modifier = Modifier) {
 private fun Modifier.choosable(item: NavigationItem) = selectable(item.isChosen, role = Role.Tab, onClick = item.onChoose)
 
 @Composable
-private fun Icon(item: NavigationItem, size: Dp = 24.dp, color: Color = LocalContentColor.current) = Icon(painterResource(item.icon), null, Modifier.size(size), color)
+private fun Icon(item: NavigationItem, size: Dp = 24.dp, color: Color = LocalContentColor.current) =
+        BadgedBox(badge = { if (item.unread > 0) UnreadBadge(item) }) { Icon(painterResource(item.icon), null, Modifier.size(size), color) }
 
 @Composable
-private fun Title(item: NavigationItem, color: Color, modifier: Modifier = Modifier) =
-        Text(inLook(item.title), modifier, color, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun UnreadBadge(item: NavigationItem) {
+    val description = pluralStringResource(R.plurals.tab_unread, item.unread, item.unread)
+    Badge(Modifier.clearAndSetSemantics { contentDescription = description }) { Text(item.count) }
+}
+
+@Composable
+private fun Title(item: NavigationItem, color: Color, modifier: Modifier = Modifier, text: String = item.title) =
+        Text(inLook(text), modifier, color, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable
 private fun Bar(items: List<NavigationItem>, modifier: Modifier) {
@@ -129,7 +149,7 @@ private fun Words(items: List<NavigationItem>, modifier: Modifier) {
     Row(modifier.background(colors.background.copy(alpha = 0.85f)).drawBehind { drawLine(colors.onBackground, Offset.Zero, Offset(size.width, 0f), 2.dp.toPx()) }) {
         for (item in items) Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).choosable(item).drawBehind {
             if (item.isChosen) drawRect(colors.primary, size = size.copy(height = 6.dp.toPx()))
-        }.padding(vertical = 18.dp)) { Title(item, if (item.isChosen) colors.primary else colors.onSurfaceVariant) }
+        }.padding(vertical = 18.dp)) { Title(item, if (item.isChosen) colors.primary else colors.onSurfaceVariant, text = item.titleWithCount) }
     }
 }
 
@@ -178,9 +198,9 @@ private fun Menu(items: List<NavigationItem>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val shape = LocalLook.current.panel
     Row(modifier.padding(8.dp).background(colors.surfaceVariant, shape).framed(shape).padding(6.dp)) {
-        for (item in items) Text((if (item.isChosen) "▶" else " ") + inLook(item.title), color = if (item.isChosen) colors.primary else colors.onSurfaceVariant,
+        for (item in items) Text((if (item.isChosen) "▶" else " ") + inLook(item.titleWithCount), color = if (item.isChosen) colors.primary else colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLarge, maxLines = 1,
-                modifier = Modifier.weight(1f).choosable(item).padding(vertical = 16.dp, horizontal = 4.dp).semantics { contentDescription = item.title })
+                modifier = Modifier.weight(1f).choosable(item).padding(vertical = 16.dp, horizontal = 4.dp).semantics { contentDescription = item.titleWithCount })
     }
 }
 
@@ -196,7 +216,7 @@ private fun Panel(items: List<NavigationItem>, modifier: Modifier) {
                     modifier = Modifier.weight(1f).clip(shape).background(if (item.isChosen) colors.primary else colors.background).framed(shape).choosable(item)
                             .padding(vertical = 15.dp, horizontal = 8.dp)) {
                 if (item.isChosen) Icon(item, 16.dp, content)
-                Title(item, content)
+                Title(item, content, text = if (item.isChosen) item.title else item.titleWithCount)
             }
         }
     }

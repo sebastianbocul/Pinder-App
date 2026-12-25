@@ -145,7 +145,9 @@ abstract class DeviceTest {
         return compose.onNode(what)
     }
 
-    protected fun doNotSee(text: String) = waitUntil("not visible: $text") { count(hasText(text)) == 0 }
+    protected fun doNotSee(text: String) = doNotSee(hasText(text))
+
+    protected fun doNotSee(what: SemanticsMatcher) = waitUntil("not visible: ${what.description}") { count(what) == 0 }
 
     protected fun tap(text: String) = tap(hasText(text))
 

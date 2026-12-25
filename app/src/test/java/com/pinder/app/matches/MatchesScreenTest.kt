@@ -60,13 +60,13 @@ class MatchesScreenTest {
     }
 
     @Test
-    fun onlyUnansweredMatches_areMarked() {
-        show(MatchesUiState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi", mine = true))))
-        compose.onAllNodesWithContentDescription("Waiting for your reply").assertCountEquals(1)
+    fun onlyUnreadConversations_areMarked() {
+        show(MatchesUiState(emptyList(), null, listOf(match("Ewa", "Hello", unread = true), match("Adam", "Hi"), match("Ola", null))))
+        compose.onAllNodesWithContentDescription("New message").assertCountEquals(1)
 
-        state = MatchesUiState(emptyList(), null, listOf(match("Ewa", "Bye", mine = true), match("Adam", "Hi", mine = true)))
-        compose.onAllNodesWithContentDescription("Waiting for your reply").assertCountEquals(0)
-        compose.onNodeWithText("You: Bye").assertIsDisplayed()
+        state = MatchesUiState(emptyList(), null, listOf(match("Ewa", "Hello"), match("Adam", "Hi")))
+        compose.onAllNodesWithContentDescription("New message").assertCountEquals(0)
+        compose.onNodeWithText("Hello").assertIsDisplayed()
     }
 
     @Test
@@ -145,6 +145,6 @@ class MatchesScreenTest {
 
     private fun top(text: String) = compose.onNodeWithText(text).getUnclippedBoundsInRoot().top
 
-    private fun match(name: String, message: String?, mine: Boolean = false) =
-            MatchesObject(name, name, "default", message, mine, "1", listOf("bike"))
+    private fun match(name: String, message: String?, mine: Boolean = false, unread: Boolean = false) =
+            MatchesObject(name, name, "default", message, mine, unread, "1", listOf("bike"))
 }

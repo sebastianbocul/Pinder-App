@@ -3,7 +3,10 @@ package com.pinder.app.matches
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.ValueEventListener
+import com.pinder.app.chat.LAST_READ
 import com.pinder.app.common.ChildListener
 import com.pinder.app.common.SharedPreferencesHelper
 import com.pinder.app.common.readOnce
@@ -19,11 +22,17 @@ class FirebaseMatchesRepository(
     private val currentUserReference = database.child("Users").child(currentUserId)
     private val matchesReference = currentUserReference.child("connections").child("matches")
     private val loaded = ArrayList<MatchesObject>()
+
+    /** For the id of each chat the last message I have seen in it. Null until it is known. */
+    private var lastRead: Map<String, String>? = null
+    private val chatIds = HashMap<String, String>()
+    private var isWaitingForLastRead = false
     private val _matches = MutableStateFlow<List<MatchesObject>?>(null)
 
     override val matches: StateFlow<List<MatchesObject>?> get() = _matches
 
     init {
+        followLastRead()
         loadMatches()
         followMyPicture()
     }
@@ -39,6 +48,20 @@ class FirebaseMatchesRepository(
             private fun save(field: DataSnapshot) {
                 if (field.key != "profileImageUrl") return
                 SharedPreferencesHelper.setCurrentProfilePicture(context, field.value?.toString() ?: return)
+            }
+        })
+    }
+
+    /** Read messages are saved by the chat, so another phone of mine knows about them too. */
+    private fun followLastRead() {
+        database.child(LAST_READ).child(currentUserId).addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) = save(snapshot.children.associate { it.key!! to it.value.toString() })
+
+            override fun onCancelled(error: DatabaseError) = save(emptyMap())
+
+            private fun save(read: Map<String, String>) {
+                lastRead = read
+                if (isWaitingForLastRead || _matches.value != null) publish()
             }
         })
     }
@@ -60,6 +83,7 @@ class FirebaseMatchesRepository(
     }
 
     private fun followLastMessage(matchId: String, chatId: String, mutualTags: List<String>) {
+        chatIds[matchId] = chatId
         val chat = database.child("Chat").child(chatId)
         chat.limitToLast(1).addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
@@ -78,13 +102,20 @@ class FirebaseMatchesRepository(
             if (user.exists()) {
                 loaded.removeAll { it.userId == matchId }
                 loaded += MatchesObject(matchId, user.text("name").orEmpty(), user.text("profileImageUrl").orEmpty(),
-                        message, createdByMe, sortId, mutualTags)
+                        message, createdByMe, isUnread = false, sortId, mutualTags)
             }
             publish()
         }
     }
 
     private fun publish() {
-        _matches.value = loaded.toList()
+        val read = lastRead
+        isWaitingForLastRead = read == null
+        // Otherwise everything would look unread for a moment
+        if (read != null) _matches.value = loaded.map { it.copy(isUnread = isUnread(it, read[chatIds[it.userId]])) }
     }
+
+    /** Ids of messages grow with time. */
+    private fun isUnread(match: MatchesObject, lastRead: String?) =
+            match.lastMessage != null && !match.isCreatedByMe && (lastRead == null || match.sortId > lastRead)
 }

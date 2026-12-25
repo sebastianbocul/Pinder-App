@@ -14,6 +14,9 @@ import java.util.Collections
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+/** For each user, and then for each chat, the last message they have seen. Only they can read it. */
+internal const val LAST_READ = "LastRead"
+
 class FirebaseChatRepository(private val auth: FirebaseAuth, private val database: DatabaseReference) : ChatRepository {
     private val messages = ArrayList<ChatObject>()
     private val readOnlyMessages: List<ChatObject> = Collections.unmodifiableList(messages)
@@ -28,6 +31,7 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
     private var isLoadingOlder = false
     private var toMessage: (DataSnapshot) -> ChatObject? = { null }
     private var stopped = false
+    private var lastRead: String? = null
 
     override fun getMessages(matchId: String, matchImageUrl: String?, myImageUrl: String?): StateFlow<Resource<List<ChatObject>>?> {
         conversation.value = Resource.loading(readOnlyMessages)
@@ -50,6 +54,14 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
 
     override fun sendMessage(text: String) {
         chatReference?.push()?.setValue(mapOf("createdByUser" to currentUserId, "text" to text))
+    }
+
+    override fun markAsRead() {
+        val chatId = chatReference?.key ?: return
+        val newest = messages.filterNot { it.currentUser }.maxOfOrNull { it.id } ?: return
+        if (newest == lastRead) return
+        lastRead = newest
+        database.child(LAST_READ).child(currentUserId).child(chatId).setValue(newest)
     }
 
     fun stop() {

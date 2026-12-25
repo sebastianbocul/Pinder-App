@@ -5,6 +5,10 @@
     <string name="tab_cards">Discover</string>
     <string name="tab_matches">Matches</string>
     <string name="tab_tags">Tags</string>
+    <plurals name="tab_unread">
+        <item quantity="one">%d unread conversation</item>
+        <item quantity="other">%d unread conversations</item>
+    </plurals>
     <string name="cards_empty">You have seen everybody nearby.\nLook again later, or change whom you are looking for.</string>
     <string name="cards_open_preferences">Change preferences</string>
     <string name="cards_search_again">Look again</string>
@@ -239,7 +243,7 @@
     <string name="notifications_skip">Not now</string>
     <string name="notifications_channel">Messages and matches</string>
     <string name="notifications_match">You like each other. Say hi!</string>
-    <string name="matches_unanswered">Waiting for your reply</string>
+    <string name="matches_unread">New message</string>
     <string name="chat_open_profile">Open profile</string>
     <string name="chat_message_hint">Message</string>
     <string name="chat_today">Today</string>
