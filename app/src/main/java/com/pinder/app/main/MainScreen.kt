@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,11 +59,13 @@ fun MainScreen(pager: PagerState, onOpen: (Tab) -> Unit, ad: @Composable () -> U
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize().keepScreenOn()) {
         Column(Modifier.safeDrawingPadding()) {
             NavigationBar(containerColor = MaterialTheme.colorScheme.background, windowInsets = WindowInsets(0)) {
+                val colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary)
                 for (tab in Tab.entries) {
                     NavigationBarItem(selected = tab.ordinal == pager.targetPage,
                             onClick = { scope.launch { pager.animateScrollToPage(tab.ordinal) } },
                             icon = { Icon(painterResource(tab.icon), null) },
-                            label = { Text(stringResource(tab.title), maxLines = 1) })
+                            label = { Text(stringResource(tab.title), maxLines = 1) },
+                            colors = colors)
                 }
             }
             HorizontalPager(pager, Modifier.weight(1f)) { Box(Modifier.fillMaxSize()) { content(Tab.entries[it]) } }
