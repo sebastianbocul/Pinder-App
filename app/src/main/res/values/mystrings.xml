@@ -58,6 +58,10 @@
     <string name="user_unmatch">Unmatch</string>
     <string name="user_unmatch_title">Unmatch %1$s?</string>
     <string name="user_unmatch_details">Your chat will be deleted for both of you, and you will not see each other again.</string>
+    <string name="map_me">You</string>
+    <string name="map_visible">Your matches see you here</string>
+    <string name="map_hidden">Only you see it. You can show it to your matches in the settings.</string>
+    <string name="map_write">Write a message</string>
     <string name="settings_you">You</string>
     <string name="settings_birth_date">Date of birth</string>
     <string name="settings_show_location">Show me on the map</string>
