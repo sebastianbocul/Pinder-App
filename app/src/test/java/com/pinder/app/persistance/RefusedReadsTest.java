@@ -49,14 +49,14 @@ class RefusedReadsTest {
     @Test
     void settings_stayEmpty_andAreNotReplacedWithDefaults() {
         firebase.denyReading("Users/me");
-        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, mock(FirebaseStorage.class));
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database);
 
         assertNull(settings.getDate().getValue());
     }
 
     @Test
     void restartingMatches_changesNothing() {
-        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, mock(FirebaseStorage.class));
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database);
         saved = firebase.get("");
         firebase.denyReading("Geofire");
         settings.restartMatches();
