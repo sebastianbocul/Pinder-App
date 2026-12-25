@@ -70,6 +70,8 @@ dependencies {
     implementation 'com.google.android.gms:play-services-auth:21.6.0'
     implementation 'com.google.android.gms:play-services-location:21.4.0'
     implementation 'com.google.android.gms:play-services-maps:20.1.0'
+    // Newer versions need a newer Kotlin
+    implementation 'com.google.maps.android:maps-compose:8.3.1'
     implementation 'com.facebook.android:facebook-login:19.1.0'
 
     implementation 'androidx.appcompat:appcompat:1.8.0'
