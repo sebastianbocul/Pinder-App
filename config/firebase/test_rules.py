@@ -167,6 +167,9 @@ def main():
     check(False, "report in another user's name", "bob", "POST", "Reports/eve", report)
     check(False, "send an empty report", "ann", "POST", "Reports/eve", dict(report, message=""))
     check(False, "read reports", "eve", "GET", "Reports/eve")
+    check(True, "read the settings of the app", "eve", "GET", "Settings/searchOnServer")
+    check(False, "read the settings without signing in", None, "GET", "Settings/searchOnServer")
+    check(False, "change the settings of the app", "eve", "PUT", "Settings/searchOnServer", True)
     check(True, "send a bug report", "ann", "POST", "BugsAndImprovements", report)
 
     print("\nDeleting an account")

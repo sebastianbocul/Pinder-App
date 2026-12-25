@@ -17,11 +17,12 @@ import org.junit.jupiter.api.Test
 class FirebaseCardsRepositoryTest {
     private val firebase = FakeFirebase("me")
     private val phone = FakePreferences()
+    private val server = FakePeopleServer()
     private var myLocation: LatLng? = LatLng(52.23, 21.01)
     private val location = object : LocationRepository {
         override suspend fun findMe() = myLocation
     }
-    private val cards = FirebaseCardsRepository(firebase.auth, firebase.database, location, phone.preferences)
+    private val cards = FirebaseCardsRepository(firebase.auth, firebase.database, { server.functions }, location, phone.preferences)
     private val status get() = cards.foundCards.value?.status
     private val shown get() = cards.foundCards.value?.data.orEmpty().map { it.userId }
 
@@ -45,11 +46,37 @@ class FirebaseCardsRepositoryTest {
         person("adam")
         person("ewa", "Female")
         for (id in listOf("me", "ewa")) firebase.set("Users/$id/tags/default", firebase.get("Users/me/tags/date"))
-        val cards = FirebaseCardsRepository(firebase.auth, firebase.database, location, phone.preferences, onlyTag = "default")
+        val cards = FirebaseCardsRepository(firebase.auth, firebase.database, { server.functions }, location, phone.preferences, onlyTag = "default")
         runBlocking { cards.search() }
         assertEquals(listOf("ewa"), cards.foundCards.value?.data.orEmpty().map { it.userId })
         // It only holds the preferences, so it is not shown
         assertEquals("", cards.foundCards.value?.data!!.single().tags)
+    }
+
+    @Test
+    fun serverSearch_isUsedOnlyWhenItIsTurnedOn() {
+        person("adam")
+        server.answer(mapOf("people" to listOf(FakePeopleServer.person("ewa")), "next" to null))
+        search()
+        assertEquals(listOf("adam"), shown)
+        assertEquals(0, server.questions.size)
+
+        firebase.set("Settings/searchOnServer", true)
+        runBlocking { cards.search(again = true) }
+        assertEquals(listOf("ewa"), shown)
+        assertEquals(false, cards.hasMore.value)
+    }
+
+    @Test
+    fun failureOfTheServer_isShown_andTheNextSearchIsNotSkipped() {
+        firebase.set("Settings/searchOnServer", true)
+        server.fail()
+        search()
+        assertEquals(Status.ERROR, status)
+
+        server.answer(mapOf("people" to listOf(FakePeopleServer.person("ewa")), "next" to null))
+        search()
+        assertEquals(listOf("ewa"), shown)
     }
 
     @Test
