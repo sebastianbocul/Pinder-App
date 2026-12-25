@@ -63,7 +63,7 @@ class FirebaseMatchesRepository(
 
     private fun followLastMessage(matchId: String, chatId: String, mutualTags: List<String>) {
         val chat = database.child("Chat").child(chatId)
-        chat.addChildEventListener(object : ChildListener() {
+        chat.limitToLast(1).addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
                 val text = snapshot.text("text") ?: return
                 val author = snapshot.text("createdByUser") ?: return

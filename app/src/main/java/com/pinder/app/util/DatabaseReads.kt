@@ -25,7 +25,15 @@ internal fun DataSnapshot.toTag(): TagsObject? {
             distance = text("maxDistance") ?: return null)
 }
 
+/**
+ * Asks the server, because the phone may remember an older value. Without a connection gives what the
+ * phone remembers, and when it remembers nothing, waits for the connection.
+ */
 internal fun Query.readOnce(onRefused: (DatabaseError) -> Unit = {}, onRead: (DataSnapshot) -> Unit) {
+    get().addOnSuccessListener { onRead(it) }.addOnFailureListener { readFromPhone(onRefused, onRead) }
+}
+
+private fun Query.readFromPhone(onRefused: (DatabaseError) -> Unit, onRead: (DataSnapshot) -> Unit) {
     addListenerForSingleValueEvent(object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) = onRead(snapshot)
 

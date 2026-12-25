@@ -2,11 +2,12 @@ package com.pinder.app.persistance;
 
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.ValueEventListener;
+import com.pinder.app.FakeFirebase;
 import com.pinder.app.models.UserProfile;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -16,9 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -93,15 +92,14 @@ class FirebaseUserProfileRepositoryTest {
         when(root.child(anyString())).thenAnswer(call -> {
             String path = call.getArgument(0);
             DatabaseReference reference = mock(DatabaseReference.class);
-            doAnswer(read -> {
+            when(reference.get()).thenAnswer(read -> {
                 readPaths.add(path);
                 DataSnapshot snapshot = mock(DataSnapshot.class);
                 when(snapshot.getValue()).thenReturn(database.get(path));
                 when(snapshot.exists()).thenReturn(database.containsKey(path));
-                when(snapshot.getChildren()).thenReturn(new java.util.ArrayList<>());
-                read.<ValueEventListener>getArgument(0).onDataChange(snapshot);
-                return null;
-            }).when(reference).addListenerForSingleValueEvent(any());
+                when(snapshot.getChildren()).thenReturn(Collections.emptyList());
+                return FakeFirebase.done(snapshot);
+            });
             return reference;
         });
         return root;

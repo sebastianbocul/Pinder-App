@@ -74,6 +74,15 @@ class FirebaseMatchesRepositoryTest {
     }
 
     @Test
+    void longConversation_needsOneMessage() {
+        for (int i = 1; i <= 5; i++) write("chat1", "m" + i, "adam", "Hello " + i);
+        FirebaseMatchesRepository loaded = load();
+        assertEquals("Hello 5", matches(loaded).get(0).getLastMessage());
+        write("chat1", "m6", "me", "Hi");
+        assertEquals("Hi", matches(loaded).get(0).getLastMessage());
+    }
+
+    @Test
     void nobodyMatched_givesAnEmptyList() {
         firebase.set("Users/me/connections", null);
         assertEquals(Collections.emptyList(), matches(load()));
