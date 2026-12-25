@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,7 +37,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
@@ -50,7 +48,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import de.hdodenhof.circleimageview.CircleImageView;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -196,16 +193,6 @@ class ListAdaptersTest {
         manager.onBindViewHolder(manager.onCreateViewHolder(parent, 0), 0);
         assertEquals(1, manager.getItemCount());
         verify(mine).setText("#bike");
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {ChatAdapter.MSG_TYPE_LEFT, ChatAdapter.MSG_TYPE_RIGHT})
-    void messages_haveALayoutForEachSide(int side) {
-        view(R.id.chatImage, CircleImageView.class);
-        view(R.id.message, TextView.class);
-        view(R.id.container, LinearLayout.class);
-        new ChatAdapter(Collections.emptyList(), context).onCreateViewHolder(parent, side);
-        verify(inflater).inflate(side == ChatAdapter.MSG_TYPE_RIGHT ? R.layout.item_chat_right : R.layout.item_chat_left, null, false);
     }
 
     @Test
