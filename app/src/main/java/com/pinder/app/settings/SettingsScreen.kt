@@ -24,10 +24,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.common.Resource.Status
+import com.pinder.app.login.PasswordField
 import com.pinder.app.ui.BirthDateDialog
 import com.pinder.app.ui.Document
 import com.pinder.app.ui.DocumentDialog
@@ -54,7 +57,7 @@ class SettingsActions(
         val onOpenBlocked: () -> Unit = {},
         val onReport: (message: String) -> Unit = {},
         val onSignOut: () -> Unit = {},
-        val onDeleteAccount: () -> Unit = {},
+        val onDeleteAccount: (password: String?) -> Unit = {},
         val onCloseDeletionError: () -> Unit = {},
         val onRestartMatches: () -> Unit = {},
         val onMoveLocations: () -> Unit = {})
@@ -124,16 +127,10 @@ fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, ac
     }
     document?.let { DocumentDialog(it, onClose = { document = null }) }
     if (isDeleting) {
-        AlertDialog(onDismissRequest = { isDeleting = false },
-                title = { Text(stringResource(R.string.settings_delete_question)) },
-                text = { Text(stringResource(R.string.settings_delete_details)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        isDeleting = false
-                        actions.onDeleteAccount()
-                    }) { Text(stringResource(R.string.profile_delete_photo)) }
-                },
-                dismissButton = { TextButton(onClick = { isDeleting = false }) { Text(stringResource(R.string.cancel)) } })
+        DeletionDialog(state.hasPassword, onClose = { isDeleting = false }) {
+            isDeleting = false
+            actions.onDeleteAccount(it)
+        }
     }
     if (accountDeletion?.status == Status.ERROR) {
         AlertDialog(onDismissRequest = actions.onCloseDeletionError,
@@ -141,6 +138,27 @@ fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, ac
                 text = { Text(accountDeletion.message.orEmpty()) },
                 confirmButton = { TextButton(onClick = actions.onCloseDeletionError) { Text(stringResource(R.string.ok)) } })
     }
+}
+
+/** @param onDelete gets the password, if there is one */
+@Composable
+private fun DeletionDialog(hasPassword: Boolean, onClose: () -> Unit, onDelete: (String?) -> Unit) {
+    // Not saved, so that the system does not keep it
+    var password by remember { mutableStateOf("") }
+    AlertDialog(onDismissRequest = onClose,
+            title = { Text(stringResource(R.string.settings_delete_question)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.settings_delete_details))
+                    if (hasPassword) PasswordField(password, stringResource(R.string.settings_delete_password), ContentType.Password) { password = it }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onDelete(password.takeIf { hasPassword }) }, enabled = !hasPassword || password.isNotEmpty()) {
+                    Text(stringResource(R.string.profile_delete_photo))
+                }
+            },
+            dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Composable

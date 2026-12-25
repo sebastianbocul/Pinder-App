@@ -1,6 +1,6 @@
 {
   "name": "pinder-functions",
-  "description": "Looks for people to show on the cards, and sends notifications about new messages and matches",
+  "description": "Looks for people to show on the cards, sends notifications about new messages and matches, and forgets deleted people",
   "private": true,
   "main": "index.js",
   "engines": { "node": "22" },

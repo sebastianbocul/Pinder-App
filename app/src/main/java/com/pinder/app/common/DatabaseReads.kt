@@ -33,13 +33,22 @@ internal fun Query.readOnce(onRefused: (DatabaseError) -> Unit = {}, onRead: (Da
     get().addOnSuccessListener { onRead(it) }.addOnFailureListener { readFromPhone(onRefused, onRead) }
 }
 
+/** Firebase can give a remembered value and then still refuse, e.g. after the account was deleted. Only the first answer counts. */
 private fun Query.readFromPhone(onRefused: (DatabaseError) -> Unit, onRead: (DataSnapshot) -> Unit) {
     addListenerForSingleValueEvent(object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) = onRead(snapshot)
+        private var isAnswered = false
+
+        override fun onDataChange(snapshot: DataSnapshot) = answer { onRead(snapshot) }
 
         override fun onCancelled(error: DatabaseError) {
             Log.w(TAG, "readOnce: $error")
-            onRefused(error)
+            answer { onRefused(error) }
+        }
+
+        private fun answer(tell: () -> Unit) {
+            if (isAnswered) return
+            isAnswered = true
+            tell()
         }
     })
 }

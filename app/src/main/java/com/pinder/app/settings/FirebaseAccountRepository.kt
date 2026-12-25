@@ -4,8 +4,11 @@ import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.tasks.Tasks
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.storage.FirebaseStorage
 import com.pinder.app.chat.LAST_READ
@@ -23,30 +26,37 @@ class FirebaseAccountRepository(
 
     override val deletion: StateFlow<Resource<Boolean>?> get() = _deletion
 
+    override val hasPassword get() = auth.currentUser?.providerData.orEmpty().any { it.providerId == EmailAuthProvider.PROVIDER_ID }
+
     /**
      * Deletes the user's data and then the account. Once the account is gone the app has no access
      * to the data any more, so the order matters.
      */
-    override fun delete() {
+    override fun delete(password: String?) {
         _deletion.value = Resource.loading(null)
         val user = auth.currentUser!!
-        user.getIdToken(true)
-                .onSuccessTask { token ->
-                    // Firebase deletes only accounts that signed in recently. Check it before any data is removed
-                    if (!isSignInRecent(token.authTimestamp, token.issuedAtTimestamp)) {
-                        throw FirebaseAuthRecentLoginRequiredException("ERROR_REQUIRES_RECENT_LOGIN", "Sign in again")
-                    }
-                    deleteImages(user.uid)
-                }
+        // Firebase deletes only accounts that signed in recently. Check it before any data is removed
+        val confirmed = if (password == null) checkSignIn(user) else user.reauthenticate(EmailAuthProvider.getCredential(user.email!!, password))
+        confirmed
+                .onSuccessTask { deleteImages(user.uid) }
                 .onSuccessTask { deleteDatabaseData(user.uid) }
                 .onSuccessTask { user.delete() }
                 .addOnSuccessListener { _deletion.value = Resource.success(true) }
                 .addOnFailureListener {
                     Log.e(TAG, "delete: ", it)
-                    _deletion.value = Resource.error(
-                            if (it is FirebaseAuthRecentLoginRequiredException) "Due to safety reasons please re-login and try again"
-                            else "Account could not be deleted. Check your internet connection and try again", null)
+                    _deletion.value = Resource.error(when (it) {
+                        is FirebaseAuthRecentLoginRequiredException -> "Due to safety reasons please re-login and try again"
+                        is FirebaseAuthInvalidCredentialsException -> "Wrong password"
+                        else -> "Account could not be deleted. Check your internet connection and try again"
+                    }, null)
                 }
+    }
+
+    private fun checkSignIn(user: FirebaseUser): Task<Void> = user.getIdToken(true).onSuccessTask { token ->
+        if (!isSignInRecent(token.authTimestamp, token.issuedAtTimestamp)) {
+            throw FirebaseAuthRecentLoginRequiredException("ERROR_REQUIRES_RECENT_LOGIN", "Sign in again")
+        }
+        Tasks.forResult(null)
     }
 
     private fun deleteImages(userId: String): Task<Void> =
