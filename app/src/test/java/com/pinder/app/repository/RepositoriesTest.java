@@ -21,7 +21,6 @@ import com.pinder.app.persistance.TagsFirebase;
 import com.pinder.app.persistance.UserProfileFirebase;
 import com.pinder.app.viewmodels.AuthViewModel;
 import com.pinder.app.viewmodels.MainViewModel;
-import com.pinder.app.viewmodels.ProfileViewModel;
 import com.pinder.app.viewmodels.SettingsViewModel;
 
 import org.junit.jupiter.api.Test;
@@ -119,25 +118,25 @@ class RepositoriesTest {
     @Test
     void profile() {
         ProfileFirebase firebase = mock(ProfileFirebase.class);
-        ProfileViewModel viewModel = new ProfileViewModel(new ProfileRepository(firebase));
+        ProfileRepository repository = new ProfileRepository(firebase);
         Uri picture = mock(Uri.class);
 
-        returnsTheSame(new MutableLiveData<>(), firebase::getName, viewModel::getName);
-        returnsTheSame(new MutableLiveData<>(), firebase::getDescription, viewModel::getDescription);
-        returnsTheSame(new MutableLiveData<>(), firebase::getImages, viewModel::getImages);
-        returnsTheSame(new MutableLiveData<>(), firebase::getMessage, viewModel::getMessage);
-        returnsTheSame(new MutableLiveData<>(), firebase::getShowProgressBar, viewModel::getShowProgressBar);
-        viewModel.addImage(picture);
+        returnsTheSame(new MutableLiveData<>(), firebase::getName, repository::getName);
+        returnsTheSame(new MutableLiveData<>(), firebase::getDescription, repository::getDescription);
+        returnsTheSame(new MutableLiveData<>(), firebase::getImages, repository::getImages);
+        returnsTheSame(new MutableLiveData<>(), firebase::getMessage, repository::getMessage);
+        returnsTheSame(new MutableLiveData<>(), firebase::getShowProgressBar, repository::getShowProgressBar);
+        repository.addImage(picture);
         verify(firebase).addImage(picture);
-        viewModel.setImagePosition(2);
+        repository.setImagePosition(2);
         verify(firebase).setImagePosition(2);
-        viewModel.setDefault();
+        repository.setDefault();
         verify(firebase).setDefault();
-        viewModel.deleteImage();
+        repository.deleteImage();
         verify(firebase).deleteImage();
-        viewModel.loadImages();
+        repository.loadImages();
         verify(firebase).loadImages();
-        new ProfileRepository(firebase).saveUserInformation("Ania", "Bio");
+        repository.saveUserInformation("Ania", "Bio");
         verify(firebase).saveUserInformation("Ania", "Bio");
     }
 
