@@ -2,7 +2,7 @@
 
 23 ideas for a more romantic look of the app, before any of them is chosen. **The app does not use them yet.** Each picture shows six screens.
 
-This branch has them with **flat people**. The `feature/look-proposals-anime` branch has the same screens with anime people.
+This branch has them with **anime people**. The `feature/look-proposals` branch has the same screens with flat people.
 
 The people are drawings and stand in for users' photos. They are in [`people`](people) as SVG files.
 
