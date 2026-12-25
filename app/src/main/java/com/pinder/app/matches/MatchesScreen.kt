@@ -44,10 +44,12 @@ import com.pinder.app.ui.look.MatchList
  * @param state null while matches are loading
  * @param onChooseTag gets null when all matches should be shown. Without it tags are hidden
  * @param onOpenMap without it there is no button of the map
+ * @param question shown over the matches, but only when there are any
  */
 @Composable
 fun MatchesScreen(state: MatchesUiState?, onOpenChat: (MatchesObject) -> Unit,
-                  onChooseTag: ((String?) -> Unit)? = null, onOpenMap: (() -> Unit)? = null) {
+                  onChooseTag: ((String?) -> Unit)? = null, onOpenMap: (() -> Unit)? = null,
+                  question: (@Composable (Modifier) -> Unit)? = null) {
     LookScreen {
         Column {
             Header(onOpenMap)
@@ -61,6 +63,7 @@ fun MatchesScreen(state: MatchesUiState?, onOpenChat: (MatchesObject) -> Unit,
                     val (new, conversations) = state.matches.partition { it.lastMessage == null }
                     val list = LocalLook.current.list
                     LazyColumn(contentPadding = PaddingValues(vertical = 4.dp)) {
+                        if (question != null) item(key = "question") { question(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).animateItem()) }
                         if (new.isNotEmpty()) item(key = "new") { NewMatches(new, onOpenChat) }
                         if (conversations.isNotEmpty()) item(key = "conversations") { Subtitle(stringResource(R.string.matches_messages)) }
                         if (list == MatchList.TILES) {

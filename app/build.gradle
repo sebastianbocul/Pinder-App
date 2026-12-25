@@ -112,8 +112,6 @@ dependencies {
     implementation 'androidx.hilt:hilt-lifecycle-viewmodel-compose:1.4.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
 
-    implementation 'com.github.bumptech.glide:glide:5.0.10'
-
     ///TESTS
     testImplementation 'junit:junit:4.13.1'
     // -------- LOCAL UNIT TESTS (use JUnit5)

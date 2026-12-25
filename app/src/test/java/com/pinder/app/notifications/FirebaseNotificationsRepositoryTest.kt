@@ -2,8 +2,6 @@ package com.pinder.app.notifications
 
 import com.google.firebase.messaging.FirebaseMessaging
 import com.pinder.app.FakeFirebase
-import com.pinder.app.FakePreferences
-import com.pinder.app.common.SharedPreferencesHelper
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -13,10 +11,9 @@ import org.mockito.Mockito.`when` as whenever
 
 class FirebaseNotificationsRepositoryTest {
     private val firebase = FakeFirebase("me")
-    private val phone = FakePreferences()
     private val messaging = mock(FirebaseMessaging::class.java)
     private val notifications =
-            FirebaseNotificationsRepository(phone.context, firebase.auth, firebase.database, messaging)
+            FirebaseNotificationsRepository(firebase.auth, firebase.database, messaging)
 
     @AfterEach
     fun tearDown() {
@@ -29,7 +26,6 @@ class FirebaseNotificationsRepositoryTest {
         notifications.register()
 
         assertEquals("token1", firebase.get("Tokens/me/token"))
-        assertEquals("me", SharedPreferencesHelper.getCurrentUserID(phone.context))
     }
 
     @Test

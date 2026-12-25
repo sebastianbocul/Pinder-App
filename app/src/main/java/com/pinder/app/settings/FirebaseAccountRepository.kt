@@ -68,7 +68,11 @@ class FirebaseAccountRepository(
         _deletion.value = null
     }
 
-    override fun signOut() = auth.signOut()
+    override fun signOut() {
+        // While it is still allowed, so that this phone gets no more messages of this user
+        auth.currentUser?.let { database.child("Tokens").child(it.uid).removeValue() }
+        auth.signOut()
+    }
 
     companion object {
         private const val TAG = "AccountRepository"

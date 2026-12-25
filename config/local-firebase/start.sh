@@ -21,4 +21,8 @@ FORWARDER=$!
 trap 'kill $FORWARDER 2>/dev/null' EXIT
 trap : INT TERM
 
-firebase emulators:start --project demo-pinder --import .local-firebase --export-on-exit .local-firebase
+# Notifications need libraries: (cd functions && npm install). They are only written in the log, not sent
+ONLY=auth,database,storage
+[ -d functions/node_modules ] && ONLY=$ONLY,functions
+
+firebase emulators:start --only "$ONLY" --project demo-pinder --import .local-firebase --export-on-exit .local-firebase

@@ -31,6 +31,7 @@ import com.pinder.app.main.Tab
 import com.pinder.app.matches.MatchesObject
 import com.pinder.app.matches.MatchesScreen
 import com.pinder.app.matches.MatchesUiState
+import com.pinder.app.notifications.NotificationsQuestion
 import com.pinder.app.profile.MeScreen
 import com.pinder.app.profile.MeUiState
 import com.pinder.app.profile.PhotoActions
@@ -113,7 +114,8 @@ class LookPictures {
             "12-login" to { _ -> LoginScreen(null, false, null, LoginActions()) },
             "13-registration" to { _ -> RegistrationScreen(true, "Ania", false, null, { _, _ -> }, {}) },
             "14-location" to { _ -> LocationPermissionScreen(false, {}, {}) },
-            "15-start" to { _ -> SplashScreen() })
+            "15-start" to { _ -> SplashScreen() },
+            "16-notifications" to { _ -> Main(Tab.MATCHES) { MatchesScreen(matches(), {}, question = { NotificationsQuestion({}, {}, it) }) } })
 
     @Composable
     private fun Main(tab: Tab, content: @Composable () -> Unit) = MainScreen(tab, {}) { content() }

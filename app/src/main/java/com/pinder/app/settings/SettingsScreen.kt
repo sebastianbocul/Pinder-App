@@ -50,6 +50,7 @@ class SettingsActions(
         val onSortByDistance: (Boolean) -> Unit = {},
         val onOpenLooks: () -> Unit = {},
         val onAppearance: (Appearance) -> Unit = {},
+        val onNotifications: () -> Unit = {},
         val onReport: (message: String) -> Unit = {},
         val onSignOut: () -> Unit = {},
         val onDeleteAccount: () -> Unit = {},
@@ -61,7 +62,8 @@ class SettingsActions(
  * @param isDebug shows buttons for testing, and hides deleting so that it is not tapped by accident
  */
 @Composable
-fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, actions: SettingsActions, onBack: () -> Unit) {
+fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, actions: SettingsActions, onBack: () -> Unit,
+                   areNotificationsOn: Boolean = true) {
     val (account, look, appearance, accountDeletion) = state
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
     var isChoosingAppearance by rememberSaveable { mutableStateOf(false) }
@@ -81,6 +83,7 @@ fun SettingsScreen(state: SettingsUiState, version: String, isDebug: Boolean, ac
             Section(stringResource(R.string.settings_app)) {
                 Item(stringResource(R.string.settings_look), stringResource(look.title), onClick = actions.onOpenLooks)
                 Item(stringResource(R.string.settings_appearance), stringResource(appearance.title)) { isChoosingAppearance = true }
+                Item(stringResource(R.string.settings_notifications), stringResource(if (areNotificationsOn) R.string.settings_on else R.string.settings_off), onClick = actions.onNotifications)
                 Item(stringResource(R.string.settings_report)) { isReporting = true }
                 Item(stringResource(R.string.settings_privacy)) { document = Document.PRIVACY }
                 Item(stringResource(R.string.settings_terms)) { document = Document.TERMS }

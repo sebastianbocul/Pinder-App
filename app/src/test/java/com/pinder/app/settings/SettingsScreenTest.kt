@@ -37,6 +37,7 @@ class SettingsScreenTest {
     private var state by mutableStateOf<AccountSettings?>(AccountSettings("14/05/1997", showMyLocation = true, sortByDistance = false))
     private var accountDeletion by mutableStateOf<Resource<Boolean>?>(null)
     private var appearance by mutableStateOf(Appearance.PHONE)
+    private var areNotificationsOn by mutableStateOf(true)
     private val events = mutableListOf<String>()
 
     @Test
@@ -45,6 +46,17 @@ class SettingsScreenTest {
         compose.onNodeWithText("Show me on the map").assertIsOn().performClick().assertIsOff()
         compose.onNodeWithText("Nearest people first").assertIsOff().performClick().assertIsOn()
         assertEquals(listOf("location false", "sort true"), events)
+    }
+
+    @Test
+    fun notifications_showWhetherTheyAreOn() {
+        areNotificationsOn = false
+        show()
+        compose.onNodeWithText("Off").assertExists()
+        tap("Notifications")
+        areNotificationsOn = true
+        compose.onNodeWithText("On").assertExists()
+        assertEquals(listOf("notifications"), events)
     }
 
     @Test
@@ -108,7 +120,7 @@ class SettingsScreenTest {
     fun documentsAndSigningOut_workAlsoBeforeLoading() {
         state = null
         show()
-        for ((item, text) in mapOf("Privacy policy" to "Changes to This Privacy Policy", "Terms and conditions" to "By downloading or using the app", "Licences" to "Glide")) {
+        for ((item, text) in mapOf("Privacy policy" to "Changes to This Privacy Policy", "Terms and conditions" to "By downloading or using the app", "Licences" to "Coil")) {
             tap(item)
             compose.onNodeWithText(text, substring = true).assertExists()
             compose.onNodeWithText("OK").performClick()
@@ -191,12 +203,13 @@ class SettingsScreenTest {
                         events += "appearance $it"
                         appearance = it
                     },
+                    onNotifications = { events += "notifications" },
                     onReport = { events += "report $it" },
                     onSignOut = { events += "sign out" },
                     onDeleteAccount = { events += "delete" },
                     onCloseDeletionError = { accountDeletion = null },
                     onRestartMatches = { events += "restart" },
-                    onMoveLocations = { events += "move" }), onBack = { events += "back" })
+                    onMoveLocations = { events += "move" }), onBack = { events += "back" }, areNotificationsOn = areNotificationsOn)
         }
     }
 }

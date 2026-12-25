@@ -36,6 +36,7 @@ The people in the screenshots are drawings, and the data is made up.
 - Preferences: gender, age and distance, and both sides have to fit
 - New matches, conversations and real-time chat
 - A profile with photos and a description
+- Notifications about new messages and matches. Sending them is ready, but not deployed yet
 - 21 looks, each light and dark. Dark can be chosen in the app or be the same as in the phone
 
 ### Switched off
@@ -56,7 +57,7 @@ To keep the app simple, these parts are commented out. Their code and tests are 
 | UI | Jetpack Compose with Material 3; the looks are drawn in code, without pictures or downloaded fonts |
 | Architecture | [Recommended by Google](https://developer.android.com/topic/architecture/recommendations): one activity, Navigation 3, view models with one `uiState`, repositories, StateFlow, coroutines |
 | Dependency injection | Hilt |
-| Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
+| Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging, Cloud Functions |
 | Location | GeoFire, Google Maps, Play services location |
 | Tests | JUnit 5, Mockito, Compose UI tests on Robolectric and on a device |
 | Build | Gradle 9, Android Gradle Plugin 9, KSP, GitHub Actions |
@@ -157,6 +158,23 @@ Before deploying them:
 2. Run `./config/firebase/chat_members.py export.json > members.json` and import `members.json` at `/ChatMembers`. Without this nobody can open existing chats.
 3. Make sure nobody uses an app version from before these rules: its matches would be rejected.
 
+### Notifications
+
+[`functions`](functions) has two Cloud Functions, which wait for a new message or a new match in the database and send a notification to the other person. The app asks for the permission in the list of matches, when there is already somebody who can write, and it can be changed in the settings.
+
+Install the libraries once and run the tests:
+
+```bash
+(cd functions && npm install && npm test)
+```
+
+After that `start.sh` starts the functions too. Notifications have no local version, so it only writes in the log what would be sent.
+
+The functions are **not deployed**. Before `firebase deploy --only functions`:
+
+1. The project needs the Blaze plan of Firebase, which can cost money, and the database rules from above, because the functions look for the other person in `ChatMembers`.
+2. If the database is not in `us-central1`, set the same region in `functions/index.js`.
+
 ### Using a real Firebase project
 
 Google, Facebook and phone sign-in, maps, ads and push notifications need real keys. Replace:
@@ -176,7 +194,8 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Screens redesigned in Jetpack Compose
 - [x] One activity with Navigation 3, and everything in Kotlin
 - [x] 21 looks to choose from
-- [ ] Send push notifications from a backend; the app can currently only receive them
+- [x] Notifications about messages and matches, sent by Cloud Functions
+- [ ] Deploy the database rules and the functions to the real project
 
 ## Links and contact
 

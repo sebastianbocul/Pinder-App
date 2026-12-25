@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.pinder.app.notifications.NotificationsQuestion
 import com.pinder.app.ui.PinderTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -106,6 +107,23 @@ class MatchesScreenTest {
         compose.onNodeWithText("Messages").assertDoesNotExist()
         compose.onNodeWithText("Ola").performClick()
         assertEquals(listOf("chat Ola"), events)
+    }
+
+    @Test
+    fun questionAboutNotifications_isShownOnlyWhenSomebodyCanWrite() {
+        compose.setContent {
+            PinderTheme {
+                MatchesScreen(state, {}, question = { NotificationsQuestion({ events += "turn on" }, { events += "skip" }, it) })
+            }
+        }
+        state = MatchesUiState(emptyList(), null, emptyList())
+        compose.onNodeWithText("Know when somebody writes?").assertDoesNotExist()
+
+        state = MatchesUiState(emptyList(), null, listOf(match("Ewa", null)))
+        assertTrue(top("Know when somebody writes?") < top("Ewa"))
+        compose.onNodeWithText("Turn on").performClick()
+        compose.onNodeWithText("Not now").performClick()
+        assertEquals(listOf("turn on", "skip"), events)
     }
 
     @Test

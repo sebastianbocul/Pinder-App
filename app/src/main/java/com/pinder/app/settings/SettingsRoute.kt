@@ -12,6 +12,7 @@ import com.facebook.login.LoginManager
 import com.pinder.app.R
 import com.pinder.app.common.BuildVariantsHelper
 import com.pinder.app.common.Resource.Status
+import com.pinder.app.notifications.rememberNotificationsState
 
 /** @param onSignedOut the whole app should start again */
 @Composable
@@ -32,6 +33,7 @@ fun SettingsRoute(onSignedOut: () -> Unit, onOpenLooks: () -> Unit, onBack: () -
         Toast.makeText(context, R.string.settings_reported, Toast.LENGTH_SHORT).show()
         viewModel.reportShown()
     }
+    val notifications = rememberNotificationsState()
     val actions = SettingsActions(
             onBirthDate = viewModel::setDate,
             // The map is switched off, so nobody is shown on it
@@ -39,11 +41,12 @@ fun SettingsRoute(onSignedOut: () -> Unit, onOpenLooks: () -> Unit, onBack: () -
             onSortByDistance = viewModel::setSortByDistance,
             onOpenLooks = onOpenLooks,
             onAppearance = viewModel::setAppearance,
+            onNotifications = if (notifications.areOn) notifications.openSettings else notifications.turnOn,
             onReport = viewModel::report,
             onSignOut = ::signOut,
             onDeleteAccount = viewModel::deleteAccount,
             onCloseDeletionError = viewModel::closeAccountDeletionError,
             onRestartMatches = viewModel::restartMatches,
             onMoveLocations = viewModel::addMissingGeofireLocations)
-    SettingsScreen(state, stringResource(R.string.version), BuildVariantsHelper.IS_DEBUG, actions, onBack)
+    SettingsScreen(state, stringResource(R.string.version), BuildVariantsHelper.IS_DEBUG, actions, onBack, notifications.areOn)
 }

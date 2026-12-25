@@ -22,6 +22,9 @@ app/release/app-release.aab
 app/release/app-release.aab
 app/release/app-release.apk
 
+# Libraries of Cloud Functions
+/functions/node_modules
+
 # Local Firebase emulators
 /.local-firebase
 firebase-debug.log
