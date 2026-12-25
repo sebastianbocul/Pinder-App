@@ -31,7 +31,8 @@ fun DocumentDialog(document: Document, onClose: () -> Unit) {
     val html = stringResource(document.text)
     val linkColor = MaterialTheme.colorScheme.primary
     val text = remember(html, linkColor) {
-        AnnotatedString.fromHtml(html, TextLinkStyles(SpanStyle(linkColor, textDecoration = TextDecoration.Underline)))
+        // Compose leaves no space between paragraphs
+        AnnotatedString.fromHtml(html.replace("</p>", "<br>&nbsp;</p>"), TextLinkStyles(SpanStyle(linkColor, textDecoration = TextDecoration.Underline)))
     }
     AlertDialog(onDismissRequest = onClose,
             title = { Text(stringResource(document.title)) },
