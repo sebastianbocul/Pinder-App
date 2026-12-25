@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
@@ -19,14 +20,18 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.pinder.app.cards.Card
 import com.pinder.app.common.StringDateToAge
 import com.pinder.app.ui.PinderTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class UserProfileScreenTest {
@@ -36,6 +41,17 @@ class UserProfileScreenTest {
     private val adam = UserProfile("Adam", "Male", "14/05/1997", "Warsaw", "I like long walks", 4.6, listOf("bike", "music"), listOf("a.jpg", "b.jpg"))
     private var profile by mutableStateOf<UserProfile?>(adam)
     private val events = mutableListOf<String>()
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp")
+    fun phoneOnItsSide_showsTheWholePhotoNextToTheText() {
+        show(Relation.CARD)
+        val photo = compose.onNodeWithContentDescription("Photo 1 of 2").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertEquals(photo.width.value, photo.height.value, 1f)
+        val name = compose.onNodeWithText("Adam, ", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(name.left > photo.right)
+        compose.onNodeWithContentDescription("Like").assertIsDisplayed()
+    }
 
     @Test
     fun profile_isShownWhenItIsLoaded() {

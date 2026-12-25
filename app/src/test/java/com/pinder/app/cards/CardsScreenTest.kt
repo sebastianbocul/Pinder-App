@@ -69,6 +69,15 @@ class CardsScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w640dp-h320dp")
+    fun lowScreenWithoutPeople_canBeScrolledToTheButtons() {
+        state = CardsUiState(Status.SUCCESS)
+        show()
+        compose.onNodeWithText("Look again").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Change preferences").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     @Config(qualifiers = "w891dp-h411dp")
     fun lowScreen_showsTheTextNextToThePhoto() {
         show(card("Adam", likesMe = true), card("Ewa"))

@@ -294,7 +294,7 @@ private fun Hint(text: String) = LookPanel {
 @Composable
 private fun Centered(content: @Composable () -> Unit) =
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-                modifier = Modifier.fillMaxSize().padding(32.dp)) { content() }
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp)) { content() }
 
 @Preview
 @Composable

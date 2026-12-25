@@ -9,10 +9,13 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -21,8 +24,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.pinder.app.ui.PinderTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -156,6 +162,14 @@ class ProfileScreenTest {
         assertEquals(listOf("Move later"), actions.map { it.label })
         compose.runOnIdle { actions[0].action() }
         assertEquals(listOf("move 0 1"), events)
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp")
+    fun phoneOnItsSide_showsTheWholePhoto() {
+        show()
+        val photo = compose.onAllNodesWithContentDescription("Your photo").onFirst().getUnclippedBoundsInRoot()
+        assertTrue(photo.height < 411.dp)
     }
 
     @Test
