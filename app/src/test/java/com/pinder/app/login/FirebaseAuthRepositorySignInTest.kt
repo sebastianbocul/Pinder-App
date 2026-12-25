@@ -3,8 +3,11 @@ package com.pinder.app.login
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.AuthResult
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.pinder.app.FakeFirebase
 import com.pinder.app.common.Resource
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -52,6 +55,21 @@ class FirebaseAuthRepositorySignInTest {
         check(auth.signInResult.value!!.getContentIfNotHandled(), Resource.Status.ERROR, null, "Something went wrong. Please try again")
         auth.checkProfile()
         assertEquals(Resource.Status.ERROR, auth.signInResult.value!!.getContentIfNotHandled()!!.status)
+    }
+
+    @Test
+    fun forgottenPassword_doesNotTellWhoHasAnAccount() {
+        assertEquals(PasswordReset.SENT, resetPassword(null))
+        assertEquals(PasswordReset.SENT, resetPassword(FirebaseAuthInvalidUserException("ERROR_USER_NOT_FOUND", "No user")))
+        assertEquals(PasswordReset.WRONG_EMAIL, resetPassword(FirebaseAuthInvalidCredentialsException("ERROR_INVALID_EMAIL", "Broken")))
+        assertEquals(PasswordReset.FAILED, resetPassword(FirebaseNetworkException("offline")))
+    }
+
+    private fun resetPassword(error: Exception?): PasswordReset {
+        whenever(firebase.auth.sendPasswordResetEmail("ania@example.com")).thenAnswer {
+            error?.let { FakeFirebase.failed<Any>(it) } ?: FakeFirebase.done<Any>(null)
+        }
+        return runBlocking { auth.resetPassword("ania@example.com") }
     }
 
     @Test

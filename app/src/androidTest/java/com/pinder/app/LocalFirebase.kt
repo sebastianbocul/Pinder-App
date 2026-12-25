@@ -34,6 +34,12 @@ object LocalFirebase {
     /** The id of the account, or null when nobody uses the email. */
     fun findAccount(email: String): String? = accounts().find { it.optString("email") == email }?.getString("localId")
 
+    /** Emails to which a link to set a new password was sent. The local Firebase only remembers them. */
+    fun passwordResets(): List<String> {
+        val codes = JSONObject(request("http://10.0.2.2:9099/emulator/v1/projects/$PROJECT/oobCodes", "GET", null)).getJSONArray("oobCodes")
+        return List(codes.length()) { codes.getJSONObject(it) }.filter { it.getString("requestType") == "PASSWORD_RESET" }.map { it.getString("email") }
+    }
+
     /** A text, number or JSONObject, or null when there is nothing. */
     fun read(path: String): Any? = JSONTokener(request(database(path), "GET", null)).nextValue().takeUnless { it == JSONObject.NULL }
 

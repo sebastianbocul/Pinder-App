@@ -41,6 +41,15 @@ class LoginScreenTest {
     }
 
     @Test
+    fun forgottenPassword_needsOnlyTheEmail() {
+        show(SignInMethod.EMAIL)
+        compose.onNodeWithText("Forgot your password?").assertIsNotEnabled()
+        compose.onNodeWithText("Email").performTextInput(" ania@example.com ")
+        tap("Forgot your password?")
+        assertEquals(listOf("reset ania@example.com"), events)
+    }
+
+    @Test
     fun onlyOneForm_isOpen() {
         show(SignInMethod.EMAIL)
         compose.onNodeWithText("Email").assertExists()
@@ -100,6 +109,7 @@ class LoginScreenTest {
         PinderTheme {
             LoginScreen(inProgress, isCodeSent, openForm, LoginActions(
                     onEmail = { email, password -> events += "email $email $password" },
+                    onForgottenPassword = { events += "reset $it" },
                     onRegister = { events += "register" },
                     onFacebook = { events += "facebook" },
                     onGoogle = { events += "google" },
