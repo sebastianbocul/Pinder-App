@@ -32,16 +32,18 @@ class ChatFirebase {
         messagesLD.value = Resource.loading(readOnlyMessages)
         val userId = currentUserId
         val database = FirebaseDatabase.getInstance().reference
-        database.child("Users").child(userId).child("connections").child("matches").child(matchId).child("ChatId").readOnce(
-                onRefused = { messagesLD.value = Resource.error(it.message, readOnlyMessages) }) { chatId ->
-            if (stopped) return@readOnce
-            if (chatId.exists()) {
-                messagesLD.value = Resource.success(readOnlyMessages)
-                listenForMessages(database.child("Chat").child(chatId.value.toString()), userId, matchImageUrl, myImageUrl)
-            } else {
-                messagesLD.value = Resource.emptydata(readOnlyMessages)
-            }
-        }
+        // Asks the server: matches remembered on the phone can be older than this one, e.g. after opening a notification
+        database.child("Users").child(userId).child("connections").child("matches").child(matchId).child("ChatId").get()
+                .addOnFailureListener { messagesLD.value = Resource.error(it.message.orEmpty(), readOnlyMessages) }
+                .addOnSuccessListener { chatId ->
+                    if (stopped) return@addOnSuccessListener
+                    if (chatId.exists()) {
+                        messagesLD.value = Resource.success(readOnlyMessages)
+                        listenForMessages(database.child("Chat").child(chatId.value.toString()), userId, matchImageUrl, myImageUrl)
+                    } else {
+                        messagesLD.value = Resource.emptydata(readOnlyMessages)
+                    }
+                }
         return messagesLD
     }
 

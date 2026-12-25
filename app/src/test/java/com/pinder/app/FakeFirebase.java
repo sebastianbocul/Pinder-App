@@ -55,6 +55,7 @@ public class FakeFirebase implements AutoCloseable {
     private final MockedStatic<FirebaseDatabase> databaseStatic = mockStatic(FirebaseDatabase.class);
     private final List<Subscription> subscriptions = new ArrayList<>();
     private final List<String> denied = new ArrayList<>();
+    private final Map<String, Object> remembered = new HashMap<>();
     private Object root;
     private boolean writesDenied = false;
     private int pushed = 0;
@@ -95,6 +96,11 @@ public class FakeFirebase implements AutoCloseable {
         denied.add(path);
     }
 
+    /** The phone has an older value than the server, and a single read returns it. */
+    public void rememberOnPhone(String path, Object value) {
+        remembered.put(path, value);
+    }
+
     public void denyWriting() {
         writesDenied = true;
     }
@@ -125,9 +131,11 @@ public class FakeFirebase implements AutoCloseable {
         doAnswer(call -> {
             ValueEventListener listener = call.getArgument(0);
             if (isDenied(path)) listener.onCancelled(permissionDenied());
-            else listener.onDataChange(snapshot(keys, find(root, keys)));
+            else listener.onDataChange(snapshot(keys, remembered.containsKey(path) ? toNode(remembered.get(path)) : find(root, keys)));
             return null;
         }).when(reference).addListenerForSingleValueEvent(any());
+        when(reference.get()).thenAnswer(call -> isDenied(path)
+                ? failed(new DatabaseException("Permission denied")) : done(snapshot(keys, find(root, keys))));
         when(reference.addValueEventListener(any())).thenAnswer(call -> {
             ValueEventListener listener = call.getArgument(0);
             if (isDenied(path)) listener.onCancelled(permissionDenied());

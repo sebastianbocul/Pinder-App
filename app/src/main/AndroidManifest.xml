@@ -37,7 +37,9 @@
             android:value="@string/map_key" />
 
         <activity android:name=".LocationActivity" />
-        <activity android:name=".ChatActivity" />
+        <activity
+            android:name=".ChatActivity"
+            android:windowSoftInputMode="adjustResize" />
 
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"

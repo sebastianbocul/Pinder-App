@@ -6,4 +6,12 @@
     <string name="emptyTags">No users found :(\nClick here to add tags\n</string>
     <string name="noMoreUsers">No users found :(\nClick here to add tags\n </string>
 
+    <string name="back">Back</string>
+    <string name="chat_open_profile">Open profile</string>
+    <string name="chat_message_hint">Message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_no_messages">You and %1$s are a match.\nSay hi!</string>
+    <string name="chat_not_a_match">You are not a match any more, so you cannot send messages here.</string>
+    <string name="chat_error">Messages could not be loaded. Close the chat and try again.</string>
+
 </resources>

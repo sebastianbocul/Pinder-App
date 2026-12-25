@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'org.jetbrains.kotlin.plugin.parcelize'
 apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'com.google.dagger.hilt.android'
@@ -19,6 +20,9 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    buildFeatures {
+        compose = true
+    }
     buildTypes {
         release {
             minifyEnabled = true
@@ -33,6 +37,8 @@ android {
     }
     testOptions {
         unitTests.returnDefaultValues = true
+        // Tests of Compose screens run on Robolectric, which needs them
+        unitTests.includeAndroidResources = true
         unitTests.all {
             useJUnitPlatform()
         }
@@ -78,6 +84,17 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-viewmodel:$lifecycle_version"
     implementation 'com.google.android.material:material:1.14.0'
 
+    // Compose; the BoM picks versions that work together
+    def compose_bom = platform('androidx.compose:compose-bom:2026.09.00')
+    implementation compose_bom
+    implementation 'androidx.activity:activity-compose:1.13.1'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.runtime:runtime-livedata'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    implementation 'io.coil-kt.coil3:coil-compose:3.4.0'
+    implementation 'io.coil-kt.coil3:coil-network-okhttp:3.4.0'
+
     implementation 'com.google.dagger:hilt-android:2.61'
     ksp 'com.google.dagger:hilt-android-compiler:2.61'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
@@ -104,6 +121,12 @@ dependencies {
     // -------- MOCKITO
     def mockito_version = '5.25.0'
     testImplementation "org.mockito:mockito-core:$mockito_version"
+
+    // -------- COMPOSE SCREENS (JUnit 4, on Robolectric instead of a device)
+    testImplementation compose_bom
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 
     // -------- TESTS ON A DEVICE
     def androidx_test_espresso = '3.7.0'

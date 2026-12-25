@@ -71,6 +71,15 @@ class ChatFirebaseConversationTest {
     }
 
     @Test
+    void newMatchUnknownToThePhone_hasAChat() {
+        firebase.rememberOnPhone("Users/me/connections/matches/adam/ChatId", null);
+
+        LiveData<Resource<List<ChatObject>>> messages = open();
+        assertEquals(Resource.Status.SUCCESS, messages.getValue().status);
+        assertEquals(Collections.singletonList("Hello"), texts(messages));
+    }
+
+    @Test
     void unmatching_closesTheOpenChat() {
         LiveData<Resource<List<ChatObject>>> messages = open();
         firebase.set("Chat/chat1", null);
