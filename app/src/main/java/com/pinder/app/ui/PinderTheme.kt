@@ -42,7 +42,7 @@ internal val darkColors = darkColorScheme(
         // Windows
         surfaceContainerHigh = Color(0xFF332B32))
 
-/** Light or dark, as set in the phone. */
+/** Light or dark, as chosen in the settings of the app or set in the phone. */
 @Composable
 fun PinderTheme(isDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) =
         MaterialTheme(colorScheme = if (isDark) darkColors else lightColors, content = content)

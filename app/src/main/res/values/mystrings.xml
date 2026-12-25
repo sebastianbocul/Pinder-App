@@ -101,6 +101,10 @@
     <string name="settings_sort">Nearest people first</string>
     <string name="settings_sort_details">After those who already like you</string>
     <string name="settings_app">App</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="appearance_phone">Same as the phone</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
     <string name="settings_report">Report a bug or an idea</string>
     <string name="settings_report_hint">What should be better?</string>
     <string name="settings_reported">Thank you, the message was sent</string>

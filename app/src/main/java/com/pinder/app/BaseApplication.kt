@@ -6,12 +6,14 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.google.firebase.database.FirebaseDatabase
+import com.pinder.app.settings.Appearance
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class BaseApplication : Application(), DefaultLifecycleObserver {
     override fun onCreate() {
         super<Application>.onCreate()
+        Appearance.saved(this).show(this)
         FirebaseDatabase.getInstance().setPersistenceEnabled(true)
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
     }

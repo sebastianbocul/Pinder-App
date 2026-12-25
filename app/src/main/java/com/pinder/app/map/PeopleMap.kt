@@ -1,6 +1,7 @@
 package com.pinder.app.map
 
 import android.content.Context
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,7 +50,7 @@ fun PeopleMap(me: MapUser?, matches: List<MapUser>, onSelect: (MapUser?) -> Unit
             uiSettings = MapUiSettings(zoomControlsEnabled = false, mapToolbarEnabled = false),
             contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
             onMapClick = { onSelect(null) },
-            mapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM) {
+            mapColorScheme = if (isSystemInDarkTheme()) ComposeMapColorScheme.DARK else ComposeMapColorScheme.LIGHT) {
         if (me != null) {
             LaunchedEffect(Unit) {
                 // Only once, so that the map does not move away from what is being looked at
