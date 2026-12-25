@@ -10,5 +10,5 @@ import com.pinder.app.main.Route
 fun ChatRoute(route: Route.Chat, onOpenProfile: () -> Unit, onBack: () -> Unit,
               viewModel: ChatViewModel = hiltViewModel<ChatViewModel, ChatViewModel.Factory> { it.create(route) }) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ChatScreen(route.name, route.imageUrl, state.status, state.messages, onSend = { viewModel.sendMessage(it) }, onOpenProfile, onBack)
+    ChatScreen(route.name, route.imageUrl, state.status, state.messages, onSend = { viewModel.sendMessage(it) }, onOpenProfile, onBack, viewModel::loadOlder)
 }

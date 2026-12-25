@@ -5,6 +5,7 @@ import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.Query
 import com.pinder.app.common.ChildListener
 import com.pinder.app.common.Resource
 import com.pinder.app.common.readOnce
@@ -19,7 +20,13 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
     private val conversation = MutableStateFlow<Resource<List<ChatObject>>?>(null)
     private val currentUserId get() = auth.currentUser!!.uid
     private var chatReference: DatabaseReference? = null
+    private var followed: Query? = null
     private var messagesListener: ChildEventListener? = null
+
+    /** The key of the oldest loaded message, or null when there is nothing older. */
+    private var oldest: String? = null
+    private var isLoadingOlder = false
+    private var toMessage: (DataSnapshot) -> ChatObject? = { null }
     private var stopped = false
 
     override fun getMessages(matchId: String, matchImageUrl: String?, myImageUrl: String?): StateFlow<Resource<List<ChatObject>>?> {
@@ -32,7 +39,8 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
                     if (stopped) return@addOnSuccessListener
                     if (chatId.exists()) {
                         conversation.value = Resource.success(readOnlyMessages)
-                        listenForMessages(database.child("Chat").child(chatId.value.toString()), userId, matchImageUrl, myImageUrl)
+                        toMessage = { toChatObject(it, userId, matchImageUrl, myImageUrl) }
+                        loadNewest(database.child("Chat").child(chatId.value.toString()))
                     } else {
                         conversation.value = Resource.emptydata(readOnlyMessages)
                     }
@@ -46,15 +54,27 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
 
     fun stop() {
         stopped = true
-        messagesListener?.let { chatReference?.removeEventListener(it) }
+        messagesListener?.let { followed?.removeEventListener(it) }
         messagesListener = null
     }
 
-    private fun listenForMessages(chat: DatabaseReference, userId: String, matchImageUrl: String?, myImageUrl: String?) {
+    /** Only finds out where to start. Then the listener gives these messages and all the next ones. */
+    private fun loadNewest(chat: DatabaseReference) {
         chatReference = chat
-        messagesListener = chat.addChildEventListener(object : ChildListener() {
+        chat.limitToLast(PAGE).readOnce(onRefused = ::onRefused) { newest ->
+            if (stopped) return@readOnce
+            val first = newest.children.firstOrNull()?.key
+            oldest = first.takeIf { newest.childrenCount >= PAGE }
+            // A short chat is followed whole, because a phone with a wrong clock can give a new message an old key
+            follow(chat, if (oldest == null) chat else chat.orderByKey().startAt(first))
+        }
+    }
+
+    private fun follow(chat: DatabaseReference, query: Query) {
+        followed = query
+        messagesListener = query.addChildEventListener(object : ChildListener() {
             override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
-                messages += toChatObject(snapshot, userId, matchImageUrl, myImageUrl) ?: return
+                messages += toMessage(snapshot) ?: return
                 conversation.value = Resource.success(readOnlyMessages)
             }
 
@@ -64,6 +84,21 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
         })
     }
 
+    override fun loadOlder() {
+        val chat = chatReference ?: return
+        val end = oldest ?: return
+        if (isLoadingOlder) return
+        isLoadingOlder = true
+        chat.orderByKey().endBefore(end).limitToLast(PAGE).readOnce(onRefused = { isLoadingOlder = false }) { older ->
+            isLoadingOlder = false
+            // Removed in the meantime
+            if (stopped || conversation.value?.status != Resource.Status.SUCCESS) return@readOnce
+            oldest = older.children.firstOrNull()?.key.takeIf { older.childrenCount >= PAGE }
+            messages.addAll(0, older.children.mapNotNull(toMessage))
+            conversation.value = Resource.success(readOnlyMessages)
+        }
+    }
+
     private fun onRefused(error: DatabaseError) {
         // After unmatching the database no longer lets anyone read the chat
         if (!stopped && error.code == DatabaseError.PERMISSION_DENIED) {
@@ -71,18 +106,21 @@ class FirebaseChatRepository(private val auth: FirebaseAuth, private val databas
         }
     }
 
-    private fun checkIfChatStillExists(chat: DatabaseReference) = chat.readOnce(onRefused = ::onRefused) {
+    private fun checkIfChatStillExists(chat: DatabaseReference) = chat.limitToLast(1).readOnce(onRefused = ::onRefused) {
         if (!stopped && !it.exists()) conversation.value = Resource.emptydata(readOnlyMessages)
     }
 
     companion object {
+        /** How many messages are loaded at once. */
+        internal const val PAGE = 50
+
         /** Returns null when the message is incomplete. */
         @JvmStatic
         fun toChatObject(snapshot: DataSnapshot, currentUserId: String, matchImageUrl: String?, myImageUrl: String?): ChatObject? {
             val text = snapshot.text("text") ?: return null
             val author = snapshot.text("createdByUser") ?: return null
             val isMine = author == currentUserId
-            return ChatObject(text, isMine, if (isMine) myImageUrl else matchImageUrl)
+            return ChatObject(text, isMine, if (isMine) myImageUrl else matchImageUrl, snapshot.key!!, PushId.time(snapshot.key!!))
         }
     }
 }

@@ -68,7 +68,7 @@ class FirebaseMatchesRepository(
                 loadMatch(matchId, mutualTags, text, createdByMe = author == currentUserId, sortId = snapshot.key!!)
             }
         })
-        chat.readOnce {
+        chat.limitToLast(1).readOnce {
             if (!it.exists()) loadMatch(matchId, mutualTags, null, createdByMe = false, sortId = chatId)
         }
     }

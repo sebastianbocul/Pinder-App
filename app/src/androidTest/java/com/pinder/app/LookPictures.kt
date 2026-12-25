@@ -51,6 +51,7 @@ import com.pinder.app.userprofile.UserProfile
 import com.pinder.app.userprofile.UserProfileActions
 import com.pinder.app.userprofile.UserProfileScreen
 import java.io.File
+import java.util.Calendar
 import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,7 +90,8 @@ class LookPictures {
     }
 
     private fun chat(): List<ChatObject> {
-        fun message(text: String, isMine: Boolean) = ChatObject(text, isMine, if (isMine) photo("ania") else photo("tomek"))
+        val noon = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 5) }.timeInMillis
+        fun message(text: String, isMine: Boolean) = ChatObject(text, isMine, if (isMine) photo("ania") else photo("tomek"), text, noon.takeIf { text.startsWith("Hi Ania") })
         return listOf(message("Hi Ania! Is it you on the climbing wall?", false), message("It is! I was so scared up there", true), message("But the view was worth it", true),
                 message("Then I know a hill you will like", false), message("Only if there is something to eat after", true),
                 message("I bake. Lemon cake?", false), message("You had me at lemon", true), message("Saturday at 8, by the fountain?", false))
