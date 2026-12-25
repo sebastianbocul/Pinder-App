@@ -2,7 +2,6 @@ package com.pinder.app.location
 
 import com.firebase.geofire.GeoFire
 import com.firebase.geofire.GeoLocation
-import com.google.android.gms.maps.model.LatLng
 import com.pinder.app.FakeFirebase
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach

@@ -37,10 +37,11 @@
             </intent-filter>
         </activity>
 
+        <!-- The map is switched off
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/map_key" />
-
+        -->
 
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
@@ -90,10 +91,12 @@
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service> <!-- AddMob -->
+        </service>
+        <!-- Ads are switched off
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-8819276309653342~6474862133" />
+        -->
     </application>
 
 </manifest>

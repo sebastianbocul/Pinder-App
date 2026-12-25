@@ -1,6 +1,5 @@
 package com.pinder.app.location
 
-import com.google.android.gms.maps.model.LatLng
 import com.pinder.app.common.read
 
 /** Other users can read a saved location, so only the area is saved and never the exact place. */

@@ -1,8 +1,8 @@
 package com.pinder.app.cards
 
-import com.google.android.gms.maps.model.LatLng
 import com.pinder.app.common.StringDateToAge
 import com.pinder.app.location.CalculateDistance
+import com.pinder.app.location.LatLng
 import com.pinder.app.tags.PREFERENCES_TAG
 import com.pinder.app.tags.TagsObject
 

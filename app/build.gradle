@@ -72,17 +72,19 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging-directboot'
     implementation 'com.firebase:geofire-android:3.2.0'
 
-    implementation 'com.google.android.gms:play-services-ads:25.6.0'
-    constraints {
-        implementation('androidx.work:work-runtime:2.12.0') {
-            because 'the version used by play-services-ads crashes the release build at start'
-        }
-    }
+    // Ads are switched off, README.md says how to bring them back
+    // implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    // constraints {
+    //     implementation('androidx.work:work-runtime:2.12.0') {
+    //         because 'the version used by play-services-ads crashes the release build at start'
+    //     }
+    // }
     implementation 'com.google.android.gms:play-services-auth:21.6.0'
     implementation 'com.google.android.gms:play-services-location:21.4.0'
-    implementation 'com.google.android.gms:play-services-maps:20.1.0'
+    // The map is switched off, README.md says how to bring it back
+    // implementation 'com.google.android.gms:play-services-maps:20.1.0'
     // Newer versions need a newer Kotlin
-    implementation 'com.google.maps.android:maps-compose:8.3.1'
+    // implementation 'com.google.maps.android:maps-compose:8.3.1'
     implementation 'com.facebook.android:facebook-login:19.1.0'
 
     implementation 'androidx.appcompat:appcompat:1.8.0'

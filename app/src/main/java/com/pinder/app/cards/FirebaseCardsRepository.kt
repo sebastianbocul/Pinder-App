@@ -2,13 +2,13 @@ package com.pinder.app.cards
 
 import android.content.SharedPreferences
 import android.util.Log
-import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.functions.FirebaseFunctions
 import com.pinder.app.common.Resource
 import com.pinder.app.common.read
 import com.pinder.app.common.toTag
+import com.pinder.app.location.LatLng
 import com.pinder.app.location.LocationRepository
 import com.pinder.app.tags.TagsObject
 import java.io.IOException

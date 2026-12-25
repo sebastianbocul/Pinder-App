@@ -1,6 +1,6 @@
 package com.pinder.app.cards
 
-import com.google.android.gms.maps.model.LatLng
+import com.pinder.app.location.LatLng
 import com.pinder.app.tags.TagsObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull

@@ -40,7 +40,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun MapScreen(me: MapUser?, matches: List<MapUser>, onOpenProfile: (MapUser) -> Unit, onOpenChat: (MapUser) -> Unit, onBack: () -> Unit,
-              map: @Composable (onSelect: (MapUser?) -> Unit) -> Unit = { PeopleMap(me, matches, it) }) {
+              map: @Composable (onSelect: (MapUser?) -> Unit) -> Unit /* = { PeopleMap(me, matches, it) } */) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     // Somebody who stops being visible also disappears from here
     val selected = (matches + listOfNotNull(me)).find { it.userId == selectedId }

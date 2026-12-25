@@ -2,10 +2,10 @@ package com.pinder.app.cards
 
 import com.firebase.geofire.GeoFireUtils
 import com.firebase.geofire.GeoLocation
-import com.google.android.gms.maps.model.LatLng
 import com.pinder.app.FakeFirebase
 import com.pinder.app.FakePreferences
 import com.pinder.app.common.Resource.Status
+import com.pinder.app.location.LatLng
 import com.pinder.app.location.LocationRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach

@@ -1,6 +1,5 @@
 package com.pinder.app.location
 
-import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.database.DataSnapshot
 
 object GeoFireLocation {

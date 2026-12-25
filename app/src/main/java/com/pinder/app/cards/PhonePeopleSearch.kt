@@ -2,12 +2,12 @@ package com.pinder.app.cards
 
 import com.firebase.geofire.GeoFireUtils
 import com.firebase.geofire.GeoLocation
-import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.common.read
 import com.pinder.app.common.text
 import com.pinder.app.common.toTag
+import com.pinder.app.location.LatLng
 import com.pinder.app.tags.TagsObject
 import java.io.IOException
 import kotlinx.coroutines.async

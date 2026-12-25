@@ -46,8 +46,8 @@ To keep the app simple, these parts are commented out. Their code and tests are 
 | What | Where to uncomment it |
 |---|---|
 | Tags, popular tags and filtering matches by a tag | `Tab` in `MainScreen.kt`, `MainRoute.kt`, `MatchesRoute.kt`, and the last argument in `CardsModules.kt` |
-| Map of matches | `MatchesRoute.kt`, and its switch in `SettingsRoute.kt` |
-| Ads | `MainRoute.kt`, `MainScreen.kt`, `CardsRoute.kt` and the permissions in `AndroidManifest.xml` |
+| Map of matches | `MatchesRoute.kt`, its switch in `SettingsRoute.kt`, `PinderApp.kt`, `MapRoute.kt`, `MapScreen.kt`, `PeopleMap.kt`, the libraries in `app/build.gradle`, the key in `AndroidManifest.xml` and the line in `licences.xml`. The library has its own `LatLng`, so `PeopleMap.kt` has to change the one from `ApproximateLocation` into it |
+| Ads | `MainRoute.kt`, `MainScreen.kt`, `CardsRoute.kt`, `AdBanner.kt`, `FullScreenAd.kt` and its test, the library in `app/build.gradle`, the permissions and the id in `AndroidManifest.xml`. The privacy policy has to mention them |
 
 ## Tech stack
 
@@ -58,7 +58,7 @@ To keep the app simple, these parts are commented out. Their code and tests are 
 | Architecture | [Recommended by Google](https://developer.android.com/topic/architecture/recommendations): one activity, Navigation 3, view models with one `uiState`, repositories, StateFlow, coroutines |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging, Cloud Functions |
-| Location | GeoFire, Google Maps, Play services location |
+| Location | GeoFire, Play services location |
 | Tests | JUnit 5, Mockito, Compose UI tests on Robolectric and on a device |
 | Build | Gradle 9, Android Gradle Plugin 9, KSP, GitHub Actions |
 
@@ -189,7 +189,7 @@ The app has the text of the privacy policy, and [`docs`](docs) has the same one 
 
 ### Using a real Firebase project
 
-Google, Facebook and phone sign-in, maps, ads and push notifications need real keys. Replace:
+Google, Facebook and phone sign-in and push notifications need real keys, and so do maps and ads if they are switched on. Replace:
 
 - `app/google-services.json` with the file from a Firebase project that has an Android app `com.pinder.app`
 - in `strings.xml`: `map_key` (Google Maps), `facebook_app_id`, `facebook_client_token` and `fb_login_protocol_scheme` (Facebook Login), `banner_ad` and `full_screen_ad` (AdMob)
