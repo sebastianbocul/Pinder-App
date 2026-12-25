@@ -47,7 +47,7 @@ To keep the app simple, these parts are commented out. Their code and tests are 
 |---|---|
 | Tags, popular tags and filtering matches by a tag | `Tab` in `MainScreen.kt`, `MainRoute.kt`, `MatchesRoute.kt`, and the last argument in `CardsModules.kt` |
 | Map of matches | `MatchesRoute.kt`, and its switch in `SettingsRoute.kt` |
-| Ads | `MainRoute.kt`, `MainScreen.kt` and `CardsRoute.kt` |
+| Ads | `MainRoute.kt`, `MainScreen.kt`, `CardsRoute.kt` and the permissions in `AndroidManifest.xml` |
 
 ## Tech stack
 
