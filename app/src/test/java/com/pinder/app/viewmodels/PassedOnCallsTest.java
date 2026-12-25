@@ -4,6 +4,7 @@ import com.google.firebase.auth.AuthCredential;
 import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.NewUser;
+import com.pinder.app.repository.AccountRepository;
 import com.pinder.app.repository.AuthRepository;
 import com.pinder.app.repository.CardsRepository;
 import com.pinder.app.repository.LikesRepository;
@@ -78,23 +79,24 @@ class PassedOnCallsTest {
     @Test
     void settings() {
         SettingsRepository repository = mock(SettingsRepository.class);
+        AccountRepository account = mock(AccountRepository.class);
         when(repository.getDate()).thenReturn(MutableStateFlow(null));
         when(repository.getShowMyLocation()).thenReturn(MutableStateFlow(null));
         when(repository.getSortByDistance()).thenReturn(MutableStateFlow(null));
-        SettingsViewModel viewModel = new SettingsViewModel(repository);
+        SettingsViewModel viewModel = new SettingsViewModel(repository, account);
 
         viewModel.setDate("14/05/1997");
         verify(repository).setDate("14/05/1997");
         viewModel.setShowMyLocation(true);
         verify(repository).setShowMyLocation(true);
         viewModel.deleteAccount();
-        verify(repository).deleteAccount();
+        verify(account).delete();
         viewModel.closeAccountDeletionError();
-        verify(repository).closeAccountDeletionError();
+        verify(account).closeDeletionError();
         viewModel.restartMatches();
         verify(repository).restartMatches();
         viewModel.signOut();
-        verify(repository).signOut();
+        verify(account).signOut();
         viewModel.addMissingGeofireLocations();
         verify(repository).addMissingGeofireLocations();
     }

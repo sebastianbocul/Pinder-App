@@ -2,6 +2,7 @@ package com.pinder.app.viewmodels;
 
 import com.pinder.app.FakePreferences;
 import com.pinder.app.MainDispatcherExtension;
+import com.pinder.app.repository.AccountRepository;
 import com.pinder.app.repository.SettingsRepository;
 import com.pinder.app.util.Resource;
 
@@ -34,7 +35,7 @@ class SettingsViewModelTest {
         when(repository.getDate()).thenReturn(date);
         when(repository.getShowMyLocation()).thenReturn(location);
         when(repository.getSortByDistance()).thenReturn(sort);
-        viewModel = new SettingsViewModel(repository);
+        viewModel = new SettingsViewModel(repository, mock(AccountRepository.class));
         show(viewModel.getState());
     }
 
