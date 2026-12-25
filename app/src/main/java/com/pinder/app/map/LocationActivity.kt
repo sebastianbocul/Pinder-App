@@ -1,16 +1,14 @@
 package com.pinder.app.map
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.chat.ChatActivity
 import com.pinder.app.ui.PinderTheme
+import com.pinder.app.ui.drawBehindSystemBars
 import com.pinder.app.userprofile.UsersProfilesActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -22,9 +20,7 @@ class LocationActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0)))
+        drawBehindSystemBars()
         setContent {
             val me by mapViewModel.currentUser.collectAsStateWithLifecycle()
             val matches by mapViewModel.matches.collectAsStateWithLifecycle()

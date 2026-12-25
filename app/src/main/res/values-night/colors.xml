@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same as in PinderTheme.kt, for windows before Compose draws in them -->
+    <color name="primary">#E9B3E6</color>
+    <color name="background">#171216</color>
+
+    <!-- Pictures -->
+    <color name="logo_purple">#B06BB0</color>
+    <color name="logo_navy">#5C74D6</color>
+    <color name="picture">#EBDFE8</color>
+    <color name="no_photo">#8C8189</color>
+    <color name="no_photo_background">#3A3238</color>
+
+    <bool name="is_light">false</bool>
+</resources>

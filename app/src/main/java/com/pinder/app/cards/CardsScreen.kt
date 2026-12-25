@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -125,7 +126,7 @@ private fun SwipeableCard(card: Card, swipe: SwipeState, onAnswer: (Boolean) -> 
 @Composable
 private fun Mark(icon: Int, color: Color, modifier: Modifier) =
         Icon(painterResource(icon), null, tint = color,
-                modifier = modifier.padding(20.dp).size(72.dp).background(Color.White, CircleShape).padding(14.dp))
+                modifier = modifier.padding(20.dp).size(72.dp).background(MaterialTheme.colorScheme.background, CircleShape).padding(14.dp))
 
 @Composable
 private fun CardContent(card: Card, onClick: () -> Unit = {}, modifier: Modifier = Modifier,
@@ -164,7 +165,7 @@ private fun LikesYou() =
 
 @Composable
 fun NewMatchDialog(match: Card, onWrite: () -> Unit, onClose: () -> Unit) = Dialog(onDismissRequest = onClose) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.background) {
+    Surface(shape = RoundedCornerShape(28.dp), color = AlertDialogDefaults.containerColor) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.fillMaxWidth().padding(28.dp)) {
             Text(stringResource(R.string.new_match), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)

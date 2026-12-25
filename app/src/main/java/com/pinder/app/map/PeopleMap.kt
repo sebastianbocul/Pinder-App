@@ -29,6 +29,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.GoogleMapComposable
 import com.google.maps.android.compose.MapUiSettings
@@ -47,7 +48,8 @@ fun PeopleMap(me: MapUser?, matches: List<MapUser>, onSelect: (MapUser?) -> Unit
             cameraPositionState = camera,
             uiSettings = MapUiSettings(zoomControlsEnabled = false, mapToolbarEnabled = false),
             contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
-            onMapClick = { onSelect(null) }) {
+            onMapClick = { onSelect(null) },
+            mapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM) {
         if (me != null) {
             LaunchedEffect(Unit) {
                 // Only once, so that the map does not move away from what is being looked at

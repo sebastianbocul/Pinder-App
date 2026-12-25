@@ -1,9 +1,9 @@
 <resources>
 
-    <!-- The bars are transparent since Android 15, so their icons have to be dark on the light background -->
-    <style name="AppTheme.SystemBars" parent="Theme.AppCompat.Light.DarkActionBar">
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+    <!-- The bars are transparent since Android 15, so their icons have to be seen on the background -->
+    <style name="AppTheme.SystemBars" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="android:windowLightStatusBar">@bool/is_light</item>
+        <item name="android:windowLightNavigationBar">@bool/is_light</item>
     </style>
 
 </resources>

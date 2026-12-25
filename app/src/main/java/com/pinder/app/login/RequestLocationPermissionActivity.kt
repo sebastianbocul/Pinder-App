@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
@@ -14,7 +13,7 @@ import androidx.compose.runtime.setValue
 import com.pinder.app.location.LocationPermission
 import com.pinder.app.main.MainActivity
 import com.pinder.app.ui.PinderTheme
-import com.pinder.app.ui.lightSystemBar
+import com.pinder.app.ui.drawBehindSystemBars
 
 class RequestLocationPermissionActivity : AppCompatActivity() {
     private var isDenied by mutableStateOf(false)
@@ -22,7 +21,7 @@ class RequestLocationPermissionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(lightSystemBar, lightSystemBar)
+        drawBehindSystemBars()
         setContent {
             PinderTheme { LocationPermissionScreen(isDenied, onAllow = { permission.launch(LocationPermission.PERMISSION) }, ::openSettings) }
         }

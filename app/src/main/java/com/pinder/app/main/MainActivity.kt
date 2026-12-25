@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,7 +24,7 @@ import com.pinder.app.tags.PopularTagsViewModel
 import com.pinder.app.tags.TagsTab
 import com.pinder.app.tags.TagsViewModel
 import com.pinder.app.ui.PinderTheme
-import com.pinder.app.ui.lightSystemBar
+import com.pinder.app.ui.drawBehindSystemBars
 import com.pinder.app.userprofile.ReportViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -63,7 +62,7 @@ class MainActivity : AppCompatActivity() {
         cardsViewModel.registerForNotifications()
         settingsViewModel.accountDeletion.collectWhenStarted(this) { if (it?.status == Status.SUCCESS) signOut() }
         onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
-        enableEdgeToEdge(lightSystemBar, lightSystemBar)
+        drawBehindSystemBars()
         setContent {
             val pager = rememberPagerState(firstTab.ordinal) { Tab.entries.size }
             val scope = rememberCoroutineScope()
