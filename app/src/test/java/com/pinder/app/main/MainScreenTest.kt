@@ -66,7 +66,7 @@ class MainScreenTest {
         val answers = mutableListOf<Boolean>()
         val adam = Card("adam", "Adam", "default", emptyList(), "Male", "01/01/1995", "", emptyMap(), 5.0, "", false, "")
         show { CardsScreen(CardsUiState(Status.SUCCESS, listOf(adam)), null, { _, isLiked -> answers += isLiked }, {}, {}, {}) }
-        compose.onNodeWithText("Adam, ", substring = true).performTouchInput { swipeLeft() }
+        compose.onNodeWithText("Adam is close").performTouchInput { swipeLeft() }
         compose.runOnIdle { assertEquals(listOf(false), answers) }
         compose.onNodeWithText("Discover").assertIsSelected()
     }

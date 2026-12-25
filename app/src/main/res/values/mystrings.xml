@@ -114,6 +114,13 @@
     <string name="looks_everyday">Everyday</string>
     <string name="looks_anime">Anime</string>
     <string name="looks_person">Alex</string>
+    <string name="look_closer">Closer</string>
+    <string name="look_closer_no">Further</string>
+    <string name="look_closer_yes">Come closer</string>
+    <string name="look_closer_title">%1$s is close</string>
+    <string name="look_closer_distance">%1$d km</string>
+    <string name="look_closer_person">Next: %1$s, %2$d km away</string>
+    <string name="look_closer_match">0 km apart, almost</string>
     <string name="look_line">Common line</string>
     <string name="look_line_no">Next stop</string>
     <string name="look_line_yes">Get on together</string>

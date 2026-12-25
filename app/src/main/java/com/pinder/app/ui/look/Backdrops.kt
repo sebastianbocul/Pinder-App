@@ -26,6 +26,8 @@ internal fun DrawScope.drawBackdrop(look: Look, colors: ColorScheme) {
     val second = colors.secondary
     val soft = colors.primaryContainer
     when (look) {
+        // Only the main screen has hearts, see CloserLook.kt
+        Look.CLOSER -> {}
         Look.LINE -> lines(first, second, soft)
         Look.BOOTH -> curtain(first)
         Look.LETTERS -> letter(first, second)

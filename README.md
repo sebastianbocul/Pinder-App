@@ -4,24 +4,26 @@
 
 Pinder is an Android app for meeting people nearby. You see one person at a time, answer yes or no, and when the answer is the same on both sides, you can write to each other.
 
-The app has 20 looks to choose from in the settings, 10 everyday ones and 10 in the style of anime. A look changes more than colours: the card with a person, the buttons, the tabs, the list of matches and the bubbles in a chat are drawn differently.
+In the first look, "Closer", hearts are one in another, and the closer somebody is, the closer to the middle. Next people are around: tap one to bring them to the middle.
 
-| | |
-|---|---|
-| Everyday | <img src="screenshots/looks-everyday.jpg" width="760" alt="Ten everyday looks of the main screen" /> |
-| Anime | <img src="screenshots/looks-anime.jpg" width="760" alt="Ten anime looks of the main screen" /> |
-
-<details>
-<summary>Screens in the first look</summary>
+There are 20 more looks to choose from in the settings, 10 everyday ones and 10 in the style of anime. A look changes more than colours: the card with a person, the buttons, the tabs, the list of matches and the bubbles in a chat are drawn differently.
 
 | Discover | A new match | Matches | Chat |
 |---|---|---|---|
 | <img src="screenshots/main.jpg" width="190" alt="A person nearby" /> | <img src="screenshots/match.jpg" width="190" alt="A new match" /> | <img src="screenshots/matches.jpg" width="190" alt="List of matches" /> | <img src="screenshots/chat.jpg" width="190" alt="Chat with a match" /> |
 | <img src="screenshots/main-dark.jpg" width="190" alt="A person nearby, dark" /> | <img src="screenshots/match-dark.jpg" width="190" alt="A new match, dark" /> | <img src="screenshots/matches-dark.jpg" width="190" alt="List of matches, dark" /> | <img src="screenshots/chat-dark.jpg" width="190" alt="Chat with a match, dark" /> |
 
+<details>
+<summary>More screens and looks</summary>
+
 | Sign in | Registration | A person | Settings |
 |---|---|---|---|
 | <img src="screenshots/login.jpg" width="190" alt="Sign in screen" /> | <img src="screenshots/register.jpg" width="190" alt="Registration form" /> | <img src="screenshots/person.jpg" width="190" alt="Profile of a person" /> | <img src="screenshots/settings.jpg" width="190" alt="Settings" /> |
+
+| | |
+|---|---|
+| Everyday | <img src="screenshots/looks-everyday.jpg" width="760" alt="Ten more everyday looks of the main screen" /> |
+| Anime | <img src="screenshots/looks-anime.jpg" width="760" alt="Ten anime looks of the main screen" /> |
 
 </details>
 
@@ -34,7 +36,7 @@ The people in the screenshots are drawings, and the data is made up.
 - Preferences: gender, age and distance, and both sides have to fit
 - New matches, conversations and real-time chat
 - A profile with photos and a description
-- 20 looks, each light and dark. Dark can be chosen in the app or be the same as in the phone
+- 21 looks, each light and dark. Dark can be chosen in the app or be the same as in the phone
 
 ### Switched off
 
@@ -173,7 +175,7 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Logic moved to Kotlin
 - [x] Screens redesigned in Jetpack Compose
 - [x] One activity with Navigation 3, and everything in Kotlin
-- [x] 20 looks to choose from
+- [x] 21 looks to choose from
 - [ ] Send push notifications from a backend; the app can currently only receive them
 
 ## Links and contact

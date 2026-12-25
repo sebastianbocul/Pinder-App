@@ -43,12 +43,13 @@ import androidx.compose.ui.unit.dp
 /** @param icon a drawing from the resources */
 class NavigationItem(val title: String, val icon: Int, val isChosen: Boolean, val onChoose: () -> Unit)
 
-/** The buttons at the bottom of the main screen, drawn in one of nine ways. */
+/** The buttons at the bottom of the main screen, drawn in one of ten ways. */
 @Composable
 fun LookNavigation(items: List<NavigationItem>, modifier: Modifier = Modifier) {
     val row = modifier.fillMaxWidth().selectableGroup()
     when (LocalLook.current.navigation) {
-        Navigation.BAR -> Bar(items, row)
+        Navigation.BAR -> Bar(items, row.background(MaterialTheme.colorScheme.surfaceVariant))
+        Navigation.PLAIN -> Bar(items, row)
         Navigation.STATIONS -> Stations(items, row)
         Navigation.PILL -> Pill(items, row)
         Navigation.WORDS -> Words(items, row)
@@ -72,7 +73,7 @@ private fun Title(item: NavigationItem, color: Color, modifier: Modifier = Modif
 @Composable
 private fun Bar(items: List<NavigationItem>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.background(colors.surfaceVariant).padding(vertical = 6.dp)) {
+    Row(modifier.padding(vertical = 6.dp)) {
         for (item in items) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).choosable(item).padding(vertical = 4.dp)) {
             val color = if (item.isChosen) colors.primary else colors.onSurfaceVariant
             Icon(item, 26.dp, color)

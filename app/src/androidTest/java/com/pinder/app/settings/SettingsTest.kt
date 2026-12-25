@@ -6,12 +6,14 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -69,7 +71,8 @@ class SettingsTest : DeviceTest() {
         val app = openApp()
         openTab("Profile")
         tap("Settings")
-        tap(hasText("Look") and hasText("Common line"))
+        tap(hasText("Look") and hasText("Closer"))
+        see(hasScrollToNodeAction()).performScrollToNode(hasText("Bouquet") and isSelectable())
         tap(hasText("Bouquet") and isSelectable())
         see(hasText("Bouquet") and isSelectable()).assertIsSelected()
         app.recreate()

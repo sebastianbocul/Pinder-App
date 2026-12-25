@@ -20,7 +20,7 @@ class CardsTest : DeviceTest() {
         see(card("Adam"))
         see("Likes you", substring = true)
         tapIcon("Like")
-        see("It goes both ways!")
+        see("0 km apart, almost")
         see("You and Adam like each other.")
         waitForData("Users/$adam/connections/yes/$myId", true)
         val match = LocalFirebase.read("Users/$myId/connections/matches/$adam") as JSONObject
@@ -69,7 +69,7 @@ class CardsTest : DeviceTest() {
         addPerson("Marek")
         addPerson("Ewa", sex = "Female")
         openApp()
-        see(hasText(", $AGE", substring = true) and hasClickAction())
+        see(hasText("$AGE · ", substring = true) and hasClickAction())
         tapIcon("Whom are you looking for?")
         tapInDialog("Female")
         tapInDialog("Save")
@@ -90,7 +90,7 @@ class CardsTest : DeviceTest() {
         see(card("Marek"))
     }
 
-    private fun card(name: String) = hasText("$name, ", substring = true) and hasClickAction()
+    private fun card(name: String) = hasText("$name is close") and hasClickAction()
 
     private fun see(text: String, substring: Boolean) = see(hasText(text, substring = substring))
 }

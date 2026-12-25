@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
@@ -20,11 +21,11 @@ internal fun ComponentActivity.drawBehindSystemBars() {
     enableEdgeToEdge(style, style)
 }
 
-/** The same for a [androidx.compose.ui.window.Dialog] which covers the whole screen. */
+/** The same for a [androidx.compose.ui.window.Dialog] which covers the whole screen. @param background what is under the bars */
 @Composable
-internal fun DrawBehindSystemBars() {
+internal fun DrawBehindSystemBars(background: ComposeColor = MaterialTheme.colorScheme.background) {
     val view = LocalView.current
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val isLight = background.luminance() > 0.5f
     SideEffect {
         val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
         window.setDimAmount(0f)

@@ -27,9 +27,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,6 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import com.pinder.app.R
 import com.pinder.app.common.Resource.Status
@@ -64,7 +68,9 @@ import com.pinder.app.ui.DrawBehindSystemBars
 import com.pinder.app.ui.PinderTheme
 import com.pinder.app.ui.look.AnswerButtons
 import com.pinder.app.ui.look.Emblem
+import com.pinder.app.ui.look.HeartColors
 import com.pinder.app.ui.look.LocalLook
+import com.pinder.app.ui.look.Look
 import com.pinder.app.ui.look.LookButton
 import com.pinder.app.ui.look.LookPanel
 import com.pinder.app.ui.look.LookScreen
@@ -93,7 +99,8 @@ fun CardsScreen(state: CardsUiState, answerFromProfile: Answer?, onAnswer: (Card
 
 @Composable
 private fun Header(canChoose: Boolean, onOpenPreferences: () -> Unit) =
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp)) {
+        // Over the hearts of Look.CLOSER, which are bigger than their place
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.zIndex(1f).padding(start = 16.dp, end = 4.dp, top = 4.dp)) {
             LookTitle(stringResource(R.string.login_logo))
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onOpenPreferences, enabled = canChoose) { Icon(painterResource(R.drawable.ic_preferences), stringResource(R.string.preferences)) }
@@ -121,7 +128,11 @@ private fun Content(state: CardsUiState, answerFromProfile: Answer?, onAnswer: (
 
 @Composable
 private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card, Boolean) -> Unit, onOpenProfile: (Card) -> Unit) {
-    val top = cards.first()
+    // Only in looks which show also next people
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    val top = cards.find { it.userId == chosen } ?: cards.first()
+    val next = cards.filter { it != top }
+    val isCloser = LocalLook.current == Look.CLOSER
     val swipe = remember(top.userId) { SwipeState() }
     val scope = rememberCoroutineScope()
     fun answer(isLiked: Boolean) {
@@ -136,15 +147,18 @@ private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card
     }
     Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
         Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { swipe.width = it.width.toFloat() }) {
+            if (isCloser) HeartsAround()
             // The next card appears when the first one is moved: some looks have cards with holes
-            for (card in cards.take(2).asReversed()) key(card.userId) {
+            for (card in listOfNotNull(next.firstOrNull(), top)) key(card.userId) {
                 if (card == top) {
                     SwipeableCard(card, swipe, onAnswer = { onAnswer(card, it) }, onClick = { onOpenProfile(card) })
                 } else {
                     // Only a picture until its turn comes; screen readers skip it
-                    CardContent(card, modifier = Modifier.clearAndSetSemantics {}.graphicsLayer { alpha = abs(swipe.progress) })
+                    val fading = Modifier.clearAndSetSemantics {}.graphicsLayer { alpha = abs(swipe.progress) }
+                    if (isCloser) Box(fading) { NextCloserCard(card) } else CardContent(card, modifier = fading)
                 }
             }
+            if (isCloser) Box(Modifier.zIndex(1f)) { PeopleAround(next.take(PEOPLE_AROUND), alphaOfFirst = { 1 - abs(swipe.progress) }, onChoose = { chosen = it.userId }) }
         }
         AnswerButtons(Modifier.padding(top = 16.dp, bottom = 4.dp), ::answer)
     }
@@ -154,15 +168,20 @@ private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card
 private fun SwipeableCard(card: Card, swipe: SwipeState, onAnswer: (Boolean) -> Unit, onClick: () -> Unit) {
     val scope = rememberCoroutineScope()
     val drag = rememberDraggable2DState { change -> scope.launch { swipe.drag(change) } }
+    // People around can be tapped, but a moved card is over them
+    val isMoved by remember(swipe) { derivedStateOf { swipe.offset != Offset.Zero } }
     CardContent(card, onClick, Modifier
+            .zIndex(if (isMoved) 2f else 0f)
             .graphicsLayer {
                 translationX = swipe.offset.x
                 translationY = swipe.offset.y
                 rotationZ = swipe.offset.x / swipe.width * 15
             }
             .draggable2D(drag, onDragStopped = { velocity -> scope.launch { swipe.release(velocity)?.let(onAnswer) } })) {
-        Mark(isLiked = true, Modifier.align(Alignment.TopStart).alpha(swipe.progress.coerceAtLeast(0f)))
-        Mark(isLiked = false, Modifier.align(Alignment.TopEnd).alpha((-swipe.progress).coerceAtLeast(0f)))
+        // People around stay at the sides
+        val isCloser = LocalLook.current == Look.CLOSER
+        Mark(isLiked = true, Modifier.align(if (isCloser) Alignment.Center else Alignment.TopStart).alpha(swipe.progress.coerceAtLeast(0f)))
+        Mark(isLiked = false, Modifier.align(if (isCloser) Alignment.Center else Alignment.TopEnd).alpha((-swipe.progress).coerceAtLeast(0f)))
     }
 }
 
@@ -186,9 +205,13 @@ private fun CardContent(card: Card, onClick: () -> Unit = {}, modifier: Modifier
             marks()
         }
 
-/** Tapping the right half shows the next photo, and the left half the previous one. The only photo opens the profile. */
+/**
+ * Tapping the right half shows the next photo, and the left half the previous one. The only photo opens the profile.
+ *
+ * @param marksAt where the marks of photos are, when the shape of the card would cut them off at the top
+ */
 @Composable
-internal fun CardPhotos(card: Card, onOpenProfile: () -> Unit) {
+internal fun CardPhotos(card: Card, onOpenProfile: () -> Unit, marksAt: Alignment = Alignment.TopCenter, marksWidth: Float = 1f) {
     val photos = remember(card) { card.images.ifEmpty { listOf(card.profileImageUrl) } }
     var position by rememberSaveable(card.userId) { mutableIntStateOf(0) }
     val nextPhoto = stringResource(R.string.cards_next_photo)
@@ -209,7 +232,7 @@ internal fun CardPhotos(card: Card, onOpenProfile: () -> Unit) {
         AsyncImage(model = photos[position.coerceIn(photos.indices)].takeIf { it != "default" }, contentDescription = null,
                 placeholder = placeholder, error = placeholder, fallback = placeholder,
                 contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        if (photos.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        if (photos.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.align(marksAt).fillMaxWidth(marksWidth).padding(horizontal = 16.dp, vertical = 10.dp)) {
             repeat(photos.size) {
                 Box(Modifier.weight(1f).height(4.dp).background(Color.White.copy(alpha = if (it == position) 1f else 0.4f), CircleShape))
             }
@@ -238,6 +261,10 @@ internal fun StillPhoto(address: String, modifier: Modifier, zoom: Float, alignm
 @Composable
 fun NewMatchScreen(match: Card, myPhoto: String, onWrite: () -> Unit, onClose: () -> Unit) =
         Dialog(onDismissRequest = onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            if (LocalLook.current == Look.CLOSER) {
+                DrawBehindSystemBars(HeartColors.MATCH.first())
+                return@Dialog CloserMatch(match, myPhoto, onWrite, onClose)
+            }
             DrawBehindSystemBars()
             NewLookScreen {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
