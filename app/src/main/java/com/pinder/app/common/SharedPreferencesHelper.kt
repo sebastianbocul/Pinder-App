@@ -17,20 +17,23 @@ object SharedPreferencesHelper {
     @JvmStatic
     fun getCurrentProfilePicture(context: Context): String = context.preferences().getString(PROFILE_PICTURE, null) ?: "default"
 
-    fun setAppearance(context: Context, name: String) = context.preferences().edit { putString(APPEARANCE, name) }
+    fun setAppearance(context: Context, name: String) = context.look().edit { putString(APPEARANCE, name) }
 
     /** null when it was never chosen. */
-    fun getAppearance(context: Context): String? = context.preferences().getString(APPEARANCE, null)
+    fun getAppearance(context: Context): String? = context.look().getString(APPEARANCE, null)
 
-    fun setLook(context: Context, name: String) = context.preferences().edit { putString(LOOK, name) }
+    fun setLook(context: Context, name: String) = context.look().edit { putString(LOOK, name) }
 
     /** null when it was never chosen. */
-    fun getLook(context: Context): String? = context.preferences().getString(LOOK, null)
+    fun getLook(context: Context): String? = context.look().getString(LOOK, null)
 
     fun setAskedAboutNotifications(context: Context) = context.preferences().edit { putBoolean(ASKED_ABOUT_NOTIFICATIONS, true) }
 
     /** The question is shown only once. Later notifications can be turned on in the settings. */
     fun wasAskedAboutNotifications(context: Context) = context.preferences().getBoolean(ASKED_ABOUT_NOTIFICATIONS, false)
+
+    // The only file in the backup of the phone, see res/xml/backup_rules.xml. The rest is about this phone or this person
+    private fun Context.look() = getSharedPreferences("SP_LOOK", Context.MODE_PRIVATE)
 
     private fun Context.preferences() = getSharedPreferences("SP_USER", Context.MODE_PRIVATE)
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Since Android 12. Only what is listed here is copied, so who is signed in stays on the phone. The same as in backup_rules.xml -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="SP_LOOK.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="SP_LOOK.xml" />
+    </device-transfer>
+</data-extraction-rules>
