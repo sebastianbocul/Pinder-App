@@ -19,9 +19,11 @@
             android:id="@+id/bottom_navigation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?android:attr/windowBackground"
+            android:background="@color/background"
             android:keepScreenOn="true"
             android:theme="@style/BottomNavigationTheme"
+            app:elevation="0dp"
+            app:labelVisibilityMode="labeled"
             app:menu="@menu/navigation" />
 
         <androidx.viewpager.widget.ViewPager
