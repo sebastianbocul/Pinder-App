@@ -10,8 +10,8 @@ import android.graphics.drawable.Drawable
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
-import com.pinder.app.ChatActivity
 import com.pinder.app.R
+import com.pinder.app.chat.ChatActivity
 import kotlin.random.Random
 
 /** What a notification about a new message shows. */

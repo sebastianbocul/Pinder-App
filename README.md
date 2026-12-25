@@ -55,16 +55,20 @@ flowchart LR
     F --> DB[("Firebase")]
 ```
 
+Every feature has its own package with everything it needs: the screen in Compose, the ViewModel, the interface of its repository, the implementation with Firebase and the Hilt module.
+
 | Package | Contents |
 |---|---|
-| `ui` | Compose screens. Activities are in the root package. |
-| `viewmodels` | Screen state and logic |
-| `repository` | Interfaces the ViewModels use to reach data |
-| `persistance` | Their implementations with Firebase |
-| `di` | Hilt modules |
-| `util` | Matching rules, distance, age and sorting |
+| `login` | Signing in, registration and asking for the location |
+| `main` | The screen with the tabs and ads |
+| `cards` | People to like or dislike, the search and the matching rules |
+| `matches`, `chat`, `map` | People who like each other, their messages and places |
+| `tags`, `profile`, `settings` | What the user sets about themselves, also deleting the account |
+| `userprofile` | Somebody else's profile, unmatching and reporting |
+| `notifications`, `location` | Used by more than one feature |
+| `ui`, `common` | Shared parts of screens, and small helpers |
 
-The matching rules are in [`MatchingRules`](app/src/main/java/com/pinder/app/util/MatchingRules.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/viewmodels/ChatViewModel.kt).
+The matching rules are in [`MatchingRules`](app/src/main/java/com/pinder/app/cards/MatchingRules.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/chat/ChatViewModel.kt).
 
 ## Building
 

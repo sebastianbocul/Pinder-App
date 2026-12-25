@@ -18,7 +18,6 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import com.pinder.app.R
-import com.pinder.app.ui.theme.PinderTheme
 
 /** @param text in HTML */
 enum class Document(@param:StringRes val title: Int, @param:StringRes val text: Int) {
