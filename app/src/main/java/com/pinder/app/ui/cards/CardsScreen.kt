@@ -48,7 +48,6 @@ import com.pinder.app.R
 import com.pinder.app.models.Card
 import com.pinder.app.ui.AnswerButtons
 import com.pinder.app.ui.Avatar
-import com.pinder.app.ui.keepSwipes
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.util.StringDateToAge
@@ -118,7 +117,6 @@ private fun SwipeableCard(card: Card, swipe: SwipeState, onAnswer: (Boolean) -> 
                 translationY = swipe.offset.y
                 rotationZ = swipe.offset.x / swipe.width * 15
             }
-            .keepSwipes()
             .draggable2D(drag, onDragStopped = { velocity -> scope.launch { swipe.release(velocity)?.let(onAnswer) } })) {
         Mark(R.drawable.ic_favorite, MaterialTheme.colorScheme.secondary, Modifier.align(Alignment.TopStart).alpha(swipe.progress.coerceAtLeast(0f)))
         Mark(R.drawable.ic_close_black_24dp, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.align(Alignment.TopEnd).alpha((-swipe.progress).coerceAtLeast(0f)))

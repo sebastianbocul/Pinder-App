@@ -3,7 +3,7 @@ package com.pinder.app.persistance;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.pinder.app.FakeFirebase;
 import com.pinder.app.FakePreferences;
-import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
+import com.pinder.app.util.SharedPreferencesHelper;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

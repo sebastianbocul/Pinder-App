@@ -73,7 +73,7 @@ class UsersProfilesActivity : AppCompatActivity() {
     private fun unmatch(userId: String) {
         userProfileViewModel.unmatch(userId)
         // Also closes the chat or map this screen was opened from
-        startActivity(Intent(this, MainFragmentManager::class.java)
+        startActivity(Intent(this, MainActivity::class.java)
                 .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
     }
 

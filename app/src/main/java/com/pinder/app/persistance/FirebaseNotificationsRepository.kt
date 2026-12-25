@@ -6,7 +6,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.messaging.FirebaseMessaging
 import com.pinder.app.repository.NotificationsRepository
-import com.pinder.app.ui.dialogs.SharedPreferencesHelper
+import com.pinder.app.util.SharedPreferencesHelper
 
 class FirebaseNotificationsRepository(
         private val context: Context,

@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.ui.chat.ChatScreen
-import com.pinder.app.ui.dialogs.SharedPreferencesHelper
+import com.pinder.app.util.SharedPreferencesHelper
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource
 import com.pinder.app.viewmodels.ChatViewModel
@@ -60,7 +60,7 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun openMatches() {
-        startActivity(Intent(this, MainFragmentManager::class.java).putExtra("fromActivity", "chatActivity"))
+        startActivity(Intent(this, MainActivity::class.java).putExtra("fromActivity", "chatActivity"))
         finish()
     }
 }

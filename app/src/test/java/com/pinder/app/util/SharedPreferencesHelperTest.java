@@ -1,4 +1,4 @@
-package com.pinder.app.ui.dialogs;
+package com.pinder.app.util;
 
 import com.pinder.app.FakePreferences;
 

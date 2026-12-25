@@ -6,7 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 
-import com.pinder.app.MainFragmentManager;
+import com.pinder.app.MainActivity;
 import com.pinder.app.RequestLocationPermissionActivity;
 
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class LocationPermissionTest {
 
     @Test
     void withPermission_theMainScreenIsOpened() {
-        assertEquals(Collections.singletonList(MainFragmentManager.class), openedScreens(PackageManager.PERMISSION_GRANTED));
+        assertEquals(Collections.singletonList(MainActivity.class), openedScreens(PackageManager.PERMISSION_GRANTED));
     }
 
     @Test

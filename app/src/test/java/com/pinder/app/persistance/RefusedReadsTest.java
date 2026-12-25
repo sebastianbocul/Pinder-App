@@ -4,7 +4,7 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.pinder.app.FakeFirebase;
 import com.pinder.app.FakePreferences;
 import com.pinder.app.models.UserProfile;
-import com.pinder.app.ui.dialogs.SharedPreferencesHelper;
+import com.pinder.app.util.SharedPreferencesHelper;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

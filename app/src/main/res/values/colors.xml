@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same as in PinderTheme.kt, for screens which are not written in Compose yet -->
+    <!-- The same as in PinderTheme.kt, for windows before Compose draws in them -->
     <color name="primary">#713471</color>
-    <color name="primary_container">#F6E1F4</color>
     <color name="background">#FFFBFD</color>
-    <color name="on_surface_variant">#5B515A</color>
 </resources>
