@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
@@ -99,13 +100,36 @@ class UserProfileScreenTest {
         compose.onNode(hasSetTextAction()).performTextInput("Rude messages")
         compose.onNodeWithText("Send").performClick()
         compose.onNodeWithText("Report Adam?").assertDoesNotExist()
-        assertEquals(listOf("report Rude messages"), events)
+        assertEquals(listOf("report Rude messages", "block"), events)
+    }
+
+    @Test
+    fun reportedPerson_canStayVisible() {
+        show(Relation.NOBODY)
+        compose.onNodeWithText("Report").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("Old photo")
+        compose.onNodeWithText("Also block this person").assertIsOn().performClick()
+        compose.onNodeWithText("Send").performClick()
+        assertEquals(listOf("report Old photo"), events)
+    }
+
+    @Test
+    fun person_isBlockedAfterConfirmation() {
+        show(Relation.CARD)
+        compose.onNodeWithText("Block").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(emptyList<String>(), events)
+        compose.onNodeWithText("Block").performClick()
+        compose.onNodeWithText("Block Adam?").assertIsDisplayed()
+        compose.onNode(hasText("Block") and hasAnyAncestor(isDialog())).performClick()
+        assertEquals(listOf("block"), events)
     }
 
     @Test
     fun myOwnProfile_cannotBeReported() {
         show(Relation.ME)
         compose.onNodeWithText("Report").assertDoesNotExist()
+        compose.onNodeWithText("Block").assertDoesNotExist()
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(listOf("back"), events)
     }
@@ -122,6 +146,7 @@ class UserProfileScreenTest {
                     onBack = { events += "back" },
                     onAnswer = { events += "answer $it" },
                     onUnmatch = { events += "unmatch" },
+                    onBlock = { events += "block" },
                     onReport = { events += "report $it" }))
         }
     }

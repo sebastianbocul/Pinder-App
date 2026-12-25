@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
@@ -56,15 +60,22 @@ class UserProfileActions(
         val onBack: () -> Unit = {},
         val onAnswer: (isLiked: Boolean) -> Unit = {},
         val onUnmatch: () -> Unit = {},
+        val onBlock: () -> Unit = {},
         val onReport: (message: String) -> Unit = {})
 
 /** @param profile null until it is loaded */
 @Composable
 fun UserProfileScreen(profile: UserProfile?, relation: Relation, actions: UserProfileActions) {
     var isReporting by rememberSaveable { mutableStateOf(false) }
+    var isBlocking by rememberSaveable { mutableStateOf(false) }
     var isUnmatching by rememberSaveable { mutableStateOf(false) }
     ScreenWithBack(actions.onBack, title = {},
-            actions = { if (relation != Relation.ME) TextButton(onClick = { isReporting = true }) { Text(stringResource(R.string.user_report)) } },
+            actions = {
+                if (relation != Relation.ME) {
+                    TextButton(onClick = { isBlocking = true }) { Text(stringResource(R.string.user_block)) }
+                    TextButton(onClick = { isReporting = true }) { Text(stringResource(R.string.user_report)) }
+                }
+            },
             bottom = {
                 val modifier = Modifier.navigationBarsPadding().padding(16.dp)
                 when (relation) {
@@ -82,24 +93,41 @@ fun UserProfileScreen(profile: UserProfile?, relation: Relation, actions: UserPr
     }
     val name = profile?.name.orEmpty()
     if (isReporting) {
-        MessageDialog(stringResource(R.string.user_report_title, name), stringResource(R.string.user_report_hint), onClose = { isReporting = false }) {
+        var alsoBlock by rememberSaveable { mutableStateOf(true) }
+        MessageDialog(stringResource(R.string.user_report_title, name), stringResource(R.string.user_report_hint), onClose = { isReporting = false },
+                option = { Option(stringResource(R.string.user_report_and_block), alsoBlock, onChange = { alsoBlock = it }) }) {
             isReporting = false
             actions.onReport(it)
+            if (alsoBlock) actions.onBlock()
         }
     }
+    if (isBlocking) {
+        Question(stringResource(R.string.user_block_title, name), stringResource(R.string.user_block_details), stringResource(R.string.user_block),
+                onClose = { isBlocking = false }, onConfirm = actions.onBlock)
+    }
     if (isUnmatching) {
-        AlertDialog(onDismissRequest = { isUnmatching = false },
-                title = { Text(stringResource(R.string.user_unmatch_title, name)) },
-                text = { Text(stringResource(R.string.user_unmatch_details)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        isUnmatching = false
-                        actions.onUnmatch()
-                    }) { Text(stringResource(R.string.user_unmatch)) }
-                },
-                dismissButton = { TextButton(onClick = { isUnmatching = false }) { Text(stringResource(R.string.cancel)) } })
+        Question(stringResource(R.string.user_unmatch_title, name), stringResource(R.string.user_unmatch_details), stringResource(R.string.user_unmatch),
+                onClose = { isUnmatching = false }, onConfirm = actions.onUnmatch)
     }
 }
+
+@Composable
+private fun Option(text: String, isChosen: Boolean, onChange: (Boolean) -> Unit) =
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().toggleable(isChosen, role = Role.Checkbox, onValueChange = onChange)) {
+            Checkbox(isChosen, onCheckedChange = null, Modifier.padding(12.dp))
+            Text(text)
+        }
+
+@Composable
+private fun Question(title: String, details: String, answer: String, onClose: () -> Unit, onConfirm: () -> Unit) =
+        AlertDialog(onDismissRequest = onClose, title = { Text(title) }, text = { Text(details) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        onClose()
+                        onConfirm()
+                    }) { Text(answer) }
+                },
+                dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } })
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -59,6 +59,7 @@ class MatchesTest : DeviceTest() {
         tap("Report")
         see("Report Adam?")
         write("What happened?", "Only a test")
+        tapInDialog("Also block this person")
         tapInDialog("Send")
         waitUntil("the report is saved") { LocalFirebase.read("Reports/$adam").toString().contains("Only a test") }
 
@@ -69,6 +70,23 @@ class MatchesTest : DeviceTest() {
         for (path in listOf("Users/$myId/connections/matches/$adam", "Users/$adam/connections/matches/$myId", "Chat/${chatWith(adam)}")) {
             waitForData(path, null)
         }
+    }
+
+    @Test
+    fun matchCanBeBlocked() {
+        val adam = addMatch("Adam", messages = arrayOf(false to "Coffee on Saturday?"))
+        openApp()
+        openTab("Matches")
+        tap("Adam")
+        tap("Adam")
+        see("Adam likes long walks")
+        tap("Block")
+        see("Block Adam?")
+        tapInDialog("Block")
+        see("No matches yet.\nWhen you and someone like each other, they will appear here.")
+        waitForData("Users/$myId/connections/blocked/$adam", true)
+        waitForData("Users/$adam/connections/matches/$myId", null)
+        waitForData("Chat/${chatWith(adam)}", null)
     }
 
     @Test

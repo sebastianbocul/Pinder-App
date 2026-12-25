@@ -11,7 +11,7 @@ import com.pinder.app.R
 import com.pinder.app.main.Route
 
 @Composable
-fun UserProfileRoute(route: Route.Profile, onBack: () -> Unit, onAnswer: (isLiked: Boolean) -> Unit, onUnmatched: () -> Unit,
+fun UserProfileRoute(route: Route.Profile, onBack: () -> Unit, onAnswer: (isLiked: Boolean) -> Unit, onUnmatched: () -> Unit, onBlocked: () -> Unit,
                      viewModel: UserProfileViewModel = hiltViewModel<UserProfileViewModel, UserProfileViewModel.Factory> { it.create(route) }) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -26,6 +26,11 @@ fun UserProfileRoute(route: Route.Profile, onBack: () -> Unit, onAnswer: (isLike
             onUnmatch = {
                 viewModel.unmatch()
                 onUnmatched()
+            },
+            onBlock = {
+                viewModel.block()
+                Toast.makeText(context, context.getString(R.string.user_blocked, state.profile?.name.orEmpty()), Toast.LENGTH_SHORT).show()
+                onBlocked()
             },
             onReport = viewModel::report))
 }

@@ -140,6 +140,17 @@ def main():
     check(True, "unmatch", "ann", "PATCH", "", unmatch("ann", "bob", "c1"))
     check(False, "read the chat after unmatching", "bob", "GET", "Chat/c1")
 
+    print("\nBlock")
+    reset()
+    block = {**unmatch("ann", "bob", "c1"), "Users/ann/connections/blocked/bob": True}
+    check(False, "block in another user's name", "eve", "PATCH", "", block)
+    check(True, "block a match", "ann", "PATCH", "", block)
+    check(True, "block somebody unknown", "ann", "PUT", "Users/ann/connections/blocked/eve", True)
+    check(False, "undo being blocked", "bob", "DELETE", "Users/ann/connections/blocked/bob")
+    check(False, "like somebody who blocked me", "bob", "PUT", "Users/ann/connections/yes/bob", True)
+    check(False, "like somebody I blocked", "ann", "PUT", "Users/bob/connections/yes/ann", True)
+    check(False, "read the chat after being blocked", "bob", "GET", "Chat/c1")
+
     print("\nOther data")
     check(True, "search by location", "eve", "GET", "Geofire", query='&orderBy="g"&startAt="a"&endAt="b"')
     check(False, "download all locations", "eve", "GET", "Geofire")
