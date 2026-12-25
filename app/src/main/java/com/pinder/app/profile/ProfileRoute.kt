@@ -9,13 +9,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pinder.app.R
 
 @Composable
-fun ProfileRoute(viewModel: ProfileViewModel) {
+fun ProfileRoute(onBack: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Also when the app goes to the background, which may be the last chance to save
+    LifecycleResumeEffect(viewModel) { onPauseOrDispose { viewModel.saveText() } }
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
         Toast.makeText(context, describe(message), Toast.LENGTH_SHORT).show()
@@ -26,7 +30,7 @@ fun ProfileRoute(viewModel: ProfileViewModel) {
             onAdd = { photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
             onDelete = viewModel::deletePhoto,
             onMakeMain = viewModel::makePhotoMain)
-    ProfileScreen(state.text, state.photos, state.isPhotoSent, photoActions, viewModel::editName, viewModel::editDescription)
+    ProfileScreen(state.text, state.photos, state.isPhotoSent, photoActions, viewModel::editName, viewModel::editDescription, onBack)
 }
 
 @StringRes

@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.location.LocationRepository
+import com.pinder.app.tags.PREFERENCES_TAG
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,7 +21,8 @@ object CardsModules {
             database: DatabaseReference,
             locationRepository: LocationRepository,
             preferences: SharedPreferences): CardsRepository =
-            FirebaseCardsRepository(auth, database, locationRepository, preferences)
+            // Tags are switched off, so only the preferences decide. To bring tags back, remove the last argument
+            FirebaseCardsRepository(auth, database, locationRepository, preferences, onlyTag = PREFERENCES_TAG)
 
     @ActivityRetainedScoped
     @Provides

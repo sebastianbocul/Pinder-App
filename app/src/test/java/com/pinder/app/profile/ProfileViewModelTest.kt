@@ -1,9 +1,12 @@
 package com.pinder.app.profile
 
 import com.pinder.app.MainDispatcherExtension
+import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.anything
 import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
+import com.pinder.app.settings.SettingsRepository
+import java.util.Calendar
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -152,6 +155,21 @@ class ProfileViewModelTest {
         assertNull(viewModel.uiState.value.message)
         // Another phone screen with the same repository
         assertNull(ProfileViewModel(repository).uiState.value.message)
+    }
+
+    @Test
+    fun myOwnTab_showsWhoIAm() {
+        val settings = mock(SettingsRepository::class.java)
+        val birthDate = MutableStateFlow<Resource<String>?>(null)
+        whenever(settings.date).thenReturn(birthDate)
+        val me = MeViewModel(repository, settings).uiState.also { show(it) }
+        assertEquals(MeUiState(), me.value)
+        load("Ania", "Bio")
+        images.value = Resource.success(arrayListOf("a", "b"))
+        birthDate.value = Resource.success("not a date")
+        assertEquals(MeUiState("Ania", null, listOf("a", "b")), me.value)
+        birthDate.value = Resource.success("01/01/${Calendar.getInstance().get(Calendar.YEAR) - 30}")
+        assertEquals(30, me.value.age)
     }
 
     private fun load(name: String, description: String) {

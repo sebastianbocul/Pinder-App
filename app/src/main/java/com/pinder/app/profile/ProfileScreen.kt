@@ -22,7 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,7 +42,7 @@ import com.pinder.app.profile.ProfileViewModel.Companion.MAX_DESCRIPTION_LENGTH
 import com.pinder.app.ui.Dots
 import com.pinder.app.ui.Photo
 import com.pinder.app.ui.PinderTheme
-import com.pinder.app.ui.keepSwipes
+import com.pinder.app.ui.ScreenWithBack
 
 /** What can be done with photos, which are chosen by their position. */
 class PhotoActions(val onAdd: () -> Unit, val onDelete: (Int) -> Unit, val onMakeMain: (Int) -> Unit)
@@ -54,11 +53,11 @@ class PhotoActions(val onAdd: () -> Unit, val onDelete: (Int) -> Unit, val onMak
  */
 @Composable
 fun ProfileScreen(text: ProfileText?, photos: List<String>?, isPhotoSent: Boolean, photoActions: PhotoActions,
-                  onEditName: (String) -> Unit, onEditDescription: (String) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                  onEditName: (String) -> Unit, onEditDescription: (String) -> Unit, onBack: () -> Unit) {
+    ScreenWithBack(stringResource(R.string.me_edit), onBack) {
         if (text == null || photos == null) {
-            Box(contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            return@Surface
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@ScreenWithBack
         }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -90,7 +89,7 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
     }
     val position = pager.currentPage
     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        if (photos.isEmpty()) Photo(null, stringResource(R.string.profile_photo)) else HorizontalPager(pager, Modifier.keepSwipes()) { Photo(photos[it], stringResource(R.string.profile_photo)) }
+        if (photos.isEmpty()) Photo(null, stringResource(R.string.profile_photo)) else HorizontalPager(pager) { Photo(photos[it], stringResource(R.string.profile_photo)) }
         if (photos.isNotEmpty() && position == 0) {
             Text(stringResource(R.string.profile_main_photo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(16.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
@@ -121,5 +120,5 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
 @Preview
 @Composable
 private fun ProfilePreview() = PinderTheme {
-    ProfileScreen(ProfileText("Ania", "Runs slowly, talks quickly"), listOf("", ""), false, PhotoActions({}, {}, {}), {}, {})
+    ProfileScreen(ProfileText("Ania", "Runs slowly, talks quickly"), listOf("", ""), false, PhotoActions({}, {}, {}), {}, {}, {})
 }

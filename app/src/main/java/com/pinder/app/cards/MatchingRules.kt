@@ -3,6 +3,7 @@ package com.pinder.app.cards
 import com.google.android.gms.maps.model.LatLng
 import com.pinder.app.common.StringDateToAge
 import com.pinder.app.location.CalculateDistance
+import com.pinder.app.tags.PREFERENCES_TAG
 import com.pinder.app.tags.TagsObject
 
 /**
@@ -27,7 +28,7 @@ class MatchingRules(private val myTags: List<TagsObject>, private val mySex: Str
                 images = person.images,
                 gender = person.sex.orEmpty(),
                 dateOfBirth = person.dateOfBirth,
-                tags = mutualTags.joinToString("") { "#$it " },
+                tags = (mutualTags - PREFERENCES_TAG).joinToString("") { "#$it " },
                 mutualTagsMap = mutualTags.associateWith { true },
                 distance = distance,
                 location = person.locality,

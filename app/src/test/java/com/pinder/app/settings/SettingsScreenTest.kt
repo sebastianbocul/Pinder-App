@@ -196,7 +196,7 @@ class SettingsScreenTest {
                     onDeleteAccount = { events += "delete" },
                     onCloseDeletionError = { accountDeletion = null },
                     onRestartMatches = { events += "restart" },
-                    onMoveLocations = { events += "move" }))
+                    onMoveLocations = { events += "move" }), onBack = { events += "back" })
         }
     }
 }

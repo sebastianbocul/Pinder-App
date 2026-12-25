@@ -38,6 +38,7 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
     private val saved get() = toText(profileRepository.name.value, profileRepository.description.value)
 
     init {
+        profileRepository.loadImages()
         viewModelScope.launch {
             combine(profileRepository.name, profileRepository.description, ::toText).collect { text ->
                 if (!isEdited) _uiState.update { it.copy(text = text) }
@@ -89,8 +90,6 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
         isEdited = false
         _uiState.update { it.copy(text = correct) }
     }
-
-    fun loadPhotos() = profileRepository.loadImages()
 
     fun addPhoto(picture: Uri) = profileRepository.addImage(picture)
 

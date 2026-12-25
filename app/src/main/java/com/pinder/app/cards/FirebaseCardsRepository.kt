@@ -23,11 +23,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+/** @param onlyTag the only tag which people have to share, or null when any of them is enough */
 class FirebaseCardsRepository(
         private val auth: FirebaseAuth,
         private val database: DatabaseReference,
         private val locationRepository: LocationRepository,
-        private val preferences: SharedPreferences) : CardsRepository {
+        private val preferences: SharedPreferences,
+        private val onlyTag: String? = null) : CardsRepository {
     private val _foundCards = MutableStateFlow<Resource<List<Card>>?>(null)
     private val _nearestFirst = MutableStateFlow(false)
     private var myLocation: LatLng? = null
@@ -41,14 +43,15 @@ class FirebaseCardsRepository(
     override val foundCards: StateFlow<Resource<List<Card>>?> get() = _foundCards
     override val nearestFirst: StateFlow<Boolean> get() = _nearestFirst
 
-    override suspend fun search(): Unit = coroutineScope {
+    override suspend fun search(again: Boolean): Unit = coroutineScope {
         val location = myLocation ?: locationRepository.findMe() ?: return@coroutineScope
         myLocation = location
         val nearestFirst = async { readNearestFirst() }
         val tags = users.child(currentUserId).child("tags").read()?.children?.mapNotNull { it.toTag() }
                 ?.map { it.copy(tagName = it.tagName.lowercase()) }
+                ?.filter { onlyTag == null || it.tagName == onlyTag }
         _nearestFirst.value = nearestFirst.await()
-        if (tags == null || tags.isNotEmpty() && tags == searchedTags) return@coroutineScope
+        if (tags == null || !again && tags.isNotEmpty() && tags == searchedTags) return@coroutineScope
         running?.cancel()
         searchedTags = tags
         if (tags.isEmpty()) _foundCards.value = Resource.emptydata(emptyList())

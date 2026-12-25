@@ -10,7 +10,8 @@ import com.pinder.app.main.Route
 fun MatchesRoute(onOpen: (Route) -> Unit, viewModel: MatchesViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     MatchesScreen(state,
-            onChooseTag = viewModel::chooseTag,
-            onOpenChat = { onOpen(Route.Chat(it.userId, it.name, it.profileImageUrl)) },
-            onOpenMap = { onOpen(Route.Map) })
+            // Tags and the map are switched off
+            // onChooseTag = viewModel::chooseTag,
+            // onOpenMap = { onOpen(Route.Map) },
+            onOpenChat = { onOpen(Route.Chat(it.userId, it.name, it.profileImageUrl)) })
 }

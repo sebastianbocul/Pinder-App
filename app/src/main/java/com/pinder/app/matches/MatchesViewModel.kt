@@ -3,6 +3,7 @@ package com.pinder.app.matches
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pinder.app.common.whileShown
+import com.pinder.app.tags.PREFERENCES_TAG
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,7 @@ class MatchesViewModel @Inject constructor(matchesRepository: MatchesRepository)
     }
 
     private fun createState(all: List<MatchesObject>, chosenTag: String?): MatchesUiState {
-        val tags = all.flatMap { it.mutualTags }.distinct().sorted()
+        val tags = (all.flatMap { it.mutualTags }.distinct() - PREFERENCES_TAG).sorted()
         // The last match with the chosen tag could have disappeared
         val tag = chosenTag.takeIf { it in tags }
         val shown = if (tag == null) all else all.filter { tag in it.mutualTags }

@@ -51,9 +51,11 @@ class MatchesScreenTest {
 
         compose.onNodeWithText("Hello").assertIsDisplayed()
         compose.onNodeWithText("You: Hi").assertIsDisplayed()
-        compose.onNodeWithText("New match. Say hi!").assertIsDisplayed()
         assertTrue(top("Ewa") < top("Adam"))
-        assertTrue(top("Adam") < top("Ola"))
+        // Nobody has written to Ola yet
+        assertTrue(top("New, say hi!") < top("Ola"))
+        assertTrue(top("Ola") < top("Messages"))
+        assertTrue(top("Messages") < top("Ewa"))
     }
 
     @Test
@@ -96,6 +98,22 @@ class MatchesScreenTest {
         show(MatchesUiState(emptyList(), null, emptyList()))
         compose.onNodeWithContentDescription("Map of matches").performClick()
         assertEquals(listOf("map"), events)
+    }
+
+    @Test
+    fun newMatch_opensTheChat() {
+        show(MatchesUiState(emptyList(), null, listOf(match("Ola", null))))
+        compose.onNodeWithText("Messages").assertDoesNotExist()
+        compose.onNodeWithText("Ola").performClick()
+        assertEquals(listOf("chat Ola"), events)
+    }
+
+    @Test
+    fun tagsAndMap_canBeSwitchedOff() {
+        compose.setContent { PinderTheme { MatchesScreen(MatchesUiState(listOf("bike"), null, listOf(match("Ewa", "Hello"))), {}) } }
+        compose.onNodeWithText("Hello").assertIsDisplayed()
+        compose.onNodeWithText("#bike").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Map of matches").assertDoesNotExist()
     }
 
     private fun show(first: MatchesUiState?) {

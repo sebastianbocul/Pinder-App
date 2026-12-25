@@ -5,13 +5,18 @@ import com.pinder.app.MainDispatcherExtension.Companion.show
 import com.pinder.app.common.Event
 import com.pinder.app.common.Resource
 import com.pinder.app.notifications.NotificationsRepository
+import com.pinder.app.tags.Preferences
+import com.pinder.app.tags.TagsObject
+import com.pinder.app.tags.TagsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when` as whenever
 
 @ExtendWith(MainDispatcherExtension::class)
@@ -21,6 +26,9 @@ class CardsViewModelTest {
     private val nearestFirst = MutableStateFlow(true)
     private val cards = mock(CardsRepository::class.java)
     private val likes = mock(LikesRepository::class.java)
+    private val tags = mock(TagsRepository::class.java)
+    private val myTags = MutableStateFlow<Resource<List<TagsObject>>?>(null)
+    private val notifications = mock(NotificationsRepository::class.java)
     private val near = card("near", 1.0, false)
     private val far = card("far", 50.0, false)
     private val fan = card("fan", 90.0, true)
@@ -31,7 +39,8 @@ class CardsViewModelTest {
         whenever(cards.foundCards).thenReturn(found)
         whenever(likes.newMatch).thenReturn(matches)
         whenever(cards.nearestFirst).thenReturn(nearestFirst)
-        viewModel = CardsViewModel(cards, likes, mock(NotificationsRepository::class.java))
+        whenever(tags.allTags).thenReturn(myTags)
+        viewModel = CardsViewModel(cards, likes, tags, notifications)
         show(viewModel.uiState)
     }
 
@@ -102,6 +111,33 @@ class CardsViewModelTest {
         viewModel.closeNewMatch()
         matches.value = event
         assertNull(viewModel.uiState.value.newMatch)
+    }
+
+    @Test
+    fun preferences_areReadFromTheirTag_andSavedInIt() {
+        assertNull(viewModel.uiState.value.preferences)
+        myTags.value = Resource.success(listOf(TagsObject("bike", "Any", "18", "99", "5"), TagsObject("default", "Female", "25", "35", "50")))
+        assertEquals(Preferences("Female", 25, 35, 50), viewModel.uiState.value.preferences)
+        viewModel.savePreferences(Preferences("Male", 30, 40, null))
+        verify(tags).addTag(TagsObject("default", "Male", "30", "40", "100000"))
+        runBlocking { verify(cards).search(false) }
+    }
+
+    @Test
+    fun withoutSavedPreferences_everybodyIsWelcome() {
+        myTags.value = Resource.success(emptyList())
+        assertEquals(Preferences("Any", 18, 99, null), viewModel.uiState.value.preferences)
+    }
+
+    @Test
+    fun answersAndSearches_arePassedOn() {
+        verify(notifications).register()
+        viewModel.like(near)
+        verify(likes).like(near)
+        viewModel.dislike(far)
+        verify(likes).dislike(far)
+        viewModel.findPeople(again = true)
+        runBlocking { verify(cards).search(true) }
     }
 
     private fun finish(vararg cards: Card) {

@@ -5,15 +5,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.topCenter
 import com.pinder.app.common.Resource.Status
+import com.pinder.app.tags.Preferences
 import com.pinder.app.ui.PinderTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -124,12 +131,40 @@ class CardsScreenTest {
     }
 
     @Test
-    fun afterTheLastCard_tagsCanBeChanged() {
+    fun afterTheLastCard_theSearchCanBeRepeatedOrChanged() {
         show(card("Adam"))
         compose.onNodeWithContentDescription("Like").performClick()
-        compose.onNodeWithText("There is nobody new nearby", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Change tags").performClick()
-        assertEquals(listOf("like Adam", "tags"), events)
+        compose.onNodeWithText("You have seen everybody nearby", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Look again").performClick()
+        compose.onNodeWithText("Change preferences").performClick()
+        assertEquals(listOf("like Adam", "again", "preferences"), events)
+    }
+
+    @Test
+    fun photosOfACard_changeAfterTappingItsSides_andTheTextOpensTheProfile() {
+        show(card("Adam").copy(images = listOf("a", "b", "c")))
+        val photos = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+        photos.performTouchInput { click(percentOffset(0.9f, 0.3f)) }
+        photos.performTouchInput { click(percentOffset(0.1f, 0.3f)) }
+        assertEquals(emptyList<String>(), events)
+        compose.onNodeWithText("Adam, ", substring = true).performClick()
+        assertEquals(listOf("profile Adam"), events)
+    }
+
+    @Test
+    fun onlyPhoto_opensTheProfile() {
+        show(card("Adam"))
+        compose.onNodeWithText("Adam, ", substring = true).performTouchInput { click(topCenter - Offset(0f, 20f)) }
+        assertEquals(listOf("profile Adam"), events)
+    }
+
+    @Test
+    fun preferences_canBeOpenedOnceTheyAreLoaded() {
+        show(card("Adam"))
+        compose.onNodeWithContentDescription("Whom are you looking for?").assertIsNotEnabled()
+        state = state.copy(preferences = Preferences())
+        compose.onNodeWithContentDescription("Whom are you looking for?").performClick()
+        assertEquals(listOf("preferences"), events)
     }
 
     @Test
@@ -141,7 +176,7 @@ class CardsScreenTest {
     @Test
     fun newMatch_canBeWrittenToOrClosed() {
         compose.setContent {
-            PinderTheme { NewMatchDialog(card("Adam"), onWrite = { events += "write" }, onClose = { events += "close" }) }
+            PinderTheme { NewMatchScreen(card("Adam"), onWrite = { events += "write" }, onClose = { events += "close" }) }
         }
         compose.onNodeWithText("You and Adam like each other.").assertIsDisplayed()
         compose.onNodeWithText("Write a message").performClick()
@@ -168,7 +203,8 @@ class CardsScreenTest {
                             state = state.copy(cards = state.cards - card)
                         },
                         onOpenProfile = { events += "profile ${it.name}" },
-                        onOpenTags = { events += "tags" })
+                        onOpenPreferences = { events += "preferences" },
+                        onSearchAgain = { events += "again" })
             }
         }
     }

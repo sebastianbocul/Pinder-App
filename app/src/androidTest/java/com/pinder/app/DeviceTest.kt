@@ -23,6 +23,8 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import com.pinder.app.location.LocationPermission
 import com.pinder.app.main.MainActivity
+import com.pinder.app.tags.PREFERENCES_TAG
+import java.util.Calendar
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import org.junit.After
@@ -32,7 +34,7 @@ import org.junit.runner.RunWith
 
 /**
  * The whole app with the local Firebase, tapped the way a user does it. Every test has its own user
- * and people, who can only be found by [TAG].
+ * and people, who can only be found by their unusual age.
  */
 @RunWith(AndroidJUnit4::class)
 abstract class DeviceTest {
@@ -57,7 +59,7 @@ abstract class DeviceTest {
             instrumentation.uiAutomation.grantRuntimePermission(instrumentation.targetContext.packageName, LocationPermission.PERMISSION)
         }
         LocalFirebase.createAccount(myId, myEmail, password)
-        LocalFirebase.update(user(myId, "Ola", "Female", "Always late for the bus", mapOf(TAG to "Any")))
+        LocalFirebase.update(user(myId, "Ola", "Female", "Always late for the bus", emptyMap()))
     }
 
     /** Screens are closed first, because they still use the account. */
@@ -74,15 +76,15 @@ abstract class DeviceTest {
     // ---------- People
 
     /** @return the id */
-    protected fun addPerson(name: String, likesMe: Boolean = false, tags: List<String> = listOf(TAG)): String {
+    protected fun addPerson(name: String, likesMe: Boolean = false, sex: String = "Male", tags: List<String> = emptyList()): String {
         val id = "${LocalFirebase.PREFIX}${name.lowercase()}-$run"
-        LocalFirebase.update(user(id, name, "Male", "$name likes long walks", tags.associateWith { "Any" }))
+        LocalFirebase.update(user(id, name, sex, "$name likes long walks", tags.associateWith { "Any" }))
         if (likesMe) LocalFirebase.update(mapOf("Users/$myId/connections/yes/$id" to true))
         return id
     }
 
     /** @param messages true when I wrote it */
-    protected fun addMatch(name: String, tags: List<String> = listOf(TAG), vararg messages: Pair<Boolean, String>): String {
+    protected fun addMatch(name: String, tags: List<String> = emptyList(), vararg messages: Pair<Boolean, String>): String {
         val id = addPerson(name, tags = tags)
         val chat = chatWith(id)
         val match = mapOf("ChatId" to chat, "mutualTags" to tags.associateWith { true })
@@ -101,11 +103,11 @@ abstract class DeviceTest {
 
     private fun user(id: String, name: String, sex: String, description: String, tags: Map<String, String>): Map<String, Any?> = mapOf(
             "Users/$id" to mapOf(
-                    "name" to name, "sex" to sex, "dateOfBirth" to "14/05/1995", "description" to description,
+                    "name" to name, "sex" to sex, "dateOfBirth" to BIRTH_DATE, "description" to description,
                     "profileImageUrl" to "default", "showMyLocation" to true, "sortByDistance" to false,
                     "location" to mapOf("latitude" to 52.23, "longitude" to 21.01, "locality" to "Test City", "countryName" to "Test Country"),
-                    "tags" to tags.mapValues { (_, gender) -> mapOf("gender" to gender, "minAge" to "18", "maxAge" to "99", "maxDistance" to "100000") }),
-            "Geofire/$id" to mapOf("g" to "u3qcnhheum", "l" to listOf(52.23, 21.01))) + tags.keys.map { "Tags/$it/$id" to true }
+                    "tags" to (tags + (PREFERENCES_TAG to "Any")).mapValues { (_, gender) -> mapOf("gender" to gender, "minAge" to "$AGE", "maxAge" to "$AGE", "maxDistance" to "100000") }),
+            "Geofire/$id" to mapOf("g" to "u3qcnhheum", "l" to listOf(52.23, 21.01))) + (tags.keys + PREFERENCES_TAG).map { "Tags/$it/$id" to true }
 
     // ---------- The app
 
@@ -113,7 +115,7 @@ abstract class DeviceTest {
     protected fun openApp(): ActivityScenario<MainActivity> {
         Tasks.await(auth.signInWithEmailAndPassword(myEmail, password), WAIT, TimeUnit.MILLISECONDS)
         val app = ActivityScenario.launch(MainActivity::class.java)
-        see("Home")
+        see(hasText("Discover") and isSelectable())
         return app
     }
 
@@ -180,7 +182,9 @@ abstract class DeviceTest {
     }
 
     protected companion object {
-        const val TAG = "uitest"
+        /** Nobody else in the local Firebase is so old. */
+        const val AGE = 97
+        val BIRTH_DATE = "01/01/${Calendar.getInstance().get(Calendar.YEAR) - AGE}"
         const val WAIT = 15_000L
     }
 }

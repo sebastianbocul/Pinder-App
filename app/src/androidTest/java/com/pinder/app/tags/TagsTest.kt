@@ -6,18 +6,20 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextReplacement
 import com.pinder.app.DeviceTest
+import org.junit.Ignore
 import org.junit.Test
 
+@Ignore("Tags are switched off")
 class TagsTest : DeviceTest() {
     @Test
     fun tag_isAdded_changedAndRemoved() {
         openApp()
         openTab("Tags")
-        see(tag(TAG, "Any"))
+        see(tag("uitest", "Any"))
         tapIcon("Add tag")
         tapInDialog("Save")
         see("Write a name")
-        write("Name", TAG)
+        write("Name", "uitest")
         see("You already have this tag")
         val name = "uitest-new"
         see(hasText("Name") and hasSetTextAction()).performTextReplacement("#UItest-New ")
@@ -37,7 +39,7 @@ class TagsTest : DeviceTest() {
         doNotSee("#$name")
         waitForData("Users/$myId/tags/$name", null)
         waitForData("Tags/$name/$myId", null)
-        see(tag(TAG, "Any"))
+        see(tag("uitest", "Any"))
     }
 
     @Test

@@ -27,11 +27,21 @@ The people in the screenshots are drawings, and the data is made up.
 ## Features
 
 - Sign in with email, phone number, Google or Facebook
-- Tags with separate gender, age and distance preferences
-- Cards with people nearby who share a tag, where both sides' preferences have to match
-- Matches, filtered by tag, and real-time chat
-- Popular tags, a map of matches, and a profile with photos
+- Cards with people nearby: swipe or tap to answer, tap a photo to see the next one
+- Preferences: gender, age and distance, and both sides have to fit
+- New matches, conversations and real-time chat
+- A profile with photos and a description
 - Light or dark appearance, chosen in the app or the same as the phone
+
+### Switched off
+
+To keep the app simple, these parts are commented out. Their code and tests are still here:
+
+| What | Where to uncomment it |
+|---|---|
+| Tags, popular tags and filtering matches by a tag | `Tab` in `MainScreen.kt`, `MainRoute.kt`, `MatchesRoute.kt`, and the last argument in `CardsModules.kt` |
+| Map of matches | `MatchesRoute.kt`, and its switch in `SettingsRoute.kt` |
+| Ads | `MainRoute.kt`, `MainScreen.kt` and `CardsRoute.kt` |
 
 ## Tech stack
 
@@ -111,7 +121,7 @@ Start the app in the Android Emulator. After registering, run `./config/local-fi
 
 ### Tests on a device
 
-These tests tap through the whole app: signing in, cards, matches, chat, tags, profile and settings. Start the local Firebase and the Android Emulator, then run:
+These tests tap through the whole app: signing in, cards, matches, chat, profile and settings. Start the local Firebase and the Android Emulator, then run:
 
 ```bash
 ./gradlew connectedDebugAndroidTest

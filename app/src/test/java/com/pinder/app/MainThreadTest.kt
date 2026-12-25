@@ -61,7 +61,7 @@ class MainThreadTest {
         val viewModel = profile()
         compose.setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
-            PinderTheme { ProfileScreen(state.text, emptyList(), false, PhotoActions({}, {}, {}), viewModel::editName, viewModel::editDescription) }
+            PinderTheme { ProfileScreen(state.text, emptyList(), false, PhotoActions({}, {}, {}), viewModel::editName, viewModel::editDescription, {}) }
         }
         compose.onNodeWithText("Bio").performTextInput("1")
         compose.onNodeWithText("1Bio").performTextInput("2")
