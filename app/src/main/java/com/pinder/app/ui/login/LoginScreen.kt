@@ -48,6 +48,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
+import com.pinder.app.ui.Document
+import com.pinder.app.ui.DocumentDialog
 import com.pinder.app.ui.RainbowText
 import com.pinder.app.ui.theme.PinderTheme
 
@@ -59,9 +61,7 @@ class LoginActions(
         val onFacebook: () -> Unit = {},
         val onGoogle: () -> Unit = {},
         val onSendCode: (phoneNumber: String) -> Unit = {},
-        val onCode: (code: String) -> Unit = {},
-        val onTerms: () -> Unit = {},
-        val onPrivacy: () -> Unit = {})
+        val onCode: (code: String) -> Unit = {})
 
 /**
  * @param inProgress the chosen way of signing in, or null when nothing happens
@@ -71,6 +71,7 @@ class LoginActions(
 @Composable
 fun LoginScreen(inProgress: SignInMethod?, isCodeSent: Boolean, openForm: SignInMethod?, actions: LoginActions) {
     var opened by rememberSaveable { mutableStateOf(openForm) }
+    var document by rememberSaveable { mutableStateOf<Document?>(null) }
     fun open(form: SignInMethod) {
         opened = if (opened == form) null else form
     }
@@ -88,11 +89,12 @@ fun LoginScreen(inProgress: SignInMethod?, isCodeSent: Boolean, openForm: SignIn
             Text(stringResource(R.string.login_accept), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp))
             Row {
-                TextButton(onClick = actions.onTerms) { Text(stringResource(R.string.settings_terms)) }
-                TextButton(onClick = actions.onPrivacy) { Text(stringResource(R.string.settings_privacy)) }
+                TextButton(onClick = { document = Document.TERMS }) { Text(stringResource(R.string.settings_terms)) }
+                TextButton(onClick = { document = Document.PRIVACY }) { Text(stringResource(R.string.settings_privacy)) }
             }
         }
     }
+    document?.let { DocumentDialog(it, onClose = { document = null }) }
 }
 
 @Composable

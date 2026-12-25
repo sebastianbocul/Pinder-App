@@ -33,6 +33,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 import com.pinder.app.ui.BirthDateDialog
+import com.pinder.app.ui.Document
+import com.pinder.app.ui.DocumentDialog
+import com.pinder.app.ui.MessageDialog
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource
 import com.pinder.app.util.Resource.Status
@@ -42,10 +45,7 @@ class SettingsActions(
         val onBirthDate: (String) -> Unit = {},
         val onShowMyLocation: (Boolean) -> Unit = {},
         val onSortByDistance: (Boolean) -> Unit = {},
-        val onReport: () -> Unit = {},
-        val onPrivacy: () -> Unit = {},
-        val onTerms: () -> Unit = {},
-        val onLicences: () -> Unit = {},
+        val onReport: (message: String) -> Unit = {},
         val onSignOut: () -> Unit = {},
         val onDeleteAccount: () -> Unit = {},
         val onCloseDeletionError: () -> Unit = {},
@@ -60,6 +60,8 @@ class SettingsActions(
 fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, version: String, isDebug: Boolean, actions: SettingsActions) {
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
+    var isReporting by rememberSaveable { mutableStateOf(false) }
+    var document by rememberSaveable { mutableStateOf<Document?>(null) }
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
             if (state != null) Section(stringResource(R.string.settings_you)) {
@@ -70,10 +72,10 @@ fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, v
                         state.sortByDistance, actions.onSortByDistance)
             }
             Section(stringResource(R.string.settings_app)) {
-                Item(stringResource(R.string.settings_report), onClick = actions.onReport)
-                Item(stringResource(R.string.settings_privacy), onClick = actions.onPrivacy)
-                Item(stringResource(R.string.settings_terms), onClick = actions.onTerms)
-                Item(stringResource(R.string.settings_licences), onClick = actions.onLicences)
+                Item(stringResource(R.string.settings_report)) { isReporting = true }
+                Item(stringResource(R.string.settings_privacy)) { document = Document.PRIVACY }
+                Item(stringResource(R.string.settings_terms)) { document = Document.TERMS }
+                Item(stringResource(R.string.settings_licences)) { document = Document.LICENCES }
             }
             Section(stringResource(R.string.settings_account)) {
                 Item(stringResource(R.string.settings_sign_out), onClick = actions.onSignOut)
@@ -94,6 +96,13 @@ fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, v
             if (it != state.birthDate) actions.onBirthDate(it)
         }
     }
+    if (isReporting) {
+        MessageDialog(stringResource(R.string.settings_report), stringResource(R.string.settings_report_hint), onClose = { isReporting = false }) {
+            isReporting = false
+            actions.onReport(it)
+        }
+    }
+    document?.let { DocumentDialog(it, onClose = { document = null }) }
     if (isDeleting) {
         AlertDialog(onDismissRequest = { isDeleting = false },
                 title = { Text(stringResource(R.string.settings_delete_question)) },
