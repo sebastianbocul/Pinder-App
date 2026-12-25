@@ -42,7 +42,7 @@ class MainViewModel(private val mainRepository: MainRepository) : ViewModel() {
 
     private fun createState(found: Resource<ArrayList<Card>>, answered: Set<String>): CardsState {
         val cards = found.data.orEmpty().filter { it.userId !in answered }
-        val sorted = if (mainRepository.sortByDistanceString == "true") {
+        val sorted = if (mainRepository.sortByDistance == "true") {
             SortingFunctions.sortCollectionByLikesMeThenDistance(cards)
         } else {
             SortingFunctions.sortCollectionByLikesMe(cards)

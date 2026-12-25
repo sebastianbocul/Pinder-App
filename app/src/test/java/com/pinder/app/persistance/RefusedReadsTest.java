@@ -1,5 +1,6 @@
 package com.pinder.app.persistance;
 
+import com.google.firebase.storage.FirebaseStorage;
 import com.pinder.app.FakeFirebase;
 import com.pinder.app.FakePreferences;
 import com.pinder.app.models.UserProfile;
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
 
 /**
  * When Firebase refuses to read something, the app keeps working and saved data is not changed.
@@ -47,14 +49,14 @@ class RefusedReadsTest {
     @Test
     void settings_stayEmpty_andAreNotReplacedWithDefaults() {
         firebase.denyReading("Users/me");
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, mock(FirebaseStorage.class));
 
         assertNull(settings.getDate().getValue());
     }
 
     @Test
     void restartingMatches_changesNothing() {
-        SettingsFirebase settings = new SettingsFirebase();
+        FirebaseSettingsRepository settings = new FirebaseSettingsRepository(firebase.auth, firebase.database, mock(FirebaseStorage.class));
         saved = firebase.get("");
         firebase.denyReading("Geofire");
         settings.restartMatches();
@@ -65,7 +67,7 @@ class RefusedReadsTest {
     @Test
     void profile_staysEmpty_andImagesAreNotLost() {
         firebase.denyReading("Users/me");
-        ProfileFirebase profile = new ProfileFirebase(phone.context);
+        FirebaseProfileRepository profile = new FirebaseProfileRepository(phone.context, firebase.auth, firebase.database, mock(FirebaseStorage.class));
         profile.loadImages();
         profile.setDefault();
 
@@ -79,14 +81,14 @@ class RefusedReadsTest {
         firebase.denyReading("Users/me/tags");
         firebase.denyReading("Tags");
 
-        assertNull(new TagsFirebase().getAllTags().getValue());
-        assertNull(new PopularTagsFirebase().getAllPopularTags().getValue());
+        assertNull(new FirebaseTagsRepository(firebase.auth, firebase.database).getAllTags().getValue());
+        assertNull(new FirebasePopularTagsRepository(firebase.database).getAllPopularTags().getValue());
     }
 
     @Test
     void matches_stayEmpty() {
         firebase.denyReading("Users/me");
-        MatchesFirebase matches = new MatchesFirebase(phone.context);
+        FirebaseMatchesRepository matches = new FirebaseMatchesRepository(phone.context, firebase.auth, firebase.database);
 
         assertNull(matches.getMatches().getValue());
         assertEquals("default", SharedPreferencesHelper.getCurrentProfilePicture(phone.context));
@@ -95,7 +97,7 @@ class RefusedReadsTest {
     @Test
     void matchWhoCannotBeRead_isNotShown() {
         firebase.denyReading("Users/adam");
-        MatchesFirebase matches = new MatchesFirebase(phone.context);
+        FirebaseMatchesRepository matches = new FirebaseMatchesRepository(phone.context, firebase.auth, firebase.database);
 
         assertEquals(Collections.emptyList(), matches.getMatches().getValue());
     }
@@ -104,7 +106,7 @@ class RefusedReadsTest {
     void matchWithoutAName_isShownWithoutIt() {
         firebase.set("Users/adam", Collections.singletonMap("sex", "Male"));
         saved = firebase.get("");
-        MatchesFirebase matches = new MatchesFirebase(phone.context);
+        FirebaseMatchesRepository matches = new FirebaseMatchesRepository(phone.context, firebase.auth, firebase.database);
 
         assertEquals("", matches.getMatches().getValue().get(0).getName());
         assertEquals("", matches.getMatches().getValue().get(0).getProfileImageUrl());
@@ -115,7 +117,7 @@ class RefusedReadsTest {
         firebase.denyReading("Users/adam/images");
         firebase.denyReading("Users/me/connections/matches/adam/mutualTags");
         firebase.denyReading("Users/adam/location");
-        UserProfileFirebase profiles = new UserProfileFirebase(firebase.reference(""), "me");
+        FirebaseUserProfileRepository profiles = new FirebaseUserProfileRepository(firebase.database, "me");
         StateFlow<UserProfile> profile = profiles.getProfile("adam");
 
         assertEquals("Adam", profile.getValue().getName());
@@ -127,7 +129,7 @@ class RefusedReadsTest {
     @Test
     void matchThatCannotBeRead_countsAsNone() {
         firebase.denyReading("Users/me/connections");
-        UserProfileFirebase profiles = new UserProfileFirebase(firebase.reference(""), "me");
+        FirebaseUserProfileRepository profiles = new FirebaseUserProfileRepository(firebase.database, "me");
         assertEquals(false, profiles.isMatch("adam").getValue());
     }
 }

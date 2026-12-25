@@ -12,10 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class SettingsFirebaseTest {
+class FirebaseSettingsRepositoryTest {
     @Test
     void deletingAccount_removesEverythingAboutTheUser() {
-        Map<String, Object> updates = SettingsFirebase.accountDeletionUpdates("me",
+        Map<String, Object> updates = FirebaseSettingsRepository.accountDeletionUpdates("me",
                 Arrays.asList("default", "bike"), Collections.singletonMap("adam", "chat1"));
 
         assertEquals(new HashSet<>(Arrays.asList(
@@ -29,14 +29,14 @@ class SettingsFirebaseTest {
         Map<String, String> chatIds = new HashMap<>();
         chatIds.put("adam", null);
 
-        assertTrue(SettingsFirebase.accountDeletionUpdates("me", Collections.emptyList(), chatIds).keySet().stream()
+        assertTrue(FirebaseSettingsRepository.accountDeletionUpdates("me", Collections.emptyList(), chatIds).keySet().stream()
                 .noneMatch(path -> path.startsWith("Chat")));
     }
 
     @Test
     void signIn_isRecentForFourMinutes() {
-        assertTrue(SettingsFirebase.isSignInRecent(1000, 1000));
-        assertTrue(SettingsFirebase.isSignInRecent(1000, 1239));
-        assertFalse(SettingsFirebase.isSignInRecent(1000, 1240));
+        assertTrue(FirebaseSettingsRepository.isSignInRecent(1000, 1000));
+        assertTrue(FirebaseSettingsRepository.isSignInRecent(1000, 1239));
+        assertFalse(FirebaseSettingsRepository.isSignInRecent(1000, 1240));
     }
 }

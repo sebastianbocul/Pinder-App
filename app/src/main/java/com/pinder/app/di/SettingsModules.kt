@@ -1,6 +1,9 @@
 package com.pinder.app.di
 
-import com.pinder.app.persistance.SettingsFirebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.storage.FirebaseStorage
+import com.pinder.app.persistance.FirebaseSettingsRepository
 import com.pinder.app.repository.SettingsRepository
 import com.pinder.app.viewmodels.SettingsViewModel
 import dagger.Module
@@ -14,11 +17,8 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object SettingsModules {
     @ActivityRetainedScoped
     @Provides
-    fun settingsFirebase() = SettingsFirebase()
-
-    @ActivityRetainedScoped
-    @Provides
-    fun settingsRepository(settingsFirebase: SettingsFirebase) = SettingsRepository(settingsFirebase)
+    fun settingsRepository(auth: FirebaseAuth, database: DatabaseReference, storage: FirebaseStorage): SettingsRepository =
+            FirebaseSettingsRepository(auth, database, storage)
 
     @ActivityRetainedScoped
     @Provides

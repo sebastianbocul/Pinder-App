@@ -1,7 +1,9 @@
 package com.pinder.app.di
 
 import android.content.Context
-import com.pinder.app.persistance.MatchesFirebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseMatchesRepository
 import com.pinder.app.repository.MatchesRepository
 import com.pinder.app.viewmodels.MatchesViewModel
 import dagger.Module
@@ -16,11 +18,11 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object MatchesModules {
     @ActivityRetainedScoped
     @Provides
-    fun matchesFirebase(@ApplicationContext context: Context) = MatchesFirebase(context)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun matchesRepository(matchesFirebase: MatchesFirebase) = MatchesRepository(matchesFirebase)
+    fun matchesRepository(
+            @ApplicationContext context: Context,
+            auth: FirebaseAuth,
+            database: DatabaseReference): MatchesRepository =
+            FirebaseMatchesRepository(context, auth, database)
 
     @ActivityRetainedScoped
     @Provides

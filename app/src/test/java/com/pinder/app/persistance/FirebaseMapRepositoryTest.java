@@ -22,13 +22,13 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class MapFirebaseTest {
+class FirebaseMapRepositoryTest {
     private final Map<String, ValueEventListener> listeners = new HashMap<>();
-    private MapFirebase mapFirebase;
+    private FirebaseMapRepository mapFirebase;
 
     @BeforeEach
     void setup() {
-        mapFirebase = new MapFirebase(reference("Users"), "me");
+        mapFirebase = new FirebaseMapRepository(reference("Users"), "me");
         mapFirebase.start();
         send("Users/me/name", "Ania");
         send("Users/me/location/latitude", 52.0);

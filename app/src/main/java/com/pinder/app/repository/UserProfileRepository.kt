@@ -1,15 +1,15 @@
 package com.pinder.app.repository
 
 import com.pinder.app.models.UserProfile
-import com.pinder.app.persistance.UserProfileFirebase
 import kotlinx.coroutines.flow.StateFlow
 
-class UserProfileRepository(private val userProfileFirebase: UserProfileFirebase) {
-    val currentUserId: String get() = userProfileFirebase.currentUserId
+interface UserProfileRepository {
+    val currentUserId: String
 
-    fun getProfile(userId: String): StateFlow<UserProfile?> = userProfileFirebase.getProfile(userId)
+    fun getProfile(userId: String): StateFlow<UserProfile?>
 
-    fun isMatch(userId: String): StateFlow<Boolean?> = userProfileFirebase.isMatch(userId)
+    fun isMatch(userId: String): StateFlow<Boolean?>
 
-    fun unmatch(userId: String) = userProfileFirebase.unmatch(userId)
+    /** Removes the match and its chat for both users, and keeps them from being shown to each other again. */
+    fun unmatch(userId: String)
 }

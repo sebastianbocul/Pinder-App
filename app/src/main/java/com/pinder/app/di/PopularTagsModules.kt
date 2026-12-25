@@ -1,6 +1,7 @@
 package com.pinder.app.di
 
-import com.pinder.app.persistance.PopularTagsFirebase
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebasePopularTagsRepository
 import com.pinder.app.repository.PopularTagsRepository
 import com.pinder.app.viewmodels.PopularTagsViewModel
 import dagger.Module
@@ -14,11 +15,8 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object PopularTagsModules {
     @ActivityRetainedScoped
     @Provides
-    fun popularTagsFirebase() = PopularTagsFirebase()
-
-    @ActivityRetainedScoped
-    @Provides
-    fun popularTagsRepository(popularTagsFirebase: PopularTagsFirebase) = PopularTagsRepository(popularTagsFirebase)
+    fun popularTagsRepository(database: DatabaseReference): PopularTagsRepository =
+            FirebasePopularTagsRepository(database)
 
     @ActivityRetainedScoped
     @Provides

@@ -1,6 +1,8 @@
 package com.pinder.app.di
 
-import com.pinder.app.persistance.TagsFirebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseTagsRepository
 import com.pinder.app.repository.TagsRepository
 import com.pinder.app.viewmodels.TagsViewModel
 import dagger.Module
@@ -14,11 +16,8 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object TagsModules {
     @ActivityRetainedScoped
     @Provides
-    fun tagsFirebase() = TagsFirebase()
-
-    @ActivityRetainedScoped
-    @Provides
-    fun tagsRepository(tagsFirebase: TagsFirebase) = TagsRepository(tagsFirebase)
+    fun tagsRepository(auth: FirebaseAuth, database: DatabaseReference): TagsRepository =
+            FirebaseTagsRepository(auth, database)
 
     @ActivityRetainedScoped
     @Provides

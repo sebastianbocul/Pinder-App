@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class MatchesFirebaseTest {
+class FirebaseMatchesRepositoryTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
     private final FakePreferences phone = new FakePreferences();
 
@@ -55,7 +55,7 @@ class MatchesFirebaseTest {
 
     @Test
     void lastMessage_isShownAndSetsTheOrder() {
-        MatchesFirebase loaded = load();
+        FirebaseMatchesRepository loaded = load();
         write("chat1", "m1", "adam", "Hello");
         assertEquals("Hello", matches(loaded).get(0).getLastMessage());
         assertFalse(matches(loaded).get(0).isCreatedByMe());
@@ -81,7 +81,7 @@ class MatchesFirebaseTest {
 
     @Test
     void publishedList_isNotChangedLater() {
-        MatchesFirebase loaded = load();
+        FirebaseMatchesRepository loaded = load();
         List<MatchesObject> before = matches(loaded);
         write("chat1", "m1", "adam", "Hello");
 
@@ -91,7 +91,7 @@ class MatchesFirebaseTest {
 
     @Test
     void someoneMatchedLater_isAdded() {
-        MatchesFirebase loaded = load();
+        FirebaseMatchesRepository loaded = load();
         firebase.set("Users/ewa/name", "Ewa");
         match("ewa", "chat2", "music");
 
@@ -102,7 +102,7 @@ class MatchesFirebaseTest {
     void unmatchedUser_disappears() {
         firebase.set("Users/ewa/name", "Ewa");
         match("ewa", "chat2", "music");
-        MatchesFirebase loaded = load();
+        FirebaseMatchesRepository loaded = load();
         firebase.set("Users/me/connections/matches/adam", null);
 
         assertEquals(Collections.singleton("ewa"), ids(loaded));
@@ -122,8 +122,8 @@ class MatchesFirebaseTest {
         assertEquals("default", SharedPreferencesHelper.getCurrentProfilePicture(phone.context));
     }
 
-    private MatchesFirebase load() {
-        return new MatchesFirebase(phone.context);
+    private FirebaseMatchesRepository load() {
+        return new FirebaseMatchesRepository(phone.context, firebase.auth, firebase.database);
     }
 
     private void match(String id, String chatId, String tag) {
@@ -141,11 +141,11 @@ class MatchesFirebaseTest {
         firebase.set("Chat/" + chatId + "/" + messageId, message);
     }
 
-    private static List<MatchesObject> matches(MatchesFirebase loaded) {
+    private static List<MatchesObject> matches(FirebaseMatchesRepository loaded) {
         return loaded.getMatches().getValue();
     }
 
-    private static Set<String> ids(MatchesFirebase loaded) {
+    private static Set<String> ids(FirebaseMatchesRepository loaded) {
         return matches(loaded).stream().map(MatchesObject::getUserId).collect(Collectors.toSet());
     }
 }

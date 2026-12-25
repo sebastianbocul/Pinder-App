@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-class ReportFirebaseSavingTest {
+class FirebaseReportRepositorySavingTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
 
     @AfterEach
@@ -19,7 +19,7 @@ class ReportFirebaseSavingTest {
 
     @Test
     void reports_areSavedSeparately() {
-        ReportFirebase reports = new ReportFirebase(firebase.reference(""), "me");
+        FirebaseReportRepository reports = new FirebaseReportRepository(firebase.database, "me");
         reports.reportUser("adam", "Spam", "2026-01-01");
         reports.reportProblem("Crash", "2026-01-02");
 

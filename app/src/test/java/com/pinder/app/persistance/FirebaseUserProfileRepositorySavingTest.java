@@ -13,9 +13,9 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class UserProfileFirebaseSavingTest {
+class FirebaseUserProfileRepositorySavingTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
-    private final UserProfileFirebase profiles = new UserProfileFirebase(firebase.reference(""), "me");
+    private final FirebaseUserProfileRepository profiles = new FirebaseUserProfileRepository(firebase.database, "me");
 
     @BeforeEach
     void setup() {

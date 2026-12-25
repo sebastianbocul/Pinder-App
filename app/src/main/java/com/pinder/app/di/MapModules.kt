@@ -1,8 +1,8 @@
 package com.pinder.app.di
 
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import com.pinder.app.persistance.MapFirebase
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseMapRepository
 import com.pinder.app.repository.MapRepository
 import com.pinder.app.viewmodels.MapViewModel
 import dagger.Module
@@ -17,16 +17,12 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object MapModules {
     @ActivityRetainedScoped
     @Provides
-    fun mapFirebase(lifecycle: ActivityRetainedLifecycle): MapFirebase {
-        val mapFirebase = MapFirebase(FirebaseDatabase.getInstance().reference.child("Users"), FirebaseAuth.getInstance().currentUser!!.uid)
+    fun mapRepository(auth: FirebaseAuth, database: DatabaseReference, lifecycle: ActivityRetainedLifecycle): MapRepository {
+        val repository = FirebaseMapRepository(database.child("Users"), auth.currentUser!!.uid)
         // Stop listening for changes when the map is closed for good
-        lifecycle.addOnClearedListener(mapFirebase::stop)
-        return mapFirebase
+        lifecycle.addOnClearedListener(repository::stop)
+        return repository
     }
-
-    @ActivityRetainedScoped
-    @Provides
-    fun mapRepository(mapFirebase: MapFirebase) = MapRepository(mapFirebase)
 
     @ActivityRetainedScoped
     @Provides

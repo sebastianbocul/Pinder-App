@@ -50,8 +50,8 @@ The people in the screenshots are drawings, and the data is made up.
 flowchart LR
     UI["Activity / Fragment"] -->|user actions| VM[ViewModel]
     VM -->|StateFlow| UI
-    VM --> R[Repository]
-    R --> F["Firebase data source"]
+    VM --> R["Repository (interface)"]
+    F["Firebase repository"] -->|implements| R
     F --> DB[("Firebase")]
 ```
 
@@ -59,8 +59,8 @@ flowchart LR
 |---|---|
 | `ui`, `adapters` | Fragments, dialogs and list adapters. Activities are in the root package. |
 | `viewmodels` | Screen state and logic |
-| `repository` | What the ViewModels use to reach data |
-| `persistance` | Firebase data sources |
+| `repository` | Interfaces the ViewModels use to reach data |
+| `persistance` | Their implementations with Firebase |
 | `di` | Hilt modules |
 | `util` | Matching rules, distance, age and sorting |
 

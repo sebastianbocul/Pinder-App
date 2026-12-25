@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.models.UserProfile
+import com.pinder.app.repository.UserProfileRepository
 import com.pinder.app.util.CalculateDistance
 import com.pinder.app.util.readOnce
 import com.pinder.app.util.text
@@ -11,8 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** Reads only the fields the profile screen shows, never the whole list of users. */
-class UserProfileFirebase(private val databaseReference: DatabaseReference, val currentUserId: String) {
-    fun getProfile(userId: String): StateFlow<UserProfile?> {
+class FirebaseUserProfileRepository(private val databaseReference: DatabaseReference, override val currentUserId: String) : UserProfileRepository {
+    override fun getProfile(userId: String): StateFlow<UserProfile?> {
         val user = "Users/$userId/"
         val me = "Users/$currentUserId/"
         val tags = if (userId == currentUserId) me + "tags" else me + "connections/matches/$userId/mutualTags"
@@ -45,14 +46,13 @@ class UserProfileFirebase(private val databaseReference: DatabaseReference, val 
         return profile
     }
 
-    fun isMatch(userId: String): StateFlow<Boolean?> {
+    override fun isMatch(userId: String): StateFlow<Boolean?> {
         val isMatch = MutableStateFlow<Boolean?>(null)
         read("Users/$currentUserId/connections/matches/$userId") { isMatch.value = it != null && it.exists() }
         return isMatch
     }
 
-    /** Removes the match and its chat for both users, and keeps them from being shown to each other again. */
-    fun unmatch(userId: String) {
+    override fun unmatch(userId: String) {
         read("Users/$currentUserId/connections/matches/$userId/ChatId") { chatId ->
             databaseReference.updateChildren(unmatchUpdates(currentUserId, userId, chatId?.value?.toString())) { error, _ ->
                 if (error != null) Log.e(TAG, "unmatch: $error")
@@ -65,7 +65,7 @@ class UserProfileFirebase(private val databaseReference: DatabaseReference, val 
             databaseReference.child(path).readOnce(onRefused = { onRead(null) }, onRead = onRead)
 
     companion object {
-        private const val TAG = "UserProfileFirebase"
+        private const val TAG = "UserProfileRepository"
 
         @JvmStatic
         fun unmatchUpdates(currentUserId: String, userId: String, chatId: String?): Map<String, Any?> {

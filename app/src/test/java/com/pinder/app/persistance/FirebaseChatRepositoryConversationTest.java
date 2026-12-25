@@ -19,9 +19,9 @@ import kotlinx.coroutines.flow.StateFlow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class ChatFirebaseConversationTest {
+class FirebaseChatRepositoryConversationTest {
     private final FakeFirebase firebase = new FakeFirebase("me");
-    private final ChatFirebase chat = new ChatFirebase();
+    private final FirebaseChatRepository chat = new FirebaseChatRepository(firebase.auth, firebase.database);
 
     @BeforeEach
     void setup() {

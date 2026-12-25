@@ -11,10 +11,11 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.messaging.FirebaseMessaging
 import com.pinder.app.models.Card
 import com.pinder.app.models.TagsObject
+import com.pinder.app.repository.MainRepository
 import com.pinder.app.ui.dialogs.SharedPreferencesHelper
 import com.pinder.app.util.Event
 import com.pinder.app.util.GeoFireLocation
@@ -31,8 +32,12 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** Finds people to show on the cards: first those who like me, then others who are near. */
-class MainFirebase(private val context: Context, private val deviceLocation: DeviceLocation) {
+class FirebaseMainRepository(
+        private val context: Context,
+        private val deviceLocation: DeviceLocation,
+        private val auth: FirebaseAuth,
+        private val database: DatabaseReference,
+        private val messaging: FirebaseMessaging) : MainRepository {
     private val cards = ArrayList<Card>()
     private val _foundCards = MutableStateFlow<Resource<ArrayList<Card>>?>(null)
     private val _newMatch = MutableStateFlow<Event<Card>?>(null)
@@ -44,18 +49,16 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
     private val loadedTags = ArrayList<TagsObject>()
     private var myLocation: LatLng? = null
     private var signedInUserId: String? = null
-    private val database get() = FirebaseDatabase.getInstance().reference
     private val users get() = database.child("Users")
-    private val currentUserId get() = FirebaseAuth.getInstance().currentUser!!.uid
+    private val currentUserId get() = auth.currentUser!!.uid
 
-    val foundCards: StateFlow<Resource<ArrayList<Card>>?> get() = _foundCards
-    val newMatch: StateFlow<Event<Card>?> get() = _newMatch
+    override val foundCards: StateFlow<Resource<ArrayList<Card>>?> get() = _foundCards
+    override val newMatch: StateFlow<Event<Card>?> get() = _newMatch
 
-    /** "true", "false", or "notFound" when the user has not chosen yet. */
-    var sortByDistance = "false"
+    override var sortByDistance = "false"
         private set
 
-    fun fetchDataOrUpdateLocationAndFetchData() {
+    override fun fetchDataOrUpdateLocationAndFetchData() {
         if (myLocation == null) updateLocation() else updateMyTagsAndPreferences()
     }
 
@@ -191,7 +194,7 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
         cards += ValidateUserByPreferences.validateUserByPreferences(user, likesMe, myLocation!!, myTags, myInfo) ?: return
     }
 
-    fun like(card: Card) {
+    override fun like(card: Card) {
         val myId = currentUserId
         users.child(card.userId).child("connections").child("yes").child(myId).setValue(true)
         users.child(myId).child("connections").child("yes").child(card.userId).readOnce { likesMe ->
@@ -204,19 +207,18 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
         }
     }
 
-    fun dislike(card: Card) {
+    override fun dislike(card: Card) {
         users.child(card.userId).child("connections").child("nope").child(currentUserId).setValue(true)
     }
 
-    /** Remembers who is signed in, also on the phone, where notifications check it. */
-    fun checkUserStatus() {
-        val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+    override fun checkUserStatus() {
+        val userId = auth.currentUser?.uid ?: return
         signedInUserId = userId
         SharedPreferencesHelper.setCurrentUserID(context, userId)
     }
 
-    fun updateToken() {
-        FirebaseMessaging.getInstance().token
+    override fun updateToken() {
+        messaging.token
                 .addOnSuccessListener { token ->
                     signedInUserId?.let { database.child("Tokens").child(it).child("token").setValue(token) }
                 }
@@ -245,7 +247,7 @@ class MainFirebase(private val context: Context, private val deviceLocation: Dev
     }
 
     companion object {
-        private const val TAG = "MainFirebase"
+        private const val TAG = "MainRepository"
 
         /** ChatMembers lets the database rules open the chat only to these two users. */
         @JvmStatic

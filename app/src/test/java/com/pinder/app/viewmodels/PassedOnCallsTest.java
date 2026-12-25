@@ -1,0 +1,108 @@
+package com.pinder.app.viewmodels;
+
+import com.google.firebase.auth.AuthCredential;
+import com.pinder.app.MainDispatcherExtension;
+import com.pinder.app.models.Card;
+import com.pinder.app.models.NewUser;
+import com.pinder.app.repository.AuthRepository;
+import com.pinder.app.repository.MainRepository;
+import com.pinder.app.repository.SettingsRepository;
+import com.pinder.app.repository.UserProfileRepository;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.Collections;
+
+import static kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Some methods of view models only pass the call on. These tests check that it reaches the right
+ * method of the repository, with its arguments in the right order.
+ */
+@ExtendWith(MainDispatcherExtension.class)
+class PassedOnCallsTest {
+    @Test
+    void auth() {
+        AuthRepository repository = mock(AuthRepository.class);
+        AuthViewModel viewModel = new AuthViewModel(repository);
+        NewUser user = new NewUser("Ania", "Female", "14/05/1997");
+        AuthCredential credential = mock(AuthCredential.class);
+
+        when(repository.isSignedIn()).thenReturn(true);
+        assertTrue(viewModel.isSignedIn());
+        when(repository.getDisplayName()).thenReturn("Ania");
+        assertEquals("Ania", viewModel.getDisplayName());
+        viewModel.signIn(credential);
+        verify(repository).signIn(credential);
+        viewModel.checkProfile();
+        verify(repository).checkProfile();
+        viewModel.register("ania@example.com", "secret", user);
+        verify(repository).register("ania@example.com", "secret", user);
+        viewModel.createProfile(user);
+        verify(repository).createProfile(user);
+        viewModel.cancelRegistration();
+        verify(repository).cancelRegistration();
+    }
+
+    @Test
+    void main() {
+        MainRepository repository = mock(MainRepository.class);
+        when(repository.getFoundCards()).thenReturn(MutableStateFlow(null));
+        when(repository.getNewMatch()).thenReturn(MutableStateFlow(null));
+        MainViewModel viewModel = new MainViewModel(repository);
+        Card card = new Card("adam", "Adam", "default", Collections.emptyList(), "Male", "01/01/1990", "",
+                Collections.emptyMap(), 1, "", false, "");
+
+        viewModel.like(card);
+        verify(repository).like(card);
+        viewModel.dislike(card);
+        verify(repository).dislike(card);
+        viewModel.updateToken();
+        verify(repository).updateToken();
+        viewModel.checkUserStatus();
+        verify(repository).checkUserStatus();
+        viewModel.fetchDataOrUpdateLocationAndFetchData();
+        verify(repository).fetchDataOrUpdateLocationAndFetchData();
+    }
+
+    @Test
+    void settings() {
+        SettingsRepository repository = mock(SettingsRepository.class);
+        when(repository.getDate()).thenReturn(MutableStateFlow(null));
+        when(repository.getShowMyLocation()).thenReturn(MutableStateFlow(null));
+        when(repository.getSortByDistance()).thenReturn(MutableStateFlow(null));
+        SettingsViewModel viewModel = new SettingsViewModel(repository);
+
+        viewModel.setDate("14/05/1997");
+        verify(repository).setDate("14/05/1997");
+        viewModel.setShowMyLocation(true);
+        verify(repository).setShowMyLocation(true);
+        viewModel.deleteAccount();
+        verify(repository).deleteAccount();
+        viewModel.closeAccountDeletionError();
+        verify(repository).closeAccountDeletionError();
+        viewModel.restartMatches();
+        verify(repository).restartMatches();
+        viewModel.signOut();
+        verify(repository).signOut();
+        viewModel.addMissingGeofireLocations();
+        verify(repository).addMissingGeofireLocations();
+    }
+
+    @Test
+    void otherProfile() {
+        UserProfileRepository repository = mock(UserProfileRepository.class);
+        UserProfileViewModel viewModel = new UserProfileViewModel(repository);
+
+        when(repository.getCurrentUserId()).thenReturn("me");
+        assertEquals("me", viewModel.getCurrentUserId());
+        viewModel.unmatch("adam");
+        verify(repository).unmatch("adam");
+    }
+}

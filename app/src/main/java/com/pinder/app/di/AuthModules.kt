@@ -1,6 +1,8 @@
 package com.pinder.app.di
 
-import com.pinder.app.persistance.AuthFirebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseAuthRepository
 import com.pinder.app.repository.AuthRepository
 import com.pinder.app.viewmodels.AuthViewModel
 import dagger.Module
@@ -14,11 +16,8 @@ import javax.inject.Singleton
 object AuthModules {
     @Singleton
     @Provides
-    fun authFirebase() = AuthFirebase()
-
-    @Singleton
-    @Provides
-    fun authRepository(authFirebase: AuthFirebase) = AuthRepository(authFirebase)
+    fun authRepository(auth: FirebaseAuth, database: DatabaseReference): AuthRepository =
+            FirebaseAuthRepository(auth, database)
 
     @Singleton
     @Provides

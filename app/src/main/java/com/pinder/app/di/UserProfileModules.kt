@@ -1,8 +1,8 @@
 package com.pinder.app.di
 
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import com.pinder.app.persistance.UserProfileFirebase
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseUserProfileRepository
 import com.pinder.app.repository.UserProfileRepository
 import com.pinder.app.viewmodels.UserProfileViewModel
 import dagger.Module
@@ -16,11 +16,8 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object UserProfileModules {
     @ActivityRetainedScoped
     @Provides
-    fun userProfileFirebase() = UserProfileFirebase(FirebaseDatabase.getInstance().reference, FirebaseAuth.getInstance().currentUser!!.uid)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun userProfileRepository(userProfileFirebase: UserProfileFirebase) = UserProfileRepository(userProfileFirebase)
+    fun userProfileRepository(auth: FirebaseAuth, database: DatabaseReference): UserProfileRepository =
+            FirebaseUserProfileRepository(database, auth.currentUser!!.uid)
 
     @ActivityRetainedScoped
     @Provides

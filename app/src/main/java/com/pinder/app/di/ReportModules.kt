@@ -1,8 +1,8 @@
 package com.pinder.app.di
 
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import com.pinder.app.persistance.ReportFirebase
+import com.google.firebase.database.DatabaseReference
+import com.pinder.app.persistance.FirebaseReportRepository
 import com.pinder.app.repository.ReportRepository
 import com.pinder.app.viewmodels.ReportViewModel
 import dagger.Module
@@ -16,11 +16,8 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 object ReportModules {
     @ActivityRetainedScoped
     @Provides
-    fun reportFirebase() = ReportFirebase(FirebaseDatabase.getInstance().reference, FirebaseAuth.getInstance().currentUser!!.uid)
-
-    @ActivityRetainedScoped
-    @Provides
-    fun reportRepository(reportFirebase: ReportFirebase) = ReportRepository(reportFirebase)
+    fun reportRepository(auth: FirebaseAuth, database: DatabaseReference): ReportRepository =
+            FirebaseReportRepository(database, auth.currentUser!!.uid)
 
     @ActivityRetainedScoped
     @Provides

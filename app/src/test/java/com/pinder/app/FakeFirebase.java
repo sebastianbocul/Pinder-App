@@ -38,9 +38,9 @@ import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 /**
- * Firebase kept in memory, for classes that call FirebaseDatabase.getInstance() themselves. Data is
- * written and read by path, and listeners are called at once, on the same thread.
- * Close it after the test: until then every getInstance() on this thread returns the fake.
+ * Firebase kept in memory. Data is written and read by path, and listeners are called at once, on the
+ * same thread. Repositories get it in the constructor. The notification service is created by Android
+ * and calls getInstance() itself, which returns the fake on this thread until it is closed.
  */
 public class FakeFirebase implements AutoCloseable {
     /** Firebase returns keys that are numbers first, in numeric order. */
@@ -51,6 +51,8 @@ public class FakeFirebase implements AutoCloseable {
 
     public final FirebaseAuth auth = mock(FirebaseAuth.class);
     public final FirebaseUser user = mock(FirebaseUser.class);
+    /** The root of the database. */
+    public final DatabaseReference database;
     private final MockedStatic<FirebaseAuth> authStatic = mockStatic(FirebaseAuth.class);
     private final MockedStatic<FirebaseDatabase> databaseStatic = mockStatic(FirebaseDatabase.class);
     private final List<Subscription> subscriptions = new ArrayList<>();
@@ -65,10 +67,10 @@ public class FakeFirebase implements AutoCloseable {
         when(auth.getCurrentUser()).thenReturn(user);
         doAnswer(call -> when(auth.getCurrentUser()).thenReturn(null)).when(auth).signOut();
         authStatic.when(FirebaseAuth::getInstance).thenReturn(auth);
-        FirebaseDatabase database = mock(FirebaseDatabase.class);
-        when(database.getReference()).thenAnswer(call -> reference(""));
-        when(database.getReference(anyString())).thenAnswer(call -> reference(call.getArgument(0)));
-        databaseStatic.when(() -> FirebaseDatabase.getInstance()).thenReturn(database);
+        database = reference("");
+        FirebaseDatabase instance = mock(FirebaseDatabase.class);
+        when(instance.getReference()).thenReturn(database);
+        databaseStatic.when(() -> FirebaseDatabase.getInstance()).thenReturn(instance);
     }
 
     @Override
