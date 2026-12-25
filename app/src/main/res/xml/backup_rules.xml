@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Up to Android 11. Only what is listed here is copied, so who is signed in stays on the phone. The same as in data_extraction_rules.xml -->
+<full-backup-content>
+    <include domain="sharedpref" path="SP_LOOK.xml" />
+</full-backup-content>
