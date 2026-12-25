@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.storage.FirebaseStorage
 
 /**
@@ -23,6 +24,7 @@ class LocalFirebaseProvider : ContentProvider() {
             Log.i(TAG, "Using local Firebase emulators for $projectId")
             FirebaseAuth.getInstance().useEmulator(HOST, 9099)
             FirebaseStorage.getInstance().useEmulator(HOST, 9199)
+            FirebaseFunctions.getInstance().useEmulator(HOST, 5001)
         }
         return true
     }

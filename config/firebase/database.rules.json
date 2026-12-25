@@ -104,6 +104,10 @@
         ".write": "auth != null && auth.uid === $uid"
       }
     },
+    // Changed only in the Firebase console
+    "Settings": {
+      ".read": "auth != null"
+    },
     // Users can only add reports. They are read in the Firebase console
     "Reports": {
       "$reported": {

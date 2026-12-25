@@ -1,8 +1,11 @@
 const { initializeApp } = require("firebase-admin/app");
+const { getDatabase, getDatabaseWithUrl } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
 const { logger } = require("firebase-functions");
 const { onValueCreated } = require("firebase-functions/database");
+const { HttpsError, onCall } = require("firebase-functions/https");
 const { createSender } = require("./notifications");
+const { createSearch } = require("./people");
 
 initializeApp();
 
@@ -24,3 +27,24 @@ exports.notifyAboutMessage = onValueCreated("/Chat/{chatId}/{messageId}", (event
 
 exports.notifyAboutMatch = onValueCreated("/Users/{userId}/connections/matches/{matchId}", (event) =>
   senderFor(event).matchCreated(event.params.userId, event.params.matchId));
+
+/** The emulator does not know which database is the default one, so this is the one from the app. */
+const LOCAL_DATABASE = `http://${process.env.FIREBASE_DATABASE_EMULATOR_HOST}?ns=${process.env.GCLOUD_PROJECT}-default-rtdb`;
+
+const isText = (value) => typeof value === "string" && value.length <= 100;
+
+/** Used by the app when `Settings/searchOnServer` is true in the database. The limit of instances is also a limit of costs. */
+exports.findPeople = onCall({ maxInstances: 10 }, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in first");
+  const { tag = null, after = null } = request.data || {};
+  if (tag !== null && !isText(tag)) throw new HttpsError("invalid-argument", "Wrong tag");
+  if (after !== null && !(Number.isFinite(after.distance) && isText(after.id))) throw new HttpsError("invalid-argument", "Wrong start");
+  const database = (isLocal ? getDatabaseWithUrl(LOCAL_DATABASE) : getDatabase()).ref();
+  const findPeople = createSearch({
+    read: async (path) => (await database.child(path).get()).val(),
+    readArea: async (start, end) => (await database.child("Geofire").orderByChild("g").startAt(start).endAt(end).get()).val(),
+  });
+  const result = await findPeople(request.auth.uid, tag, after);
+  if (!result) throw new HttpsError("failed-precondition", "The place is not known yet");
+  return result;
+});

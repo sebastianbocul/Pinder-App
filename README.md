@@ -95,7 +95,7 @@ All the places in the app are in [`Route`](app/src/main/java/com/pinder/app/main
 | `notifications`, `location` | Used by more than one feature |
 | `ui`, `common` | Shared parts of screens, the looks in `ui/look`, and small helpers |
 
-The matching rules are in [`MatchingRules`](app/src/main/java/com/pinder/app/cards/MatchingRules.kt). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/chat/ChatViewModel.kt).
+The matching rules are in [`MatchingRules`](app/src/main/java/com/pinder/app/cards/MatchingRules.kt), and the same ones for the server in [`people.js`](functions/people.js). The chat screen is a compact example of all the layers, starting from [`ChatViewModel`](app/src/main/java/com/pinder/app/chat/ChatViewModel.kt).
 
 ### Looks
 
@@ -150,7 +150,7 @@ Every test adds its own user and people and removes them at the end, so your loc
 
 `config/firebase` has draft rules for the database and photo storage. The local Firebase uses them, but **they are not deployed** to the real project. Check a change with `./config/firebase/test_rules.py` while the local Firebase is running. GitHub Actions runs the same checks for every pull request.
 
-With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, because matching happens in the app. That is why the app saves only the area someone is in, rounded to about 1 km, and no address.
+With these rules only the two matched people can read a chat, nobody can change another person's data or like in their name, and all users, locations or chats cannot be downloaded at once. Any signed-in user can still read a whole single profile, because the phone chooses people when there are no functions. That is why the app saves only the area someone is in, rounded to about 1 km, and no address.
 
 Before deploying them:
 
@@ -160,7 +160,7 @@ Before deploying them:
 
 ### Notifications
 
-[`functions`](functions) has two Cloud Functions, which wait for a new message or a new match in the database and send a notification to the other person. The app asks for the permission in the list of matches, when there is already somebody who can write, and it can be changed in the settings.
+[`functions`](functions) has three Cloud Functions. Two of them wait for a new message or a new match in the database and send a notification to the other person. The app asks for the permission in the list of matches, when there is already somebody who can write, and it can be changed in the settings.
 
 Install the libraries once and run the tests:
 
@@ -174,6 +174,12 @@ The functions are **not deployed**. Before `firebase deploy --only functions`:
 
 1. The project needs the Blaze plan of Firebase, which can cost money, and the database rules from above, because the functions look for the other person in `ChatMembers`.
 2. If the database is not in `us-central1`, set the same region in `functions/index.js`.
+
+### Searching on the server
+
+The third function, `findPeople`, chooses people for the cards. It has the same search and rules as the phone, but the phone gets only finished cards, so it downloads less and does not see the places and likes of others. The app uses it when `Settings/searchOnServer` is `true` in the database, and otherwise it searches on the phone, so it also works without functions. Set it only after the functions are deployed.
+
+A match is still created by the app, and the database rules check it.
 
 ### Using a real Firebase project
 
