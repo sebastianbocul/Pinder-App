@@ -72,25 +72,22 @@ public class FirebaseMessaging extends FirebaseMessagingService {
         String title = remoteMessage.getData().get("title");
         String body = remoteMessage.getData().get("body");
         String profileImageUrl = remoteMessage.getData().get("profileImageUrl");
-        int i = Integer.parseInt(user.replaceAll("[\\D]", ""));
+        // One notification for each sender; ids can have no digits or more than fit in a number
+        int notificationId = user.hashCode();
         Intent intent = new Intent(this, ChatActivity.class);
         intent.putExtra("matchId", user);
         intent.putExtra("matchName", title);
         intent.putExtra("matchImageUrl", profileImageUrl);
         intent.putExtra("fromActivity", "notification");
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pIntent = PendingIntent.getActivity(this, i, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pIntent = PendingIntent.getActivity(this, notificationId, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
         Uri defSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (profileImageUrl.equals("default")) {
             Bitmap resource = BitmapFactory.decodeResource(getApplication().getResources(),
                     R.drawable.ic_logo_256);
             NotificationCompat.Builder builder = getNotifications(title, body, pIntent, defSoundUri, resource);
-            int j = 0;
-            if (i > 0) {
-                j = i;
-            }
-            notificationManager.notify(j, builder.build());
+            notificationManager.notify(notificationId, builder.build());
         } else {
             Glide.with(this)
                     .asBitmap()
@@ -99,11 +96,7 @@ public class FirebaseMessaging extends FirebaseMessagingService {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                             NotificationCompat.Builder builder = getNotifications(title, body, pIntent, defSoundUri, resource);
-                            int j = 0;
-                            if (i > 0) {
-                                j = i;
-                            }
-                            notificationManager.notify(j, builder.build());
+                            notificationManager.notify(notificationId, builder.build());
                         }
 
                         @Override

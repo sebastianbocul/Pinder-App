@@ -25,7 +25,6 @@ import com.pinder.app.PartialMock;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -70,7 +69,6 @@ class NotificationsTest {
 
     @BeforeEach
     void setup() {
-        // Not in the field: disabled tests create it as well, but never reach tearDown
         firebase = new FakeFirebase("me");
         BaseApplication.inForeground = false;
         data.put("sent", "me");
@@ -118,7 +116,7 @@ class NotificationsTest {
     void message_isShown_andOpensTheChat(int androidVersion) {
         receive(androidVersion);
 
-        verify(manager).notify(eq(12), any());
+        verify(manager).notify(eq(SENDER.hashCode()), any());
         assertEquals(List.of("Adam"), titles);
         assertEquals(List.of(ChatActivity.class), openedScreens);
         assertEquals(Map.of("matchId", SENDER, "matchName", "Adam", "matchImageUrl", "default", "fromActivity", "notification"), openedWith);
@@ -131,7 +129,7 @@ class NotificationsTest {
         receive(androidVersion);
 
         assertEquals("https://example.com/adam.jpg", loadedPicture);
-        verify(manager).notify(eq(12), any());
+        verify(manager).notify(eq(SENDER.hashCode()), any());
     }
 
     @ParameterizedTest
@@ -171,7 +169,6 @@ class NotificationsTest {
     }
 
     @Test
-    @Disabled("Known bug: Android 8.0 needs a channel as well, but it is created only since 8.1, so 8.0 shows nothing")
     void android8_needsAChannelToo() {
         receive(26);
         verify(manager).createNotificationChannel(any());
@@ -179,8 +176,6 @@ class NotificationsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"abcdef", "a99999999999"})
-    @Disabled("Known bug: the notification number is made of the digits in the sender's id, so the app crashes "
-            + "when there are none or too many")
     void anySenderId_isAccepted(String sender) {
         data.put("user", sender);
         receive(36);
