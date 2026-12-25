@@ -71,7 +71,8 @@
             ".validate": "newData.val() === auth.uid"
           },
           "text": {
-            ".validate": "newData.isString() && newData.val().length > 0"
+            // The same limit is in ChatObject.kt
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
           },
           "$unknown": {
             ".validate": false
