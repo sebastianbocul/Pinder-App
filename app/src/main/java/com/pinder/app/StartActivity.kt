@@ -33,8 +33,6 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
-import com.pinder.app.ui.dialogs.PrivacyDialog
-import com.pinder.app.ui.dialogs.TermsDialog
 import com.pinder.app.ui.login.LoginActions
 import com.pinder.app.ui.login.LoginScreen
 import com.pinder.app.ui.login.SignInMethod
@@ -78,9 +76,7 @@ class StartActivity : AppCompatActivity() {
                 onFacebook = ::signInWithFacebook,
                 onGoogle = ::signInWithGoogle,
                 onSendCode = ::sendCode,
-                onCode = { code -> verificationId?.let { signIn(SignInMethod.PHONE, PhoneAuthProvider.getCredential(it, code)) } },
-                onTerms = { TermsDialog().show(supportFragmentManager, null) },
-                onPrivacy = { PrivacyDialog().show(supportFragmentManager, null) })
+                onCode = { code -> verificationId?.let { signIn(SignInMethod.PHONE, PhoneAuthProvider.getCredential(it, code)) } })
         enableEdgeToEdge(lightSystemBar, lightSystemBar)
         setContent {
             PinderTheme {

@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +46,7 @@ import com.pinder.app.R
 import com.pinder.app.models.UserProfile
 import com.pinder.app.ui.AnswerButtons
 import com.pinder.app.ui.Dots
+import com.pinder.app.ui.MessageDialog
 import com.pinder.app.ui.Photo
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.BirthDate
@@ -96,7 +96,7 @@ fun UserProfileScreen(profile: UserProfile?, relation: Relation, actions: UserPr
     }
     val name = profile?.name.orEmpty()
     if (isReporting) {
-        ReportDialog(name, onClose = { isReporting = false }) {
+        MessageDialog(stringResource(R.string.user_report_title, name), stringResource(R.string.user_report_hint), onClose = { isReporting = false }) {
             isReporting = false
             actions.onReport(it)
         }
@@ -150,16 +150,6 @@ private fun Photos(photos: List<String>) {
         }
         if (photos.size > 1) Dots(photos.size, pager.currentPage, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
-}
-
-@Composable
-private fun ReportDialog(name: String, onClose: () -> Unit, onSend: (String) -> Unit) {
-    var message by rememberSaveable { mutableStateOf("") }
-    AlertDialog(onDismissRequest = onClose,
-            title = { Text(stringResource(R.string.user_report_title, name)) },
-            text = { OutlinedTextField(message, { message = it }, label = { Text(stringResource(R.string.user_report_hint)) }, minLines = 3) },
-            confirmButton = { TextButton(onClick = { onSend(message) }, enabled = message.isNotBlank()) { Text(stringResource(R.string.chat_send)) } },
-            dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Preview

@@ -6,7 +6,7 @@ import android.preference.PreferenceManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatDialogFragment
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -16,16 +16,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facebook.login.LoginManager
 import com.pinder.app.R
 import com.pinder.app.StartActivity
-import com.pinder.app.ui.dialogs.BugsAndImprovementsDialog
-import com.pinder.app.ui.dialogs.LicencesDialog
-import com.pinder.app.ui.dialogs.PrivacyDialog
-import com.pinder.app.ui.dialogs.TermsDialog
 import com.pinder.app.ui.settings.SettingsActions
 import com.pinder.app.ui.settings.SettingsScreen
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.util.collectWhenStarted
 import com.pinder.app.utils.BuildVariantsHelper
+import com.pinder.app.viewmodels.ReportViewModel
 import com.pinder.app.viewmodels.SettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -35,6 +32,9 @@ class SettingsFragment : Fragment() {
     @Inject
     lateinit var settingsViewModel: SettingsViewModel
 
+    @Inject
+    lateinit var reportViewModel: ReportViewModel
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = ComposeView(requireContext())
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -43,10 +43,7 @@ class SettingsFragment : Fragment() {
                 onBirthDate = settingsViewModel::setDate,
                 onShowMyLocation = settingsViewModel::setShowMyLocation,
                 onSortByDistance = { settingsViewModel.setSortByDistance(it, preferences) },
-                onReport = { show(BugsAndImprovementsDialog()) },
-                onPrivacy = { show(PrivacyDialog()) },
-                onTerms = { show(TermsDialog()) },
-                onLicences = { show(LicencesDialog()) },
+                onReport = ::report,
                 onSignOut = ::signOut,
                 onDeleteAccount = settingsViewModel::deleteAccount,
                 onCloseDeletionError = settingsViewModel::closeAccountDeletionError,
@@ -64,7 +61,9 @@ class SettingsFragment : Fragment() {
         settingsViewModel.accountDeletion.collectWhenStarted(viewLifecycleOwner) { if (it?.status == Status.SUCCESS) signOut() }
     }
 
-    private fun show(dialog: AppCompatDialogFragment) = dialog.show(parentFragmentManager, null)
+    private fun report(message: String) {
+        if (reportViewModel.reportProblem(message)) Toast.makeText(requireContext(), R.string.settings_reported, Toast.LENGTH_SHORT).show()
+    }
 
     private fun signOut() {
         LoginManager.getInstance().logOut()

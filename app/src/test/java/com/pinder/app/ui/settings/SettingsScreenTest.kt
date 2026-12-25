@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.util.Resource
@@ -80,9 +81,26 @@ class SettingsScreenTest {
     fun documentsAndSigningOut_workAlsoBeforeLoading() {
         state = null
         show()
-        for (item in listOf("Report a bug or an idea", "Privacy policy", "Terms and conditions", "Licences", "Sign out")) tap(item)
-        assertEquals(listOf("report", "privacy", "terms", "licences", "sign out"), events)
+        for ((item, text) in mapOf("Privacy policy" to "Changes to This Privacy Policy", "Terms and conditions" to "By downloading or using the app", "Licences" to "Glide")) {
+            tap(item)
+            compose.onNodeWithText(text, substring = true).assertExists()
+            compose.onNodeWithText("OK").performClick()
+            compose.onNodeWithText(text, substring = true).assertDoesNotExist()
+        }
+        tap("Sign out")
+        assertEquals(listOf("sign out"), events)
         compose.onNodeWithText("Date of birth").assertDoesNotExist()
+    }
+
+    @Test
+    fun report_isSentWhenItHasAnyText() {
+        show()
+        tap("Report a bug or an idea")
+        compose.onNodeWithText("Send").assertIsNotEnabled()
+        compose.onNodeWithText("What should be better?").performTextInput("The colours")
+        compose.onNodeWithText("Send").performClick()
+        compose.onNodeWithText("Send").assertDoesNotExist()
+        assertEquals(listOf("report The colours"), events)
     }
 
     @Test
@@ -142,10 +160,7 @@ class SettingsScreenTest {
                         events += "sort $it"
                         state = state!!.copy(sortByDistance = it)
                     },
-                    onReport = { events += "report" },
-                    onPrivacy = { events += "privacy" },
-                    onTerms = { events += "terms" },
-                    onLicences = { events += "licences" },
+                    onReport = { events += "report $it" },
                     onSignOut = { events += "sign out" },
                     onDeleteAccount = { events += "delete" },
                     onCloseDeletionError = { accountDeletion = null },

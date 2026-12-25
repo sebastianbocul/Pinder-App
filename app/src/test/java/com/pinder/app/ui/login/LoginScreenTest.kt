@@ -70,8 +70,13 @@ class LoginScreenTest {
     @Test
     fun otherWaysAndDocuments_areOpened() {
         show()
-        for (text in listOf("Continue with Facebook", "Continue with Google", "Terms and conditions", "Privacy policy")) tap(text)
-        assertEquals(listOf("facebook", "google", "terms", "privacy"), events)
+        for (text in listOf("Continue with Facebook", "Continue with Google")) tap(text)
+        assertEquals(listOf("facebook", "google"), events)
+        for ((title, text) in mapOf("Terms and conditions" to "By downloading or using the app", "Privacy policy" to "Changes to This Privacy Policy")) {
+            tap(title)
+            compose.onNodeWithText(text, substring = true).assertExists()
+            compose.onNodeWithText("OK").performClick()
+        }
     }
 
     @Test
@@ -99,9 +104,7 @@ class LoginScreenTest {
                     onFacebook = { events += "facebook" },
                     onGoogle = { events += "google" },
                     onSendCode = { events += "send $it" },
-                    onCode = { events += "code $it" },
-                    onTerms = { events += "terms" },
-                    onPrivacy = { events += "privacy" }))
+                    onCode = { events += "code $it" }))
         }
     }
 }
