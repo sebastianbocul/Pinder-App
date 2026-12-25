@@ -92,19 +92,16 @@ class RefusedReadsTest {
         firebase.denyReading("Users/me");
         MatchesFirebase matches = new MatchesFirebase(phone.context);
 
-        assertNull(matches.getOryginalMatches().getValue());
-        assertNull(matches.getTags().getValue());
+        assertNull(matches.getMatches().getValue());
         assertEquals("default", SharedPreferencesHelper.getCurrentProfilePicture(phone.context));
     }
 
     @Test
     void matchWhoCannotBeRead_isNotShown() {
         firebase.denyReading("Users/adam");
-        firebase.denyReading("Users/me/connections/matches/adam/mutualTags");
         MatchesFirebase matches = new MatchesFirebase(phone.context);
 
-        assertNull(matches.getOryginalMatches().getValue());
-        assertNull(matches.getTags().getValue());
+        assertEquals(Collections.emptyList(), matches.getMatches().getValue());
     }
 
     @Test
@@ -113,8 +110,8 @@ class RefusedReadsTest {
         saved = firebase.get("");
         MatchesFirebase matches = new MatchesFirebase(phone.context);
 
-        assertEquals("", matches.getOryginalMatches().getValue().data.get(0).getName());
-        assertEquals("", matches.getOryginalMatches().getValue().data.get(0).getProfileImageUrl());
+        assertEquals("", matches.getMatches().getValue().get(0).getName());
+        assertEquals("", matches.getMatches().getValue().get(0).getProfileImageUrl());
     }
 
     @Test

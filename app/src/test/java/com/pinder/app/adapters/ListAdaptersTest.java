@@ -1,13 +1,9 @@
 package com.pinder.app.adapters;
 
 import android.content.Context;
-import android.content.Intent;
-import android.graphics.Typeface;
-import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,12 +13,9 @@ import androidx.fragment.app.FragmentManager;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.RequestManager;
-import com.mikhaellopez.circularimageview.CircularImageView;
-import com.pinder.app.ChatActivity;
 import com.pinder.app.PartialMock;
 import com.pinder.app.R;
 import com.pinder.app.models.Card;
-import com.pinder.app.models.MatchesObject;
 import com.pinder.app.models.PopularTagsObject;
 import com.pinder.app.ui.MainFragment;
 import com.pinder.app.ui.MatchesFragment;
@@ -55,7 +48,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
@@ -93,46 +85,6 @@ class ListAdaptersTest {
     void tearDown() {
         glide.close();
         inflaters.close();
-    }
-
-    @Test
-    void unansweredMatch_isBold() {
-        TextView name = view(R.id.MatchName, TextView.class);
-        TextView message = view(R.id.lastMessage, TextView.class);
-        view(R.id.MatchImage, CircularImageView.class);
-        MatchesAdapter adapter = new MatchesAdapter(Arrays.asList(match(false, PICTURE), match(true, "default")), context);
-        assertEquals(2, adapter.getItemCount());
-
-        MatchesAdapter.MatchesViewHolders holder = adapter.onCreateViewHolder(parent, 0);
-        adapter.onBindViewHolder(holder, 0);
-        verify(name).setText("Adam");
-        verify(message).setText("Hi");
-        verify(message).setTypeface(null, Typeface.BOLD);
-        verify(name).setTypeface(null, Typeface.BOLD);
-
-        adapter.onBindViewHolder(holder, 1);
-        verify(message).setTypeface(null, Typeface.NORMAL);
-        assertEquals(Arrays.asList(PICTURE, R.drawable.ic_profile_hq), pictures);
-    }
-
-    @Test
-    void tappedMatch_opensTheirChat() {
-        view(R.id.MatchName, TextView.class);
-        view(R.id.lastMessage, TextView.class);
-        view(R.id.MatchImage, CircularImageView.class);
-        MatchesAdapter adapter = new MatchesAdapter(Collections.singletonList(match(true, PICTURE)), context);
-        adapter.onBindViewHolder(adapter.onCreateViewHolder(parent, 0), 0);
-        Map<String, String> sent = new HashMap<>();
-        List<Object> screens = new ArrayList<>();
-        try (MockedConstruction<Intent> intents = mockConstruction(Intent.class, (intent, call) -> screens.add(call.arguments().get(1)));
-             MockedConstruction<Bundle> bundles = mockConstruction(Bundle.class, (bundle, call) ->
-                     doAnswer(it -> sent.put(it.getArgument(0), it.getArgument(1))).when(bundle).putString(any(), any()))) {
-            tap(item);
-        }
-
-        verify(context).startActivity(any());
-        assertEquals(Collections.singletonList(ChatActivity.class), screens);
-        assertEquals(Map.of("matchId", "adam", "matchName", "Adam", "matchImageUrl", PICTURE), sent);
     }
 
     @ParameterizedTest
@@ -196,20 +148,6 @@ class ListAdaptersTest {
     }
 
     @Test
-    void tagAboveMatches_canBeTapped() {
-        Button button = view(R.id.itemTagButton, Button.class);
-        MatchesTagsAdapter adapter = new MatchesTagsAdapter(context, Collections.singletonList("bike"));
-        adapter.onBindViewHolder(adapter.onCreateViewHolder(parent, 0), 0);
-        assertEquals(1, adapter.getItemCount());
-        verify(button).setText("bike");
-
-        List<View> tapped = new ArrayList<>();
-        adapter.setClickListener((view, position) -> tapped.add(view));
-        tap(button);
-        assertEquals(Collections.singletonList(button), tapped);
-    }
-
-    @Test
     void tabs_areInTheirOrder() {
         MainFragmentManagerPagerAdapter main = new MainFragmentManagerPagerAdapter(mock(FragmentManager.class), 5);
         List<Object> tabs = new ArrayList<>();
@@ -252,10 +190,6 @@ class ListAdaptersTest {
         T view = mock(type);
         when(item.<T>findViewById(id)).thenReturn(view);
         return view;
-    }
-
-    private static MatchesObject match(boolean createdByMe, String picture) {
-        return new MatchesObject("adam", "Adam", picture, "Hi", createdByMe, "1", new ArrayList<>());
     }
 
     private static Card card(String gender, boolean likesMe, String picture) {

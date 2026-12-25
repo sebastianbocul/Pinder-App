@@ -114,8 +114,7 @@ class RepositoriesTest {
 
         MatchesFirebase matchesFirebase = mock(MatchesFirebase.class);
         MatchesRepository matchesRepository = new MatchesRepository(matchesFirebase);
-        returnsTheSame(new MutableLiveData<>(), matchesFirebase::getOryginalMatches, matchesRepository::getMatches);
-        returnsTheSame(new MutableLiveData<>(), matchesFirebase::getTags, matchesRepository::getTags);
+        returnsTheSame(new MutableLiveData<>(), matchesFirebase::getMatches, matchesRepository::getMatches);
     }
 
     @Test

@@ -7,6 +7,13 @@
     <string name="noMoreUsers">No users found :(\nClick here to add tags\n </string>
 
     <string name="back">Back</string>
+    <string name="matches">Matches</string>
+    <string name="matches_map">Map of matches</string>
+    <string name="matches_all_tags">All</string>
+    <string name="matches_empty">No matches yet.\nWhen you and someone like each other, they will appear here.</string>
+    <string name="matches_no_messages">New match. Say hi!</string>
+    <string name="matches_my_message">You: %1$s</string>
+    <string name="matches_unanswered">Waiting for your reply</string>
     <string name="chat_open_profile">Open profile</string>
     <string name="chat_message_hint">Message</string>
     <string name="chat_send">Send</string>

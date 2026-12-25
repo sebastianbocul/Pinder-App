@@ -1,87 +1,106 @@
 package com.pinder.app.viewmodels;
 
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.pinder.app.InstantExecutorExtension;
 import com.pinder.app.models.MatchesObject;
 import com.pinder.app.repository.MatchesRepository;
-import com.pinder.app.util.Resource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(InstantExecutorExtension.class)
 class MatchesViewModelTest {
-    private final MutableLiveData<Resource<ArrayList<MatchesObject>>> loaded = new MutableLiveData<>();
+    private final MutableLiveData<List<MatchesObject>> loaded = new MutableLiveData<>();
     private MatchesViewModel viewModel;
-    private LiveData<Resource<ArrayList<MatchesObject>>> shown;
 
     @BeforeEach
     void setup() {
         MatchesRepository repository = mock(MatchesRepository.class);
         when(repository.getMatches()).thenReturn(loaded);
         viewModel = new MatchesViewModel(repository);
-        shown = viewModel.getOryginalMatches();
-        shown.observeForever(resource -> {
+        viewModel.getState().observeForever(state -> {
         });
     }
 
     @Test
     void newestConversation_isFirst() {
         load();
-        assertEquals(Arrays.asList("ewa", "ola", "adam"), ids(shown.getValue().data));
+        assertEquals(Arrays.asList("ewa", "ola", "adam"), shown());
     }
 
     @Test
-    void beforeMatchesAreLoaded_thereAreNone() {
-        assertEquals(Collections.emptyList(), viewModel.getSortedMatches());
-        assertEquals(Collections.emptyList(), viewModel.setTag("bike"));
+    void beforeMatchesAreLoaded_thereIsNoState() {
+        assertNull(viewModel.getState().getValue());
+        viewModel.chooseTag("bike");
+        assertNull(viewModel.getState().getValue());
+    }
+
+    @Test
+    void withoutMatches_theStateIsEmpty() {
+        loaded.setValue(Collections.emptyList());
+        assertEquals(new MatchesState(Collections.emptyList(), null, Collections.emptyList()), viewModel.getState().getValue());
+    }
+
+    @Test
+    void tagsOfAllMatches_areSortedAndNotRepeated() {
+        load();
+        assertEquals(Arrays.asList("bike", "music"), viewModel.getState().getValue().getTags());
+        viewModel.chooseTag("music");
+        assertEquals(Arrays.asList("bike", "music"), viewModel.getState().getValue().getTags());
     }
 
     @Test
     void chosenTag_leavesOnlyMatchesWithIt() {
         load();
-        assertEquals(Arrays.asList("ewa", "adam"), ids(viewModel.setTag("bike")));
-        assertEquals(Collections.singletonList("ola"), ids(viewModel.setTag("music")));
-        assertEquals(Collections.emptyList(), ids(viewModel.setTag("unknown")));
-        assertEquals("unknown", viewModel.tagLD.getValue());
+        viewModel.chooseTag("bike");
+        assertEquals(Arrays.asList("ewa", "adam"), shown());
+        viewModel.chooseTag("music");
+        assertEquals(Collections.singletonList("ola"), shown());
+        assertEquals("music", viewModel.getState().getValue().getChosenTag());
+
+        viewModel.chooseTag(null);
+        assertEquals(Arrays.asList("ewa", "ola", "adam"), shown());
     }
 
     @Test
-    void tagAll_showsEveryoneAgain() {
+    void chosenTag_isKeptWhenAMessageComes() {
         load();
-        viewModel.setTag("music");
-        assertEquals(Arrays.asList("ewa", "ola", "adam"), ids(viewModel.setTag("all")));
+        viewModel.chooseTag("bike");
+        loaded.setValue(Arrays.asList(match("adam", "4", "bike"), match("ewa", "3", "bike"), match("ola", "2", "music")));
+        assertEquals(Arrays.asList("adam", "ewa"), shown());
     }
 
     @Test
-    void error_isPassedOn() {
-        loaded.setValue(Resource.error("No internet", null));
-        assertEquals("No internet", shown.getValue().message);
+    void whenTheLastMatchWithTheChosenTagDisappears_allAreShown() {
+        load();
+        viewModel.chooseTag("music");
+        loaded.setValue(Collections.singletonList(match("adam", "1", "bike")));
+
+        assertNull(viewModel.getState().getValue().getChosenTag());
+        assertEquals(Collections.singletonList("adam"), shown());
     }
 
     private void load() {
-        loaded.setValue(Resource.success(new ArrayList<>(Arrays.asList(
-                match("adam", "1", "bike"), match("ewa", "3", "bike"), match("ola", "2", "music")))));
+        loaded.setValue(Arrays.asList(match("adam", "1", "bike"), match("ewa", "3", "bike"), match("ola", "2", "music")));
+    }
+
+    private List<String> shown() {
+        return viewModel.getState().getValue().getMatches().stream().map(MatchesObject::getUserId).collect(Collectors.toList());
     }
 
     private static MatchesObject match(String id, String sortId, String tag) {
-        return new MatchesObject(id, id, "default", "Hi", true, sortId, new ArrayList<>(Collections.singletonList(tag)));
-    }
-
-    private static List<String> ids(List<MatchesObject> matches) {
-        return matches.stream().map(MatchesObject::getUserId).collect(Collectors.toList());
+        return new MatchesObject(id, id, "default", "Hi", true, sortId, Collections.singletonList(tag));
     }
 }

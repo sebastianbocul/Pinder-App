@@ -50,7 +50,7 @@ class MatchesFirebaseTest {
         assertEquals("adam", adam.getUserId());
         assertEquals("Adam", adam.getName());
         assertEquals("https://example.com/adam.jpg", adam.getProfileImageUrl());
-        assertEquals("No messages...", adam.getLastMessage());
+        assertNull(adam.getLastMessage());
         assertEquals("chat1", adam.getSortId());
         assertEquals(Collections.singletonList("bike"), adam.getMutualTags());
         assertFalse(adam.isCreatedByMe());
@@ -71,11 +71,25 @@ class MatchesFirebaseTest {
     }
 
     @Test
-    void longMessage_isShortened() {
-        write("chat1", "m1", "adam", "1234567890123456789");
-        assertEquals("1234567890123456789", matches(load()).get(0).getLastMessage());
-        write("chat1", "m2", "adam", "123456789012345678901");
-        assertEquals("12345678901234567890...", matches(load()).get(0).getLastMessage());
+    void profileRememberedFromBeforeTheMatch_doesNotHideMutualTags() {
+        firebase.rememberOnPhone("Users/adam", Collections.singletonMap("name", "Adam"));
+        assertEquals(Collections.singletonList("bike"), matches(load()).get(0).getMutualTags());
+    }
+
+    @Test
+    void nobodyMatched_givesAnEmptyList() {
+        firebase.set("Users/me/connections", null);
+        assertEquals(Collections.emptyList(), matches(load()));
+    }
+
+    @Test
+    void publishedList_isNotChangedLater() {
+        MatchesFirebase loaded = load();
+        List<MatchesObject> before = matches(loaded);
+        write("chat1", "m1", "adam", "Hello");
+
+        assertNull(before.get(0).getLastMessage());
+        assertEquals("Hello", matches(loaded).get(0).getLastMessage());
     }
 
     @Test
@@ -85,7 +99,6 @@ class MatchesFirebaseTest {
         match("ewa", "chat2", "music");
 
         assertEquals(new HashSet<>(Arrays.asList("adam", "ewa")), ids(loaded));
-        assertEquals(new HashSet<>(Arrays.asList("bike", "music")), new HashSet<>(loaded.getTags().getValue().data));
     }
 
     @Test
@@ -96,13 +109,12 @@ class MatchesFirebaseTest {
         firebase.set("Users/me/connections/matches/adam", null);
 
         assertEquals(Collections.singleton("ewa"), ids(loaded));
-        assertEquals(Collections.singletonList("music"), loaded.getTags().getValue().data);
     }
 
     @Test
     void deletedAccount_isNotShown() {
         firebase.set("Users/adam", null);
-        assertNull(load().getOryginalMatches().getValue());
+        assertEquals(Collections.emptyList(), matches(load()));
     }
 
     @Test
@@ -133,7 +145,7 @@ class MatchesFirebaseTest {
     }
 
     private static List<MatchesObject> matches(MatchesFirebase loaded) {
-        return loaded.getOryginalMatches().getValue().data;
+        return loaded.getMatches().getValue();
     }
 
     private static Set<String> ids(MatchesFirebase loaded) {
