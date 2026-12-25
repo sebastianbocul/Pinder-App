@@ -14,21 +14,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DisplayMode
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,12 +32,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pinder.app.R
+import com.pinder.app.ui.BirthDateDialog
 import com.pinder.app.ui.theme.PinderTheme
-import com.pinder.app.util.BirthDate
 import com.pinder.app.util.Resource
 import com.pinder.app.util.Resource.Status
 import com.pinder.app.viewmodels.SettingsState
-import java.util.Calendar
 
 class SettingsActions(
         val onBirthDate: (String) -> Unit = {},
@@ -120,28 +112,6 @@ fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, v
                 text = { Text(accountDeletion.message.orEmpty()) },
                 confirmButton = { TextButton(onClick = actions.onCloseDeletionError) { Text(stringResource(R.string.ok)) } })
     }
-}
-
-/** Allows only adults. The date can be written, or chosen in a calendar. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BirthDateDialog(date: String, onClose: () -> Unit, onSave: (String) -> Unit) {
-    val latest = remember { BirthDate.latestAllowed() }
-    val years = BirthDate.FIRST_YEAR..Calendar.getInstance().get(Calendar.YEAR)
-    val picker = rememberDatePickerState(
-            initialSelectedDateMillis = BirthDate.toMillis(date),
-            yearRange = years,
-            initialDisplayMode = DisplayMode.Input,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= latest
-            })
-    // The saved date may come from before the age was checked
-    val chosen = picker.selectedDateMillis?.takeIf { it <= latest }
-    DatePickerDialog(onDismissRequest = onClose,
-            confirmButton = {
-                TextButton(onClick = { chosen?.let { onSave(BirthDate.toText(it)) } }, enabled = chosen != null) { Text(stringResource(R.string.save)) }
-            },
-            dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }) { DatePicker(picker) }
 }
 
 @Composable

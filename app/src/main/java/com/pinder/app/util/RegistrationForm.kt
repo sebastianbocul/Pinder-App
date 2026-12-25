@@ -3,13 +3,14 @@ package com.pinder.app.util
 object RegistrationForm {
     /**
      * @param sex null when nothing is selected
+     * @param dateOfBirth empty when nothing is selected
      * @return what is wrong with the form, or null when it is correct
      */
     @JvmStatic
-    fun getProfileError(name: String, sex: String?, dateOfBirth: String, isDateComplete: Boolean): String? = when {
-        !isDateComplete -> "Fill all fields"
+    fun getProfileError(name: String, sex: String?, dateOfBirth: String): String? = when {
+        dateOfBirth.isEmpty() -> "Fill all fields"
         StringDateToAge().stringDateToAge(dateOfBirth) < 18 -> "You must be 18+"
-        sex == null || name.isEmpty() -> "Fill all fields"
+        sex == null || name.isBlank() -> "Fill all fields"
         else -> null
     }
 

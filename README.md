@@ -36,7 +36,7 @@ The people in the screenshots are drawings, and the data is made up.
 | Area | Used |
 |---|---|
 | Languages | Kotlin (logic and new screens), Java (older screens) |
-| UI | Jetpack Compose with Material 3 everywhere except signing in, registration and small windows, which still have XML layouts |
+| UI | Jetpack Compose with Material 3 on every screen; the tab bar and a few small windows still have XML layouts |
 | Architecture | MVVM, repositories, LiveData, RxJava 3 |
 | Dependency injection | Hilt |
 | Backend | Firebase Authentication, Realtime Database, Storage, Cloud Messaging |
@@ -116,7 +116,7 @@ The app was written in 2020 and is being modernised on the `develop` branch.
 - [x] Current Firebase, AdMob and Facebook SDKs, `targetSdk` 36 (Android 7 or newer)
 - [x] Screens reach Firebase data and accounts only through ViewModels
 - [x] Logic moved to Kotlin
-- [ ] Screens redesigned in Jetpack Compose; signing in, registration and small windows are left
+- [x] Screens redesigned in Jetpack Compose
 - [ ] Send push notifications from a backend; the app can currently only receive them
 
 ## Links and contact

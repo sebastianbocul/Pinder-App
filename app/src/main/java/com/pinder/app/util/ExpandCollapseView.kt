@@ -9,23 +9,12 @@ object ExpandCollapseView {
     private const val AD_BANNER_DURATION = 300L
 
     @JvmStatic
-    fun expand(view: View) = expand(view, null)
+    fun expandAdBanner(view: View) = expand(view)
 
     @JvmStatic
-    fun collapse(view: View) = collapse(view, null)
+    fun collapseAdBanner(view: View) = collapse(view)
 
-    @JvmStatic
-    fun expandAdBanner(view: View) = expand(view, AD_BANNER_DURATION)
-
-    @JvmStatic
-    fun collapseAdBanner(view: View) = collapse(view, AD_BANNER_DURATION)
-
-    @JvmStatic
-    fun decideExpandOrCollapse(view: View) {
-        if (view.visibility == View.VISIBLE) collapse(view) else expand(view)
-    }
-
-    private fun expand(view: View, duration: Long?) {
+    private fun expand(view: View) {
         val width = View.MeasureSpec.makeMeasureSpec((view.parent as View).width, View.MeasureSpec.EXACTLY)
         val height = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         view.measure(width, height)
@@ -33,15 +22,15 @@ object ExpandCollapseView {
         // Android may skip animations of views with a height of 0
         view.layoutParams.height = 1
         view.visibility = View.VISIBLE
-        animate(view, duration ?: oneDpPerMillisecond(view, targetHeight)) { time ->
+        animate(view) { time ->
             view.layoutParams.height = if (time == 1f) ViewGroup.LayoutParams.WRAP_CONTENT else (targetHeight * time).toInt()
             view.requestLayout()
         }
     }
 
-    private fun collapse(view: View, duration: Long?) {
+    private fun collapse(view: View) {
         val initialHeight = view.measuredHeight
-        animate(view, duration ?: oneDpPerMillisecond(view, initialHeight)) { time ->
+        animate(view) { time ->
             if (time == 1f) {
                 view.visibility = View.GONE
             } else {
@@ -51,15 +40,13 @@ object ExpandCollapseView {
         }
     }
 
-    private fun oneDpPerMillisecond(view: View, height: Int) = (height / view.resources.displayMetrics.density).toLong()
-
-    private fun animate(view: View, duration: Long, onTime: (Float) -> Unit) {
+    private fun animate(view: View, onTime: (Float) -> Unit) {
         val animation = object : Animation() {
             override fun applyTransformation(interpolatedTime: Float, transformation: Transformation?) = onTime(interpolatedTime)
 
             override fun willChangeBounds() = true
         }
-        animation.duration = duration
+        animation.duration = AD_BANNER_DURATION
         view.startAnimation(animation)
     }
 }

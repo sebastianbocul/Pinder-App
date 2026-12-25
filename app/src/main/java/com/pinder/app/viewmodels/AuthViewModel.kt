@@ -16,8 +16,6 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     fun getDisplayName(): String? = authRepository.getDisplayName()
 
-    fun fetchUserData(): LiveData<Resource<Boolean>> = authRepository.fetchUserData()
-
     fun signIn(credential: AuthCredential) = authRepository.signIn(credential)
 
     fun checkProfile() = authRepository.checkProfile()

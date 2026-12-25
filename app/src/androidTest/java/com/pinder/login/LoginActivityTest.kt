@@ -1,12 +1,9 @@
 package com.pinder.login
 
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner
-import com.pinder.app.R
 import com.pinder.app.StartActivity
 import com.pinder.app.util.RepeatRule
 import com.pinder.app.util.RepeatTest
@@ -32,35 +29,31 @@ class LoginActivityTest {
     fun test_isActivityInView() {
         val activityScenario = ActivityScenario.launch(StartActivity::class.java)
         logout(compose)
-        onView(withId(R.id.loginActivity)).check(matches(isDisplayed()))
-        loginEmail()
+        compose.onNodeWithText("Continue with email").assertExists()
+        loginEmail(compose)
     }
 
     @Test
     fun test_elements_visibility() {
         logout(compose)
         val activityScenario = ActivityScenario.launch(StartActivity::class.java)
-        onView(withId(R.id.regulationsTextView)).check(matches(isDisplayed()))
-        onView(withId(R.id.logo_text_view)).check(matches(isDisplayed()))
-        onView(withId(R.id.continue_email)).check(matches(isDisplayed()))
-        onView(withId(R.id.continue_facebook)).check(matches(isDisplayed()))
-        onView(withId(R.id.continue_google)).check(matches(isDisplayed()))
-        onView(withId(R.id.continue_with_phone)).check(matches(isDisplayed()))
-        onView(withId(R.id.smallLogo)).check(matches(isDisplayed()))
-        loginEmail()
+        for (text in listOf("Pinder", "Terms and conditions", "Privacy policy", "Continue with email", "Continue with Facebook", "Continue with Google", "Continue with phone")) {
+            compose.onNodeWithText(text).assertExists()
+        }
+        loginEmail(compose)
     }
 
     @Test
     @RepeatTest(5)
     fun test_loginEmail_goSettings_logout() {
         logout(compose)
-        loginEmail()
+        loginEmail(compose)
     }
 
     @Test
     @RepeatTest(5)
     fun test_loginGoogle_goSettings_logout() {
         logout(compose)
-        loginGoogle()
+        loginGoogle(compose)
     }
 }

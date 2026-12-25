@@ -1,7 +1,6 @@
 package com.pinder.app.persistance
 
 import android.util.Log
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
@@ -27,13 +26,6 @@ class AuthFirebase {
 
     /** The name from Google or Facebook, if there is one. */
     fun getDisplayName(): String? = auth.currentUser?.displayName
-
-    fun checkUserInFirebase(): LiveData<Resource<Boolean>> {
-        // New for every check, so that nobody gets the result for an earlier user
-        val isUserInFirebase = MutableLiveData<Resource<Boolean>>(Resource.loading(null))
-        readProfileExists { isUserInFirebase.value = it }
-        return isUserInFirebase
-    }
 
     fun signIn(credential: AuthCredential) {
         auth.signInWithCredential(credential)

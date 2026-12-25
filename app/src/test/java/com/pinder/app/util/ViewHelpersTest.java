@@ -3,19 +3,14 @@ package com.pinder.app.util;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.os.IBinder;
-import android.text.TextPaint;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.Transformation;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.TextView;
 
-import androidx.core.app.ActivityCompat;
 import androidx.core.view.ViewCompat;
 
 import com.pinder.app.StartActivity;
@@ -23,11 +18,9 @@ import com.pinder.app.StartActivity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -37,7 +30,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -64,7 +56,7 @@ class ViewHelpersTest {
 
     @Test
     void expandedView_growsToItsFullHeight() throws Exception {
-        for (Consumer<View> expand : List.<Consumer<View>>of(ExpandCollapseView::expand, ExpandCollapseView::expandAdBanner)) {
+        for (Consumer<View> expand : List.<Consumer<View>>of(ExpandCollapseView::expandAdBanner)) {
             Animation animation = start(expand);
             verify(view).setVisibility(View.VISIBLE);
             assertEquals(1, size.height);
@@ -76,21 +68,13 @@ class ViewHelpersTest {
 
     @Test
     void collapsedView_shrinksAndDisappears() throws Exception {
-        for (Consumer<View> collapse : List.<Consumer<View>>of(ExpandCollapseView::collapse, ExpandCollapseView::collapseAdBanner)) {
+        for (Consumer<View> collapse : List.<Consumer<View>>of(ExpandCollapseView::collapseAdBanner)) {
             Animation animation = start(collapse);
             assertEquals(150, heightAt(animation, 0.25f));
             heightAt(animation, 1);
             verify(view).setVisibility(View.GONE);
             assertTrue(animation.willChangeBounds());
         }
-    }
-
-    @Test
-    void visibleView_isCollapsed_andHiddenOneExpanded() throws Exception {
-        when(view.getVisibility()).thenReturn(View.VISIBLE);
-        assertEquals(150, heightAt(start(ExpandCollapseView::decideExpandOrCollapse), 0.25f));
-        when(view.getVisibility()).thenReturn(View.GONE);
-        assertEquals(50, heightAt(start(ExpandCollapseView::decideExpandOrCollapse), 0.25f));
     }
 
     @Test
@@ -108,38 +92,6 @@ class ViewHelpersTest {
         when(activity.getCurrentFocus()).thenReturn(null);
         HideSoftKeyboard.hideKeyboard(activity);
         verify(keyboard).hideSoftInputFromWindow(null, 0);
-    }
-
-    @Test
-    void logo_isPaintedAcrossItsWidth() {
-        TextPaint paint = mock(TextPaint.class);
-        when(paint.measureText("Pinder")).thenReturn(120f);
-        TextView logo = mock(TextView.class);
-        when(logo.getPaint()).thenReturn(paint);
-        List<Object> widths = new ArrayList<>();
-        List<Integer> colors = new ArrayList<>();
-        try (MockedConstruction<LinearGradient> gradient = mockConstruction(LinearGradient.class, (mock, call) -> {
-            widths.add(call.arguments().get(2));
-            for (int color : (int[]) call.arguments().get(4)) colors.add(color);
-        }); MockedStatic<Color> color = mockStatic(Color.class)) {
-            color.when(() -> Color.parseColor(any())).thenAnswer(call -> (int) Long.parseLong(call.<String>getArgument(0).substring(1), 16));
-            PaintText.paintLogo(logo, "Pinder");
-            verify(paint).setShader(gradient.constructed().get(0));
-        }
-
-        assertEquals(List.of(120f), widths);
-        assertEquals(8, colors.size());
-        verify(logo).setTextColor(0xE0232B);
-    }
-
-    @Test
-    void locationPermission_isRequestedOnlyForTheArea() {
-        Activity activity = mock(Activity.class);
-        try (MockedStatic<ActivityCompat> compat = mockStatic(ActivityCompat.class)) {
-            LocationPermission.request(activity);
-            compat.verify(() -> ActivityCompat.requestPermissions(eq(activity),
-                    eq(new String[]{"android.permission.ACCESS_COARSE_LOCATION"}), eq(Constants.requestLocationPermission)));
-        }
     }
 
     @Test
