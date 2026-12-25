@@ -46,6 +46,7 @@ import androidx.compose.ui.window.Dialog
 import coil3.compose.AsyncImage
 import com.pinder.app.R
 import com.pinder.app.models.Card
+import com.pinder.app.ui.AnswerButtons
 import com.pinder.app.ui.Avatar
 import com.pinder.app.ui.keepSwipes
 import com.pinder.app.ui.theme.PinderTheme
@@ -103,13 +104,7 @@ private fun Cards(cards: List<Card>, answerFromProfile: Answer?, onAnswer: (Card
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)) {
-            AnswerButton(R.drawable.ic_close_black_24dp, stringResource(R.string.cards_dislike), MaterialTheme.colorScheme.surfaceVariant,
-                    MaterialTheme.colorScheme.onSurfaceVariant) { answer(false) }
-            AnswerButton(R.drawable.ic_favorite, stringResource(R.string.cards_like), MaterialTheme.colorScheme.secondary,
-                    MaterialTheme.colorScheme.onSecondary) { answer(true) }
-        }
+        AnswerButtons(Modifier.padding(top = 16.dp, bottom = 4.dp), ::answer)
     }
 }
 
@@ -169,12 +164,6 @@ private fun LikesYou() =
                 Icon(painterResource(R.drawable.ic_favorite), null, Modifier.size(16.dp))
                 Text(stringResource(R.string.cards_likes_you), style = MaterialTheme.typography.labelLarge)
             }
-        }
-
-@Composable
-private fun AnswerButton(icon: Int, description: String, color: Color, contentColor: Color, onClick: () -> Unit) =
-        Surface(onClick = onClick, shape = CircleShape, color = color, contentColor = contentColor, shadowElevation = 2.dp, modifier = Modifier.size(68.dp)) {
-            Icon(painterResource(icon), description, Modifier.padding(18.dp))
         }
 
 @Composable

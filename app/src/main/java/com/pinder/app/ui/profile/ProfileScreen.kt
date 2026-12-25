@@ -35,13 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.pinder.app.R
+import com.pinder.app.ui.Dots
+import com.pinder.app.ui.Photo
 import com.pinder.app.ui.keepSwipes
 import com.pinder.app.ui.theme.PinderTheme
 import com.pinder.app.viewmodels.ProfileText
@@ -92,7 +91,7 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
     }
     val position = pager.currentPage
     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        if (photos.isEmpty()) Photo(null) else HorizontalPager(pager, Modifier.keepSwipes()) { Photo(photos[it]) }
+        if (photos.isEmpty()) Photo(null, stringResource(R.string.profile_photo)) else HorizontalPager(pager, Modifier.keepSwipes()) { Photo(photos[it], stringResource(R.string.profile_photo)) }
         if (photos.isNotEmpty() && position == 0) {
             Text(stringResource(R.string.profile_main_photo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(16.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
@@ -119,23 +118,6 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
                 dismissButton = { TextButton(onClick = { isDeleting = false }) { Text(stringResource(R.string.cancel)) } })
     }
 }
-
-@Composable
-private fun Photo(address: String?) {
-    val placeholder = painterResource(R.drawable.ic_profile_hq)
-    AsyncImage(model = address, contentDescription = stringResource(R.string.profile_photo), placeholder = placeholder, error = placeholder,
-            fallback = placeholder, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-}
-
-@Composable
-private fun Dots(count: Int, position: Int, modifier: Modifier) =
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f), CircleShape).padding(8.dp)) {
-            repeat(count) {
-                val color = if (it == position) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                Box(Modifier.size(8.dp).background(color, CircleShape))
-            }
-        }
 
 @Preview
 @Composable
