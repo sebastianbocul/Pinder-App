@@ -7,10 +7,14 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +36,7 @@ class SettingsScreenTest {
 
     private var state by mutableStateOf<SettingsState?>(SettingsState("14/05/1997", showMyLocation = true, sortByDistance = false))
     private var accountDeletion by mutableStateOf<Resource<Boolean>?>(null)
+    private var appearance by mutableStateOf(Appearance.PHONE)
     private val events = mutableListOf<String>()
 
     @Test
@@ -40,6 +45,29 @@ class SettingsScreenTest {
         compose.onNodeWithText("Show me on the map").assertIsOn().performClick().assertIsOff()
         compose.onNodeWithText("Nearest people first").assertIsOff().performClick().assertIsOn()
         assertEquals(listOf("location false", "sort true"), events)
+    }
+
+    @Test
+    fun appearance_isChosenInAWindow() {
+        show()
+        tap("Same as the phone")
+        compose.onNode(hasText("Same as the phone") and isSelectable()).assertIsSelected()
+        compose.onNodeWithText("Dark").assertIsNotSelected().performClick()
+        compose.onNodeWithText("Light").assertDoesNotExist()
+        compose.onNodeWithText("Dark").assertExists()
+        assertEquals(listOf("appearance DARK"), events)
+    }
+
+    @Test
+    fun appearance_staysAsItWas_whenTheSameIsChosenOrTheWindowIsClosed() {
+        appearance = Appearance.LIGHT
+        show()
+        tap("Appearance")
+        compose.onNode(hasText("Light") and isSelectable()).performClick()
+        tap("Appearance")
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Dark").assertDoesNotExist()
+        assertEquals(emptyList<String>(), events)
     }
 
     @Test
@@ -149,7 +177,7 @@ class SettingsScreenTest {
 
     private fun show(isDebug: Boolean = false) = compose.setContent {
         PinderTheme {
-            SettingsScreen(state, accountDeletion, "1.7", isDebug, SettingsActions(
+            SettingsScreen(state, appearance, accountDeletion, "1.7", isDebug, SettingsActions(
                     onBirthDate = { events += "date $it" },
                     onShowMyLocation = {
                         events += "location $it"
@@ -158,6 +186,10 @@ class SettingsScreenTest {
                     onSortByDistance = {
                         events += "sort $it"
                         state = state!!.copy(sortByDistance = it)
+                    },
+                    onAppearance = {
+                        events += "appearance $it"
+                        appearance = it
                     },
                     onReport = { events += "report $it" },
                     onSignOut = { events += "sign out" },

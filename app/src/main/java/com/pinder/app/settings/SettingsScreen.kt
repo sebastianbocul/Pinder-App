@@ -1,6 +1,7 @@
 package com.pinder.app.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -9,12 +10,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -44,6 +48,7 @@ class SettingsActions(
         val onBirthDate: (String) -> Unit = {},
         val onShowMyLocation: (Boolean) -> Unit = {},
         val onSortByDistance: (Boolean) -> Unit = {},
+        val onAppearance: (Appearance) -> Unit = {},
         val onReport: (message: String) -> Unit = {},
         val onSignOut: () -> Unit = {},
         val onDeleteAccount: () -> Unit = {},
@@ -56,8 +61,10 @@ class SettingsActions(
  * @param isDebug shows buttons for testing, and hides deleting so that it is not tapped by accident
  */
 @Composable
-fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, version: String, isDebug: Boolean, actions: SettingsActions) {
+fun SettingsScreen(state: SettingsState?, appearance: Appearance, accountDeletion: Resource<Boolean>?, version: String, isDebug: Boolean,
+                   actions: SettingsActions) {
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
+    var isChoosingAppearance by rememberSaveable { mutableStateOf(false) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
     var isReporting by rememberSaveable { mutableStateOf(false) }
     var document by rememberSaveable { mutableStateOf<Document?>(null) }
@@ -71,6 +78,7 @@ fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, v
                         state.sortByDistance, actions.onSortByDistance)
             }
             Section(stringResource(R.string.settings_app)) {
+                Item(stringResource(R.string.settings_appearance), stringResource(appearance.title)) { isChoosingAppearance = true }
                 Item(stringResource(R.string.settings_report)) { isReporting = true }
                 Item(stringResource(R.string.settings_privacy)) { document = Document.PRIVACY }
                 Item(stringResource(R.string.settings_terms)) { document = Document.TERMS }
@@ -93,6 +101,12 @@ fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, v
         BirthDateDialog(state.birthDate, onClose = { isChoosingDate = false }) {
             isChoosingDate = false
             if (it != state.birthDate) actions.onBirthDate(it)
+        }
+    }
+    if (isChoosingAppearance) {
+        AppearanceDialog(appearance, onClose = { isChoosingAppearance = false }) {
+            isChoosingAppearance = false
+            if (it != appearance) actions.onAppearance(it)
         }
     }
     if (isReporting) {
@@ -121,6 +135,25 @@ fun SettingsScreen(state: SettingsState?, accountDeletion: Resource<Boolean>?, v
                 confirmButton = { TextButton(onClick = actions.onCloseDeletionError) { Text(stringResource(R.string.ok)) } })
     }
 }
+
+@Composable
+private fun AppearanceDialog(current: Appearance, onClose: () -> Unit, onChoose: (Appearance) -> Unit) =
+        AlertDialog(onDismissRequest = onClose,
+                title = { Text(stringResource(R.string.settings_appearance)) },
+                text = {
+                    Column(Modifier.selectableGroup()) {
+                        for (appearance in Appearance.entries) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    modifier = Modifier.fillMaxWidth().selectable(appearance == current, role = Role.RadioButton) { onChoose(appearance) }
+                                            .padding(vertical = 14.dp)) {
+                                // The whole row reacts to taps
+                                RadioButton(selected = appearance == current, onClick = null)
+                                Text(stringResource(appearance.title), style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } })
 
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -152,5 +185,5 @@ private fun Texts(title: String, details: String?, color: Color) {
 @Preview
 @Composable
 private fun SettingsPreview() = PinderTheme {
-    SettingsScreen(SettingsState("14/05/1997", true, false), null, "1.7", false, SettingsActions())
+    SettingsScreen(SettingsState("14/05/1997", true, false), Appearance.PHONE, null, "1.7", false, SettingsActions())
 }
