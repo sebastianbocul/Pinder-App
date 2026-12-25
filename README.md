@@ -82,6 +82,12 @@ cp config/placeholder/strings.xml app/src/main/res/values/strings.xml
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
+To see which lines the tests run, open `app/build/reports/coverage/test/debug/index.html` after:
+
+```bash
+./gradlew createDebugUnitTestCoverageReport -Pcoverage
+```
+
 ### Running with a local Firebase
 
 With the placeholders, debug builds use Firebase emulators on your computer, so you can register and sign in with email without a Firebase project. Install the [Firebase CLI](https://firebase.google.com/docs/cli), then run:
