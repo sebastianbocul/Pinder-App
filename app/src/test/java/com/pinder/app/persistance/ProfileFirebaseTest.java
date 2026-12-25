@@ -111,6 +111,14 @@ class ProfileFirebaseTest {
     }
 
     @Test
+    void gapAfterTheFirstImage_losesNoImages() {
+        firebase.set("Users/me/images/1", null);
+        firebase.set("Users/me/images/2", image("b"));
+        load();
+        assertEquals(Arrays.asList(image("a"), image("b")), firebase.get("Users/me/images"));
+    }
+
+    @Test
     void editedProfile_isSaved() {
         ProfileFirebase profile = load();
         profile.saveUserInformation("Anna", "");

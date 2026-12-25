@@ -60,7 +60,5 @@ object ValidateUserByPreferences {
                 distance <= theirTag.requireText("maxDistance").toDouble()
     }
 
-    private fun DataSnapshot.text(key: String): String? = child(key).value?.toString()
-
     private fun DataSnapshot.requireText(key: String): String = requireNotNull(text(key)) { "$key is missing" }
 }

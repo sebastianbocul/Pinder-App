@@ -1,0 +1,182 @@
+package com.pinder.app.persistance
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Matrix
+import android.net.Uri
+import android.provider.MediaStore
+import android.util.Log
+import androidx.exifinterface.media.ExifInterface
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.storage.FirebaseStorage
+import com.pinder.app.models.ProfileMessage
+import com.pinder.app.util.Event
+import com.pinder.app.util.Resource
+import com.pinder.app.util.readOnce
+import com.pinder.app.util.text
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+
+/** The current user's profile. Images are saved as a list, and the first one is the profile picture. */
+class ProfileFirebase(private val context: Context) {
+    private val userId = FirebaseAuth.getInstance().currentUser!!.uid
+    private val userReference = FirebaseDatabase.getInstance().reference.child("Users").child(userId)
+    private val imagesReference = userReference.child("images")
+    private val nameLD = MutableLiveData<Resource<String>>()
+    private val descriptionLD = MutableLiveData<Resource<String>>()
+    private val imagesLD = MutableLiveData<Resource<ArrayList<String>>>()
+    private val messageLD = MutableLiveData<Event<ProfileMessage>>()
+    private val showProgressBarLD = MutableLiveData(false)
+
+    /** Names of the image files, in the order of the images. */
+    private var fileNames = emptyList<String>()
+    private var chosenPosition = 0
+    private var chosenFileName: String? = null
+
+    val name: LiveData<Resource<String>> get() = nameLD
+    val description: LiveData<Resource<String>> get() = descriptionLD
+    val images: LiveData<Resource<ArrayList<String>>> get() = imagesLD
+    val message: LiveData<Event<ProfileMessage>> get() = messageLD
+    val showProgressBar: LiveData<Boolean> get() = showProgressBarLD
+
+    init {
+        removeGapsBetweenImages()
+        loadUser()
+    }
+
+    fun loadImages() = imagesReference.readOnce { saved ->
+        saved.child("$chosenPosition").text("name")?.let { chosenFileName = it }
+        fileNames = saved.children.map { it.text("name").orEmpty() }
+        imagesLD.value = Resource.success(saved.children.mapTo(ArrayList()) { it.text("uri").orEmpty() })
+    }
+
+    fun setImagePosition(position: Int) {
+        chosenPosition = position
+        fileNames.getOrNull(position)?.let { chosenFileName = it }
+    }
+
+    fun saveUserInformation(name: String, description: String) {
+        nameLD.postValue(Resource.success(name))
+        descriptionLD.postValue(Resource.success(description))
+        userReference.updateChildren(mapOf("name" to name, "description" to description))
+    }
+
+    /** Deletes the chosen image. */
+    fun deleteImage() {
+        val fileName = chosenFileName ?: return
+        imageFile(fileName).delete()
+                .addOnSuccessListener { report(ProfileMessage.IMAGE_DELETED) }
+                .addOnFailureListener { report(ProfileMessage.IMAGE_NOT_DELETED) }
+        imagesReference.child("$chosenPosition").removeValue()
+        imagesReference.readOnce { left ->
+            saveImages(left.children.map { it.value })
+            loadUser()
+            chosenPosition = 0
+            loadImages()
+        }
+    }
+
+    /** Makes the chosen image the profile picture. */
+    fun setDefault() = imagesReference.readOnce { saved ->
+        val first = saved.child("0")
+        val chosen = saved.child("$chosenPosition")
+        imagesReference.child("0").setValue(chosen.value)
+        imagesReference.child("$chosenPosition").setValue(first.value)
+        userReference.child("profileImageUrl").setValue(chosen.child("uri").value)
+        report(ProfileMessage.PROFILE_PICTURE_CHANGED)
+        setImagePosition(0)
+        loadImages()
+    }
+
+    fun addImage(picture: Uri) {
+        showProgressBarLD.value = true
+        val bitmap = readBitmap(picture)
+        if (bitmap == null) {
+            onImageNotAdded()
+            return
+        }
+        val fileName = imagesReference.push().key!!
+        val file = imageFile(fileName)
+        val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+        file.putBytes(jpeg.toByteArray())
+                .addOnFailureListener { onImageNotAdded() }
+                .addOnSuccessListener {
+                    file.downloadUrl
+                            .addOnSuccessListener { uri -> onImageUploaded(fileName, uri) }
+                            .addOnFailureListener { onImageNotAdded() }
+                }
+    }
+
+    private fun onImageUploaded(fileName: String, uri: Uri) {
+        val position = imagesLD.value?.data?.size ?: 0
+        imagesReference.updateChildren(mapOf("$position" to mapOf("uri" to uri.toString(), "name" to fileName)))
+        report(ProfileMessage.IMAGE_ADDED)
+        loadImages()
+        loadUser()
+        showProgressBarLD.value = false
+    }
+
+    private fun onImageNotAdded() {
+        report(ProfileMessage.IMAGE_NOT_ADDED)
+        showProgressBarLD.value = false
+    }
+
+    private fun report(message: ProfileMessage) {
+        messageLD.value = Event(message)
+    }
+
+    private fun imageFile(name: String) =
+            FirebaseStorage.getInstance().reference.child("images").child(userId).child(name)
+
+    /** Also makes sure that the first image is the profile picture. */
+    private fun loadUser() = userReference.readOnce { user ->
+        if (!user.exists()) return@readOnce
+        user.text("name")?.let { nameLD.value = Resource.success(it) }
+        user.text("description")?.let { descriptionLD.value = Resource.success(it) }
+        val images = user.child("images")
+        val profilePicture = if (images.exists()) images.child("0").text("uri") else "default"
+        if (profilePicture != null) userReference.child("profileImageUrl").setValue(profilePicture)
+    }
+
+    /** Images are found by their position, so the positions have to be 0, 1, 2... */
+    private fun removeGapsBetweenImages() = imagesReference.readOnce { saved ->
+        val hasGaps = saved.children.withIndex().any { (position, image) -> image.key != "$position" }
+        if (hasGaps) saveImages(saved.children.map { it.value })
+    }
+
+    private fun saveImages(images: List<Any?>) {
+        imagesReference.setValue(images)
+    }
+
+    /** Returns null when the picture cannot be read. */
+    @Suppress("DEPRECATION") // The replacement needs Android 9
+    private fun readBitmap(picture: Uri): Bitmap? = try {
+        val bitmap = MediaStore.Images.Media.getBitmap(context.contentResolver, picture)
+        val orientation = context.contentResolver.openInputStream(picture)?.use {
+            ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> rotate(bitmap, 90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> rotate(bitmap, 180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> rotate(bitmap, 270f)
+            else -> bitmap
+        }
+    } catch (e: IOException) {
+        Log.w(TAG, "readBitmap: ", e)
+        null
+    }
+
+    private fun rotate(bitmap: Bitmap, angle: Float): Bitmap {
+        val rotation = Matrix()
+        rotation.postRotate(angle)
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, rotation, true)
+    }
+
+    private companion object {
+        const val TAG = "ProfileFirebase"
+        const val JPEG_QUALITY = 20
+    }
+}
