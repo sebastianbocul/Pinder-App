@@ -2,7 +2,9 @@ package com.pinder.app.viewmodels;
 
 import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.Card;
-import com.pinder.app.repository.MainRepository;
+import com.pinder.app.repository.CardsRepository;
+import com.pinder.app.repository.LikesRepository;
+import com.pinder.app.repository.NotificationsRepository;
 import com.pinder.app.util.Event;
 import com.pinder.app.util.Resource;
 
@@ -27,9 +29,11 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MainDispatcherExtension.class)
 class MainViewModelTest {
-    private final MutableStateFlow<Resource<ArrayList<Card>>> found = MutableStateFlow(null);
+    private final MutableStateFlow<Resource<List<Card>>> found = MutableStateFlow(null);
     private final MutableStateFlow<Event<Card>> matches = MutableStateFlow(null);
-    private final MainRepository repository = mock(MainRepository.class);
+    private final MutableStateFlow<Boolean> nearestFirst = MutableStateFlow(true);
+    private final CardsRepository cards = mock(CardsRepository.class);
+    private final LikesRepository likes = mock(LikesRepository.class);
     private final Card near = card("near", 1, false);
     private final Card far = card("far", 50, false);
     private final Card fan = card("fan", 90, true);
@@ -37,10 +41,10 @@ class MainViewModelTest {
 
     @BeforeEach
     void setup() {
-        when(repository.getFoundCards()).thenReturn(found);
-        when(repository.getNewMatch()).thenReturn(matches);
-        when(repository.getSortByDistance()).thenReturn("true");
-        viewModel = new MainViewModel(repository);
+        when(cards.getFoundCards()).thenReturn(found);
+        when(likes.getNewMatch()).thenReturn(matches);
+        when(cards.getNearestFirst()).thenReturn(nearestFirst);
+        viewModel = new MainViewModel(cards, likes, mock(NotificationsRepository.class));
         show(viewModel.getState());
         show(viewModel.getNewMatch());
     }
@@ -58,9 +62,11 @@ class MainViewModelTest {
 
     @Test
     void withoutSortingByDistance_othersKeepTheirOrder() {
-        when(repository.getSortByDistance()).thenReturn("false");
+        nearestFirst.setValue(false);
         finish(far, near, fan);
         assertEquals(Arrays.asList("fan", "far", "near"), shown());
+        nearestFirst.setValue(true);
+        assertEquals(Arrays.asList("fan", "near", "far"), shown());
     }
 
     @Test

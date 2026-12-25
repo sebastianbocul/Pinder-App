@@ -65,13 +65,8 @@ class MainFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        mainViewModel.fetchDataOrUpdateLocationAndFetchData()
-        mainViewModel.updateToken()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        mainViewModel.checkUserStatus()
+        mainViewModel.findPeople()
+        mainViewModel.registerForNotifications()
     }
 
     private fun answer(card: Card, isLiked: Boolean) {

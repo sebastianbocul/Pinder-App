@@ -5,7 +5,9 @@ import com.pinder.app.MainDispatcherExtension;
 import com.pinder.app.models.Card;
 import com.pinder.app.models.NewUser;
 import com.pinder.app.repository.AuthRepository;
-import com.pinder.app.repository.MainRepository;
+import com.pinder.app.repository.CardsRepository;
+import com.pinder.app.repository.LikesRepository;
+import com.pinder.app.repository.NotificationsRepository;
 import com.pinder.app.repository.SettingsRepository;
 import com.pinder.app.repository.UserProfileRepository;
 
@@ -52,23 +54,25 @@ class PassedOnCallsTest {
 
     @Test
     void main() {
-        MainRepository repository = mock(MainRepository.class);
-        when(repository.getFoundCards()).thenReturn(MutableStateFlow(null));
-        when(repository.getNewMatch()).thenReturn(MutableStateFlow(null));
-        MainViewModel viewModel = new MainViewModel(repository);
+        CardsRepository cards = mock(CardsRepository.class);
+        LikesRepository likes = mock(LikesRepository.class);
+        NotificationsRepository notifications = mock(NotificationsRepository.class);
+        when(cards.getFoundCards()).thenReturn(MutableStateFlow(null));
+        when(cards.getNearestFirst()).thenReturn(MutableStateFlow(false));
+        when(likes.getNewMatch()).thenReturn(MutableStateFlow(null));
+        MainViewModel viewModel = new MainViewModel(cards, likes, notifications);
         Card card = new Card("adam", "Adam", "default", Collections.emptyList(), "Male", "01/01/1990", "",
                 Collections.emptyMap(), 1, "", false, "");
 
         viewModel.like(card);
-        verify(repository).like(card);
+        verify(likes).like(card);
         viewModel.dislike(card);
-        verify(repository).dislike(card);
-        viewModel.updateToken();
-        verify(repository).updateToken();
-        viewModel.checkUserStatus();
-        verify(repository).checkUserStatus();
-        viewModel.fetchDataOrUpdateLocationAndFetchData();
-        verify(repository).fetchDataOrUpdateLocationAndFetchData();
+        verify(likes).dislike(card);
+        viewModel.registerForNotifications();
+        verify(notifications).register();
+        viewModel.findPeople();
+        // Mockito leaves out the continuation of suspend functions
+        verify(cards).search(null);
     }
 
     @Test
