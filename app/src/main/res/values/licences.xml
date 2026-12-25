@@ -9,7 +9,7 @@
         <a href="https://developer.android.com/jetpack">AndroidX and Jetpack Compose</a><br>
         <a href="https://github.com/firebase/firebase-android-sdk">Firebase</a><br>
         <a href="https://github.com/firebase/geofire-android">GeoFire</a><br>
-        <a href="https://github.com/googlemaps/android-maps-compose">Maps Compose</a><br>
+        <!-- <a href="https://github.com/googlemaps/android-maps-compose">Maps Compose</a><br> -->
         <a href="https://github.com/google/dagger">Dagger and Hilt</a><br>
         <a href="https://github.com/JetBrains/kotlin">Kotlin</a><br>
         <a href="https://github.com/Kotlin/kotlinx.coroutines">Kotlin coroutines</a><br>

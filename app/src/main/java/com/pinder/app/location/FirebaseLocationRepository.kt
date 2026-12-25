@@ -3,7 +3,6 @@ package com.pinder.app.location
 import android.location.Address
 import com.firebase.geofire.GeoFire
 import com.firebase.geofire.GeoLocation
-import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.pinder.app.common.read

@@ -1,5 +1,7 @@
 package com.pinder.app.main
 
+// Ads are switched off, and their library is commented out in app/build.gradle
+/*
 import android.app.Activity
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
@@ -37,3 +39,4 @@ class FullScreenAd(private val activity: Activity) {
         afterAd()
     }
 }
+*/

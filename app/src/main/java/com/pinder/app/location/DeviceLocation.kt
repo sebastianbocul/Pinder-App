@@ -7,7 +7,6 @@ import android.location.Geocoder
 import android.location.Location
 import android.util.Log
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.model.LatLng
 import java.io.IOException
 import java.util.Locale
 

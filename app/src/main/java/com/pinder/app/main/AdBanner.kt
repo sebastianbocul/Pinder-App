@@ -1,5 +1,7 @@
 package com.pinder.app.main
 
+// Ads are switched off, and their library is commented out in app/build.gradle
+/*
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -32,3 +34,4 @@ fun AdBanner() {
             },
             onRelease = AdView::destroy)
 }
+*/

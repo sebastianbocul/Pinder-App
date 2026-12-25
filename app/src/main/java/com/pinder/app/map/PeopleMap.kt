@@ -1,5 +1,7 @@
 package com.pinder.app.map
 
+// The map is switched off, and its libraries are commented out in app/build.gradle
+/*
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
@@ -101,3 +103,4 @@ private suspend fun loadIcon(context: Context, picture: Any?, size: Int): Bitmap
     val image = SingletonImageLoader.get(context).execute(request).image ?: return null
     return BitmapDescriptorFactory.fromBitmap(image.toBitmap())
 }
+*/

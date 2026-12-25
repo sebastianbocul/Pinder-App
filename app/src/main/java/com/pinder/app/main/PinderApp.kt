@@ -19,7 +19,7 @@ import com.pinder.app.location.LocationPermission
 import com.pinder.app.login.LocationPermissionRoute
 import com.pinder.app.login.LoginRoute
 import com.pinder.app.login.RegistrationRoute
-import com.pinder.app.map.MapRoute
+// import com.pinder.app.map.MapRoute
 import com.pinder.app.profile.FirstPhotoRoute
 import com.pinder.app.profile.ProfileRoute
 import com.pinder.app.settings.BlockedRoute
@@ -97,7 +97,8 @@ fun PinderApp(chatToOpen: Route.Chat?, onChatOpened: () -> Unit, onSignedOut: ()
                             })
                 }
                 entry<Route.Chat> { ChatRoute(it, onOpenProfile = { opened.add(Route.Profile(it.matchId, isOnCard = false)) }, onBack = ::back) }
-                entry<Route.Map> { MapRoute(onOpen = opened::add, onBack = ::back) }
+                // The map is switched off
+                // entry<Route.Map> { MapRoute(onOpen = opened::add, onBack = ::back) }
             })
 }
 
