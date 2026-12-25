@@ -49,6 +49,15 @@
     <string name="profile_photo_deleted">Photo deleted</string>
     <string name="profile_photo_not_deleted">The photo could not be deleted</string>
     <string name="profile_main_photo_changed">Main photo changed</string>
+    <string name="user_photo">Photo %1$d of %2$d</string>
+    <string name="user_no_photo">No photo</string>
+    <string name="user_report">Report</string>
+    <string name="user_report_title">Report %1$s?</string>
+    <string name="user_report_hint">What happened?</string>
+    <string name="user_reported">Thank you, the report was sent</string>
+    <string name="user_unmatch">Unmatch</string>
+    <string name="user_unmatch_title">Unmatch %1$s?</string>
+    <string name="user_unmatch_details">Your chat will be deleted for both of you, and you will not see each other again.</string>
     <string name="settings_you">You</string>
     <string name="settings_birth_date">Date of birth</string>
     <string name="settings_show_location">Show me on the map</string>

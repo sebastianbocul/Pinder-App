@@ -14,8 +14,6 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.rules.activityScenarioRule
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner
@@ -73,7 +71,8 @@ class TagsFragmentTest {
         openCards()
         waitForText("km away")
         compose.onNodeWithText("km away", substring = true).performClick()
-        onView(withId(R.id.userProfileActivity)).check(matches(isDisplayed()))
+        // Only the profile has it
+        waitForText("Report")
         pressBack()
 
         openTags()
