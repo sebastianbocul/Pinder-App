@@ -10,4 +10,7 @@ interface LikesRepository {
     fun like(card: Card)
 
     fun dislike(card: Card)
+
+    /** Takes [dislike] back. */
+    fun undoDislike(card: Card)
 }

@@ -88,7 +88,7 @@ fun PinderApp(chatToOpen: Route.Chat?, onChatOpened: () -> Unit, onSignedOut: ()
                             // Also closes the chat or the map from which it was opened
                             onUnmatched = { while (opened.size > 1) back() },
                             onBlocked = {
-                                if (route.isOnCard) answerFromProfile = Answer(route.userId, isLiked = false)
+                                if (route.isOnCard) answerFromProfile = Answer(route.userId, isLiked = false, isBlocked = true)
                                 while (opened.size > 1) back()
                             })
                 }

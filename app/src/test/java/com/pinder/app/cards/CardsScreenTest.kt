@@ -214,6 +214,18 @@ class CardsScreenTest {
         assertEquals(listOf("write", "close"), events)
     }
 
+    @Test
+    fun dislike_canBeUndone_alsoAfterTheLastCard() {
+        val adam = card("Adam")
+        show()
+        compose.onNodeWithContentDescription("Bring the last person back").assertDoesNotExist()
+        state = state.copy(disliked = adam)
+        compose.onNodeWithContentDescription("Bring the last person back").performClick()
+        assertEquals(listOf("undo"), events)
+        state = state.copy(cards = listOf(adam), disliked = null)
+        compose.onNodeWithText("Adam is close").assertExists()
+    }
+
     private fun swipeCard(name: String, distance: Float, durationMillis: Long = 200) {
         compose.onNodeWithText("$name is close").performTouchInput {
             swipe(center, center + Offset(distance, 0f), durationMillis)
@@ -234,7 +246,8 @@ class CardsScreenTest {
                         },
                         onOpenProfile = { events += "profile ${it.name}" },
                         onOpenPreferences = { events += "preferences" },
-                        onSearchAgain = { events += "again" })
+                        onSearchAgain = { events += "again" },
+                        onUndo = { events += "undo" })
             }
         }
     }
