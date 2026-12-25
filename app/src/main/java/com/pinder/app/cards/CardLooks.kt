@@ -57,6 +57,7 @@ import kotlin.math.roundToInt
 /** One person, drawn in the way of the current look. Fills its place. */
 @Composable
 internal fun CardInLook(card: Card, onOpen: () -> Unit) = when (LocalLook.current) {
+    Look.CLOSER -> CloserCard(card, onOpen)
     Look.LINE -> StationCard(card, onOpen)
     Look.BOOTH -> BoothCard(card, onOpen)
     Look.LETTERS -> LetterCard(card, onOpen)

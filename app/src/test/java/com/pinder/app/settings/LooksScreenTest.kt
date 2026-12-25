@@ -33,25 +33,25 @@ class LooksScreenTest {
     fun look_isChangedAndRemembered() {
         val viewModel = LooksViewModel(PhoneSettings(context))
         compose.setContent { viewModel.uiState.collectAsStateWithLifecycle().value.let { look -> PinderTheme(look) { LooksScreen(look, viewModel::choose, {}) } } }
-        find(Look.LINE).assertIsSelected()
+        find(Look.DEFAULT).assertIsSelected()
         find(Look.MANGA).assertIsNotSelected().performClick()
         find(Look.MANGA).assertIsSelected()
-        find(Look.LINE).assertIsNotSelected()
+        find(Look.DEFAULT).assertIsNotSelected()
         // As after starting the app again
         assertEquals(Look.MANGA, PhoneSettings(context).look.value)
     }
 
     @Test
     fun pictures_areNotReadAloud() {
-        compose.setContent { PinderTheme { LooksScreen(Look.LINE, {}, {}) } }
+        compose.setContent { PinderTheme { LooksScreen(Look.DEFAULT, {}, {}) } }
         compose.onAllNodesWithText("Discover").fetchSemanticsNodes().let { assertEquals(0, it.size) }
     }
 
     @Test
     fun allLooks_areOnTheList() {
-        compose.setContent { PinderTheme { LooksScreen(Look.LINE, {}, {}) } }
+        compose.setContent { PinderTheme { LooksScreen(Look.DEFAULT, {}, {}) } }
         assertEquals(10, Look.entries.count { it.isAnime })
-        assertEquals(10, Look.entries.count { !it.isAnime })
+        assertEquals(11, Look.entries.count { !it.isAnime })
         for (look in Look.entries) find(look).assertExists()
     }
 

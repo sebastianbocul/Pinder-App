@@ -28,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class CardsScreenTest {
@@ -41,18 +42,46 @@ class CardsScreenTest {
     @Test
     fun card_showsTheMostImportantThings() {
         show(card("Adam"))
-        compose.onNodeWithText("Adam, ", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Adam is close").assertIsDisplayed()
         compose.onNodeWithText("5 km away").assertIsDisplayed()
-        compose.onNodeWithText("#bike #music").assertIsDisplayed()
+        compose.onNodeWithText("#bike #music", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Likes you").assertDoesNotExist()
     }
 
     @Test
     fun nextCard_isNotReadBeforeItsTurn() {
         show(card("Adam"), card("Ewa"))
-        compose.onNodeWithText("Ewa, ", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Ewa is close").assertDoesNotExist()
         compose.onNodeWithContentDescription("Dislike").performClick()
-        compose.onNodeWithText("Ewa, ", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ewa is close").assertIsDisplayed()
+    }
+
+    @Test
+    fun nextPerson_goesToTheMiddleAfterATap() {
+        show(card("Adam"), card("Ewa"), card("Ola"))
+        compose.onNodeWithContentDescription("Next: Ola, 5 km away").performClick()
+        compose.onNodeWithText("Ola is close").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Next: Adam, 5 km away").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Like").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("like Ola"), events)
+        compose.onNodeWithText("Adam is close").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp")
+    fun lowScreen_showsTheTextNextToThePhoto() {
+        show(card("Adam", likesMe = true), card("Ewa"))
+        for (text in listOf("Adam is close", "5 km away", "Likes you")) compose.onNodeWithText(text).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Like").assertIsDisplayed()
+    }
+
+    @Test
+    fun somebodyFarAway_isNotCalledClose() {
+        show(card("Adam").copy(distance = 120.0))
+        compose.onNodeWithText("120 km away").assertIsDisplayed()
+        compose.onNodeWithText("Adam").assertIsDisplayed()
+        compose.onNodeWithText("is close", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -68,7 +97,7 @@ class CardsScreenTest {
         swipeCard("Ewa", -250f)
 
         assertEquals(listOf("like Adam", "dislike Ewa"), events)
-        compose.onNodeWithText("Ola, ", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ola is close").assertIsDisplayed()
     }
 
     @Test
@@ -77,7 +106,7 @@ class CardsScreenTest {
         swipeCard("Adam", 45f, durationMillis = 2000)
 
         assertEquals(emptyList<String>(), events)
-        compose.onNodeWithText("Adam, ", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Adam is close").assertIsDisplayed()
     }
 
     @Test
@@ -104,7 +133,7 @@ class CardsScreenTest {
     @Test
     fun tappedCard_opensTheProfile() {
         show(card("Adam"))
-        compose.onNodeWithText("Adam, ", substring = true).performClick()
+        compose.onNodeWithText("Adam is close").performClick()
         assertEquals(listOf("profile Adam"), events)
     }
 
@@ -148,14 +177,14 @@ class CardsScreenTest {
         photos.performTouchInput { click(percentOffset(0.9f, 0.3f)) }
         photos.performTouchInput { click(percentOffset(0.1f, 0.3f)) }
         assertEquals(emptyList<String>(), events)
-        compose.onNodeWithText("Adam, ", substring = true).performClick()
+        compose.onNodeWithText("Adam is close").performClick()
         assertEquals(listOf("profile Adam"), events)
     }
 
     @Test
     fun onlyPhoto_opensTheProfile() {
         show(card("Adam"))
-        compose.onNodeWithText("Adam, ", substring = true).performTouchInput { click(topCenter - Offset(0f, 20f)) }
+        compose.onNodeWithText("Adam is close").performTouchInput { click(topCenter - Offset(0f, 130f)) }
         assertEquals(listOf("profile Adam"), events)
     }
 
@@ -186,7 +215,7 @@ class CardsScreenTest {
     }
 
     private fun swipeCard(name: String, distance: Float, durationMillis: Long = 200) {
-        compose.onNodeWithText("$name, ", substring = true).performTouchInput {
+        compose.onNodeWithText("$name is close").performTouchInput {
             swipe(center, center + Offset(distance, 0f), durationMillis)
         }
         compose.waitForIdle()

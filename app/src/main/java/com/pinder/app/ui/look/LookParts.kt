@@ -74,6 +74,7 @@ fun LookTitle(text: String, modifier: Modifier = Modifier, style: TextStyle = Ma
     Box(modifier) {
         when (LocalLook.current.heading) {
             Heading.PLAIN -> Title(colors.primary)
+            Heading.INK -> Title(colors.onBackground)
             Heading.SIGN -> Title(colors.onPrimary, Modifier.background(colors.primary, LocalLook.current.button).padding(horizontal = 14.dp, vertical = 4.dp))
             Heading.UNDERLINE -> Title(colors.primary, Modifier.drawBehind {
                 for (y in listOf(size.height, size.height + 3.dp.toPx())) drawLine(colors.secondary, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx())
@@ -158,6 +159,11 @@ fun Modifier.framed(shape: Shape, color: Color = MaterialTheme.colorScheme.prima
 fun Emblem(size: Dp, modifier: Modifier = Modifier) {
     val look = LocalLook.current
     val colors = MaterialTheme.colorScheme
+    if (look == Look.CLOSER) {
+        val hearts = HeartColors.current
+        val middle = listOf(colors.primary, colors.onPrimary)
+        return Box(modifier.size(size).drawBehind { nestedHearts(center, listOf(1f, 0.76f, 0.52f, 0.27f).map { this.size.width * it }, listOf(hearts[2], hearts[3]) + middle) })
+    }
     // A heart in a heart would not be seen
     val shape = if (look.avatar == LookShapes.Heart) LookShapes.Scallop else look.avatar
     Box(modifier.size(size).background(colors.primary, shape).framed(shape, colors.secondary), contentAlignment = Alignment.Center) {
@@ -167,6 +173,7 @@ fun Emblem(size: Dp, modifier: Modifier = Modifier) {
 
 /** @param isLast whether it is the last of a few messages in a row, which has a tail in some looks */
 fun Look.bubble(isMine: Boolean, isLast: Boolean): Shape = when (this) {
+    Look.CLOSER -> RoundedCornerShape(22.dp)
     Look.POSTER, Look.BOOTH, Look.LETTERS, Look.SNAPSHOTS -> RoundedCornerShape(2.dp)
     Look.PILOT -> CutCornerShape(topStart = if (isMine) 10.dp else 0.dp, topEnd = if (isMine) 0.dp else 10.dp, bottomEnd = 0.dp, bottomStart = 0.dp)
     Look.CITY -> if (isMine) CutCornerShape(topStart = 12.dp) else CutCornerShape(topEnd = 12.dp)

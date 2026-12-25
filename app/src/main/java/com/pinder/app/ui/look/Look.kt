@@ -13,13 +13,13 @@ import androidx.compose.ui.unit.dp
 import com.pinder.app.R
 
 /** How the tabs at the bottom look. */
-enum class Navigation { BAR, STATIONS, PILL, WORDS, FOLDERS, HANGING, MENU, PANEL, STICKERS }
+enum class Navigation { BAR, PLAIN, STATIONS, PILL, WORDS, FOLDERS, HANGING, MENU, PANEL, STICKERS }
 
 /** How conversations are arranged. */
 enum class MatchList { ROWS, STATIONS, PANELS, SPEECH, TILES }
 
-/** What is around the titles of screens. */
-enum class Heading { PLAIN, SIGN, UNDERLINE, MARKER, BRACKETS, RIBBON, SHADOW }
+/** What is around the titles of screens. PLAIN ones have the main colour, and INK the colour of texts. */
+enum class Heading { PLAIN, INK, SIGN, UNDERLINE, MARKER, BRACKETS, RIBBON, SHADOW }
 
 /** How the two answers are arranged: next to each other, as halves of one button, or as a list of sentences. */
 enum class Answers { APART, HALVES, SENTENCES }
@@ -49,6 +49,8 @@ enum class Look(
         @param:StringRes val yes: Int,
         val frame: Dp = 0.dp) {
     // ---------- Everyday
+    CLOSER(R.string.look_closer, false, Palettes.CLOSER, Fonts.BLACK, CircleShape, RoundedCornerShape(28.dp), CircleShape,
+            Navigation.PLAIN, MatchList.PANELS, Heading.INK, Answers.APART, LookShapes.Heart, R.string.look_closer_no, R.string.look_closer_yes),
     LINE(R.string.look_line, false, Palettes.LINE, Fonts.SANS, RoundedCornerShape(12.dp), RoundedCornerShape(16.dp), CircleShape,
             Navigation.STATIONS, MatchList.STATIONS, Heading.SIGN, Answers.HALVES, LookShapes.Heart, R.string.look_line_no, R.string.look_line_yes),
     BOOTH(R.string.look_booth, false, Palettes.BOOTH, Fonts.CONDENSED, RoundedCornerShape(6.dp), RoundedCornerShape(4.dp), RoundedCornerShape(6.dp),
@@ -106,7 +108,7 @@ enum class Look(
         }
 
     companion object {
-        val DEFAULT = LINE
+        val DEFAULT = CLOSER
 
         /** @param name what was saved on the phone, or null */
         fun named(name: String?) = entries.find { it.name == name } ?: DEFAULT

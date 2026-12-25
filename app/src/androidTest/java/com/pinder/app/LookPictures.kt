@@ -77,7 +77,8 @@ class LookPictures {
 
     private val people
         get() = listOf(card("tomek", "12/04/1998", 3.0, "Climbs in the morning, bakes in the evening. Looking for someone to share both.", likesMe = true),
-                card("adam", "02/09/1995", 7.0, "Old books, long walks."))
+                card("adam", "02/09/1995", 4.0, "Old books, long walks."), card("marek", "11/06/1994", 5.0, ""), card("ola", "21/03/1997", 7.0, ""),
+                card("kuba", "30/01/1999", 6.0, ""))
 
     private fun matches(): MatchesUiState {
         fun match(name: String, message: String?, isMine: Boolean) = MatchesObject(name, name.replaceFirstChar(Char::uppercase), photo(name), message, isMine, "1", emptyList())

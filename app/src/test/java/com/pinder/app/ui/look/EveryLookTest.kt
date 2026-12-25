@@ -92,7 +92,7 @@ class EveryLookTest(private val look: Look) {
     @Test
     fun newMatch_canBeWrittenTo() {
         show { NewMatchScreen(adam, "default", onWrite = { events += "write" }, onClose = { events += "close" }) }
-        compose.onNode(hasText("It goes both ways!", ignoreCase = true)).assertExists()
+        compose.onNodeWithText("You and Adam like each other.").assertExists()
         compose.onNodeWithText("Write a message").performScrollTo().performClick()
         compose.onNodeWithText("Keep looking").performScrollTo().performClick()
         assertEquals(listOf("write", "close"), events)

@@ -102,4 +102,4 @@ private fun SmallApp(look: Look) {
 
 @Preview
 @Composable
-private fun LooksPreview() = PinderTheme { LooksScreen(Look.LINE, {}, {}) }
+private fun LooksPreview() = PinderTheme { LooksScreen(Look.DEFAULT, {}, {}) }
