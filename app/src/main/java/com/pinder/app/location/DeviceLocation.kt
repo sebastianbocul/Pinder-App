@@ -1,5 +1,6 @@
 package com.pinder.app.location
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Address
 import android.location.Geocoder
@@ -20,6 +21,7 @@ class DeviceLocation(private val context: Context) {
         fun onLocation(area: LatLng?, place: Address?)
     }
 
+    @SuppressLint("MissingPermission") // Checked in LocationPermission, where lint does not look
     fun getLastLocation(onLocation: OnLocation) {
         if (!LocationPermission.isGranted(context)) {
             onLocation.onLocation(null, null)
