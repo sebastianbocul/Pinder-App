@@ -8,8 +8,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -90,7 +90,7 @@ fun LoginScreen(inProgress: SignInMethod?, isCodeSent: Boolean, openForm: SignIn
             Form(opened == SignInMethod.PHONE) { PhoneForm(inProgress == null, isCodeSent, actions) }
             Text(stringResource(R.string.login_accept), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp))
-            Row {
+            FlowRow(horizontalArrangement = Arrangement.Center) {
                 TextButton(onClick = { document = Document.TERMS }) { Text(stringResource(R.string.settings_terms)) }
                 TextButton(onClick = { document = Document.PRIVACY }) { Text(stringResource(R.string.settings_privacy)) }
             }

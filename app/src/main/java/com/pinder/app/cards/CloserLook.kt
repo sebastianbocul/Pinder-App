@@ -140,9 +140,12 @@ internal fun PeopleAround(people: List<Card>, alphaOfFirst: () -> Float, onChoos
             val x by animateDpAsState(middle.x + middle.unit * place.x, spring(stiffness = 200f), label = "x")
             val y by animateDpAsState(middle.y + middle.unit * place.y, spring(stiffness = 200f), label = "y")
             val size = (middle.unit * 0.16f).coerceIn(48.dp, 84.dp)
+            // Bigger letters need more place
+            val width = size + 24.dp * LocalDensity.current.fontScale
+            val textHeight = with(LocalDensity.current) { LINE.toDp() } + 4.dp
             val description = stringResource(R.string.look_closer_person, person.name, person.distance.roundToInt())
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(x - size / 2, y - size / 2).graphicsLayer { alpha = if (person == people.first()) alphaOfFirst() else 1f }
-                    .size(width = size, height = size + 26.dp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(x - width / 2, y - size / 2).graphicsLayer { alpha = if (person == people.first()) alphaOfFirst() else 1f }
+                    .size(width, size + textHeight)
                     .clip(RoundedCornerShape(24.dp)).clickable { onChoose(person) }
                     .clearAndSetSemantics {
                         contentDescription = description

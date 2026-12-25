@@ -3,6 +3,7 @@ package com.pinder.app.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -66,25 +68,29 @@ fun ProfileScreen(text: ProfileText?, photos: List<String>?, isPhotoSent: Boolea
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@ScreenWithBack
         }
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-            Photos(photos, isPhotoSent, photoActions)
-            val isNameMissing = text.name.isBlank()
-            OutlinedTextField(value = text.name, onValueChange = onEditName, singleLine = true, colors = lookFieldColors(),
-                    label = { Text(stringResource(R.string.profile_name)) },
-                    isError = isNameMissing,
-                    supportingText = if (isNameMissing) ({ Text(stringResource(R.string.profile_name_empty)) }) else null,
-                    modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = text.description, onValueChange = onEditDescription, minLines = 3, colors = lookFieldColors(),
-                    label = { Text(stringResource(R.string.profile_description)) },
-                    supportingText = { Text("${text.description.length}/$MAX_DESCRIPTION_LENGTH") },
-                    modifier = Modifier.fillMaxWidth())
+        BoxWithConstraints {
+            val screenHeight = maxHeight
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                // The whole photo has to be visible also when the phone lies on its side
+                Photos(photos, isPhotoSent, photoActions, Modifier.align(Alignment.CenterHorizontally).widthIn(max = screenHeight * 0.9f))
+                val isNameMissing = text.name.isBlank()
+                OutlinedTextField(value = text.name, onValueChange = onEditName, singleLine = true, colors = lookFieldColors(),
+                        label = { Text(stringResource(R.string.profile_name)) },
+                        isError = isNameMissing,
+                        supportingText = if (isNameMissing) ({ Text(stringResource(R.string.profile_name_empty)) }) else null,
+                        modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = text.description, onValueChange = onEditDescription, minLines = 3, colors = lookFieldColors(),
+                        label = { Text(stringResource(R.string.profile_description)) },
+                        supportingText = { Text("${text.description.length}/$MAX_DESCRIPTION_LENGTH") },
+                        modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
 
 @Composable
-private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoActions) {
+private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoActions, modifier: Modifier) {
     val pager = rememberPagerState { photos.size }
     var shownPhotos by remember { mutableStateOf(photos) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
@@ -108,7 +114,7 @@ private fun Photos(photos: List<String>, isPhotoSent: Boolean, actions: PhotoAct
     }
     val position = pager.currentPage
     val shape = LocalLook.current.panel
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).framed(shape)) {
+    Box(modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).framed(shape)) {
         if (photos.isEmpty()) Photo(null, stringResource(R.string.profile_photo)) else HorizontalPager(pager) { Photo(photos[it], stringResource(R.string.profile_photo)) }
         if (photos.isNotEmpty() && position == 0) {
             Text(stringResource(R.string.profile_main_photo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,

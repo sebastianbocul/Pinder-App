@@ -3,6 +3,7 @@ package com.pinder.app.userprofile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.pinder.app.R
 import com.pinder.app.common.BirthDate
 import com.pinder.app.common.StringDateToAge
@@ -87,8 +90,7 @@ fun UserProfileScreen(profile: UserProfile?, relation: Relation, actions: UserPr
         if (profile == null) {
             Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) { Details(profile) }
+            PhotosAndDetails(profile)
         }
     }
     val name = profile?.name.orEmpty()
@@ -129,10 +131,22 @@ private fun Question(title: String, details: String, answer: String, onClose: ()
                 },
                 dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } })
 
+/** Next to each other when the phone lies on its side, because one under another only a part of the photo would fit. */
+@Composable
+private fun PhotosAndDetails(profile: UserProfile) = BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    val space = Arrangement.spacedBy(12.dp)
+    if (maxWidth > maxHeight) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Photos(profile.images, Modifier.size(min(this@BoxWithConstraints.maxHeight, this@BoxWithConstraints.maxWidth / 2)))
+        Column(verticalArrangement = space, modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) { Details(profile) }
+    } else Column(verticalArrangement = space, modifier = Modifier.verticalScroll(rememberScrollState())) {
+        Photos(profile.images, Modifier.fillMaxWidth().aspectRatio(1f))
+        Details(profile)
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Details(profile: UserProfile) {
-    Photos(profile.images)
     val age = remember(profile.dateOfBirth) {
         // Older versions could save an unfinished date
         if (BirthDate.toMillis(profile.dateOfBirth) == null) null else StringDateToAge().stringDateToAge(profile.dateOfBirth)
@@ -158,10 +172,10 @@ private fun Fact(text: String) {
 }
 
 @Composable
-private fun Photos(photos: List<String>) {
+private fun Photos(photos: List<String>, modifier: Modifier) {
     val pager = rememberPagerState { photos.size }
     val shape = LocalLook.current.panel
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).framed(shape)) {
+    Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).framed(shape)) {
         if (photos.isEmpty()) Photo(null, stringResource(R.string.user_no_photo)) else HorizontalPager(pager) {
             Photo(photos[it].takeIf { address -> address != "default" }, stringResource(R.string.user_photo, it + 1, photos.size))
         }
