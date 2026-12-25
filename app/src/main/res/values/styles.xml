@@ -4,36 +4,14 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="AppTheme.SystemBars">
-        <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryDark">#000000</item>
         <item name="colorAccent">@color/primary</item>
         <item name="android:windowBackground">@color/background</item>
-        <item name="buttonStyle">@style/AppButton</item>
     </style>
     <style name="AppTheme.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-    </style>
-    
-    <style name="AppTheme.LoginTheme">
-        <item name="android:windowAnimationStyle">@style/Replace</item>
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-
-    <style name="Replace">
-        <item name="android:activityOpenEnterAnimation">@anim/replace_anim</item>
-        <item name="android:activityOpenExitAnimation">@anim/replace_anim</item>
-        <item name="android:activityCloseEnterAnimation">@anim/replace_anim</item>
-        <item name="android:activityCloseExitAnimation">@anim/replace_anim</item>
-        <item name="android:taskOpenEnterAnimation">@anim/replace_anim</item>
-        <item name="android:taskOpenExitAnimation">@anim/replace_anim</item>
-    </style>
-
-    <style name="AppButton" parent="Widget.AppCompat.Button">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/primary</item>
     </style>
 
 </resources>

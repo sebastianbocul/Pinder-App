@@ -7,7 +7,6 @@
     <p><strong>Apache License, Version 2.0</strong></p>
     <p>
         <a href="https://developer.android.com/jetpack">AndroidX and Jetpack Compose</a><br>
-        <a href="https://github.com/material-components/material-components-android">Material Components</a><br>
         <a href="https://github.com/firebase/firebase-android-sdk">Firebase</a><br>
         <a href="https://github.com/firebase/geofire-android">GeoFire</a><br>
         <a href="https://github.com/googlemaps/android-maps-compose">Maps Compose</a><br>
