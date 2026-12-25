@@ -83,7 +83,6 @@ dependencies {
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
     implementation 'io.reactivex.rxjava3:rxjava:3.1.12'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
-    implementation 'org.apache.commons:commons-lang3:3.22.0'
 
     implementation 'com.github.bumptech.glide:glide:5.0.10'
     implementation 'com.github.lopspower:CircularImageView:4.2.0'

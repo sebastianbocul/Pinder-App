@@ -188,7 +188,7 @@ class NotificationsTest {
         when(message.getData()).thenReturn(data);
         // The service creates this object itself, so its Android methods have to be replaced on the way
         OreoAndAboveNotification[] newer = new OreoAndAboveNotification[1];
-        if (androidVersion >= 26) newer[0] = newerNotification();
+        if (androidVersion >= 26) newer[0] = PartialMock.create(OreoAndAboveNotification.class, context, mock(Context.class));
         try (MockedConstruction<OreoAndAboveNotification> ignored = mockConstruction(OreoAndAboveNotification.class, (created, call) ->
                 doAnswer(it -> {
                     newer[0].sendOAndAboveNotification(it.getArgument(0));
@@ -196,21 +196,6 @@ class NotificationsTest {
                 }).when(created).sendOAndAboveNotification(any()))) {
             PartialMock.create(FirebaseMessaging.class, context).onMessageReceived(message);
         }
-    }
-
-    private OreoAndAboveNotification newerNotification() {
-        // The constructor needs the manager already
-        return new OreoAndAboveNotification(mock(Context.class)) {
-            @Override
-            public Object getSystemService(String name) {
-                return manager;
-            }
-
-            @Override
-            public Context getApplicationContext() {
-                return (Context) context.get("getApplicationContext");
-            }
-        };
     }
 
     private void nothingIsShown() {
