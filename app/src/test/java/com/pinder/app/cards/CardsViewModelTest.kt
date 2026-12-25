@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when` as whenever
 
@@ -25,6 +26,7 @@ class CardsViewModelTest {
     private val found = MutableStateFlow<Resource<List<Card>>?>(null)
     private val matches = MutableStateFlow<Event<Card>?>(null)
     private val nearestFirst = MutableStateFlow(true)
+    private val hasMore = MutableStateFlow(false)
     private val cards = mock(CardsRepository::class.java)
     private val likes = mock(LikesRepository::class.java)
     private val tags = mock(TagsRepository::class.java)
@@ -39,6 +41,7 @@ class CardsViewModelTest {
     fun setup() {
         whenever(cards.foundCards).thenReturn(found)
         whenever(likes.newMatch).thenReturn(matches)
+        whenever(cards.hasMore).thenReturn(hasMore)
         whenever(cards.nearestFirst).thenReturn(nearestFirst)
         whenever(tags.allTags).thenReturn(myTags)
         viewModel = CardsViewModel(cards, likes, tags, notifications, mock(PhoneSettings::class.java))
@@ -101,6 +104,32 @@ class CardsViewModelTest {
         assertEquals(CardsUiState(Resource.Status.ERROR, emptyList()), viewModel.uiState.value)
         found.value = Resource.emptydata(ArrayList())
         assertEquals(CardsUiState(Resource.Status.EMPTY, emptyList()), viewModel.uiState.value)
+    }
+
+    @Test
+    fun whenFewCardsAreLeft_moreAreLoaded() {
+        hasMore.value = true
+        finish(*Array(6) { card("$it", 1.0, false) })
+        runBlocking { verify(cards, never()).loadMore() }
+        viewModel.removeCard(card("0", 1.0, false))
+        runBlocking { verify(cards).loadMore() }
+    }
+
+    @Test
+    fun whenThereIsNobodyMore_nothingIsLoaded() {
+        finish(near)
+        viewModel.removeCard(near)
+        runBlocking { verify(cards, never()).loadMore() }
+    }
+
+    @Test
+    fun afterTheLastCard_theNextOnesAreWaitedFor() {
+        hasMore.value = true
+        finish(near)
+        viewModel.removeCard(near)
+        assertEquals(Resource.Status.LOADING, viewModel.uiState.value.status)
+        hasMore.value = false
+        assertEquals(Resource.Status.SUCCESS, viewModel.uiState.value.status)
     }
 
     @Test

@@ -44,8 +44,12 @@ class CardsViewModel @Inject constructor(
         tags?.run { data?.find { it.tagName == PREFERENCES_TAG }?.let(Preferences::from) ?: Preferences() }
     }
 
-    val uiState: StateFlow<CardsUiState> = combine(cardsRepository.foundCards, answered, cardsRepository.nearestFirst, preferences, newMatch) { found, answered, nearestFirst, preferences, match ->
-        createState(found ?: Resource.loading(null), answered, nearestFirst).copy(preferences = preferences, newMatch = match)
+    private val found = combine(cardsRepository.foundCards, cardsRepository.hasMore) { found, hasMore ->
+        Pair(found ?: Resource.loading<List<Card>>(null), hasMore)
+    }
+
+    val uiState: StateFlow<CardsUiState> = combine(found, answered, cardsRepository.nearestFirst, preferences, newMatch) { (found, hasMore), answered, nearestFirst, preferences, match ->
+        createState(found, hasMore, answered, nearestFirst).copy(preferences = preferences, newMatch = match)
     }.stateIn(viewModelScope, whileShown, CardsUiState())
 
     init {
@@ -55,18 +59,28 @@ class CardsViewModel @Inject constructor(
             cardsRepository.foundCards.collect { if (it?.status == Status.LOADING) answered.value = emptySet() }
         }
         viewModelScope.launch {
+            // Before the last card, so that nobody waits
+            combine(found, answered) { _, _ -> }.collect { if (needsMore()) cardsRepository.loadMore() }
+        }
+        viewModelScope.launch {
             likesRepository.newMatch.collect { event -> event?.getContentIfNotHandled()?.let { newMatch.value = it } }
         }
     }
 
-    private fun createState(found: Resource<List<Card>>, answered: Set<String>, nearestFirst: Boolean): CardsUiState {
+    /** Looks at the current values, because they can change while the previous people are loaded. */
+    private fun needsMore(): Boolean {
+        val found = cardsRepository.foundCards.value ?: return false
+        return found.status == Status.SUCCESS && cardsRepository.hasMore.value && found.data.orEmpty().count { it.userId !in answered.value } <= FEW
+    }
+
+    private fun createState(found: Resource<List<Card>>, hasMore: Boolean, answered: Set<String>, nearestFirst: Boolean): CardsUiState {
         val cards = found.data.orEmpty().filter { it.userId !in answered }
         val sorted = if (nearestFirst) {
             SortingFunctions.sortCollectionByLikesMeThenDistance(cards)
         } else {
             SortingFunctions.sortCollectionByLikesMe(cards)
         }
-        return CardsUiState(found.status, sorted)
+        return CardsUiState(if (sorted.isEmpty() && hasMore) Status.LOADING else found.status, sorted)
     }
 
     fun removeCard(card: Card) {
@@ -90,4 +104,9 @@ class CardsViewModel @Inject constructor(
     fun like(card: Card) = likesRepository.like(card)
 
     fun dislike(card: Card) = likesRepository.dislike(card)
+
+    private companion object {
+        /** More people are looked for when only so many cards are left. */
+        const val FEW = 5
+    }
 }
