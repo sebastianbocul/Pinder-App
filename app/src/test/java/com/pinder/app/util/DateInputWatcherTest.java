@@ -7,7 +7,6 @@ import android.widget.Toast;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -108,8 +107,6 @@ class DateInputWatcherTest {
     }
 
     @Test
-    @Disabled("Known bug: on the last days of a month the watcher accepts 31/04, because it counts the days "
-            + "of the month after today's day is moved to April")
     void dateThatDoesNotExist_isCorrected_onTheLastDayOfAMonth() {
         calendar.close();
         startOn(new GregorianCalendar(2020, Calendar.DECEMBER, 31));

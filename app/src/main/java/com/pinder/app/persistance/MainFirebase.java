@@ -296,6 +296,7 @@ public class MainFirebase {
 
                                                 @Override
                                                 public void onCancelled(@NonNull DatabaseError error) {
+                                                    multiTaskHandler.taskComplete();
                                                 }
                                             });
                                         } else {
@@ -305,6 +306,7 @@ public class MainFirebase {
 
                                     @Override
                                     public void onCancelled(@NonNull DatabaseError error) {
+                                        multiTaskHandler.taskComplete();
                                     }
                                 });
                             } else {
