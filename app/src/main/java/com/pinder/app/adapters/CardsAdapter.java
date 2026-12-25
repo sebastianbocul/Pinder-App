@@ -34,7 +34,7 @@ public class CardsAdapter extends ArrayAdapter<Card> {
         ImageView likesMe = convertView.findViewById(R.id.star_icon);
         name.setText(card_item.getName());
         tags.setText(card_item.getTags());
-        if (card_item.isLikesMe()) {
+        if (card_item.getLikesMe()) {
             likesMe.setVisibility(View.VISIBLE);
             likesMe.setOnClickListener(new View.OnClickListener() {
                 @Override

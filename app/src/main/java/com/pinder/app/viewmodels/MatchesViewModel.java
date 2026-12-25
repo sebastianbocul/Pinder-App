@@ -54,14 +54,12 @@ public class MatchesViewModel extends ViewModel {
                 oryginalMatches = oryginalMatchesLiveData.getValue().data;
             }
         }
-        ArrayList mutualTags = new ArrayList();
         ArrayList<MatchesObject> bufforMatches = new ArrayList<>();
         if (tagLD.getValue().equals("all")) {
             return oryginalMatches;
         }
         for (MatchesObject mo : oryginalMatches) {
-            mutualTags = mo.getMutualTags();
-            if (mutualTags.contains(tagLD.getValue())) {
+            if (mo.getMutualTags().contains(tagLD.getValue())) {
                 bufforMatches.add(mo);
             }
         }

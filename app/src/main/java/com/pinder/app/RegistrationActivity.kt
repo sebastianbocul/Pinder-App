@@ -3,7 +3,6 @@ package com.pinder.app
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -18,15 +17,13 @@ import javax.inject.Inject
 class RegistrationActivity : AppCompatActivity() {
     @Inject
     lateinit var authViewModel: AuthViewModel
-    private var logoTextView: TextView? = null;
     private var registerType: String? = null
     private var fragment: Fragment? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_registration)
         registerType = intent.getStringExtra("register_type")
-        logoTextView = findViewById(R.id.logo_text_view)
-        PaintText.paintLogo(logoTextView, "Pinder")
+        PaintText.paintLogo(findViewById(R.id.logo_text_view), "Pinder")
         handleBackArrow()
         onBackPressedDispatcher.addCallback(this) {
             // The account exists already, but without a profile

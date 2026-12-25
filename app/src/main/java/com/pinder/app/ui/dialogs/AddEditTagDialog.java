@@ -91,10 +91,10 @@ public class AddEditTagDialog extends AppCompatDialogFragment {
                     break;
             }
             tagsEditText.setText(tag.getTagName());
-            ageRangeSeeker.setMaxStartValue(Float.parseFloat(tag.getmAgeMax()));
-            ageRangeSeeker.setMinStartValue(Float.parseFloat(tag.getmAgeMin()));
+            ageRangeSeeker.setMaxStartValue(Float.parseFloat(tag.getAgeMax()));
+            ageRangeSeeker.setMinStartValue(Float.parseFloat(tag.getAgeMin()));
             ageRangeSeeker.apply();
-            maxDistanceSeeker.setMinStartValue(Float.parseFloat(tag.getmDistance()));
+            maxDistanceSeeker.setMinStartValue(Float.parseFloat(tag.getDistance()));
             maxDistanceSeeker.apply();
             dialogTitle = "Edit search tag";
             possitiveButtonText = "edit";

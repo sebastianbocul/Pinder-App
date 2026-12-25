@@ -340,7 +340,7 @@ public class MainFirebase {
         Single<List<Card>> fetchUsersInRangeSingleObs = Single.create(emitter -> {
             Log.d(TAG, "getUsersFromDb: latidute:" + myLoc.latitude + " longitude: " + myLoc.longitude);
             myTagsList = (ArrayList<TagsObject>) sortTagsCollectionByDistance(myTagsList);
-            double maxSearchDistance = Double.parseDouble(myTagsList.get(myTagsList.size() - 1).getmDistance());
+            double maxSearchDistance = Double.parseDouble(myTagsList.get(myTagsList.size() - 1).getDistance());
             Log.d(TAG, "getUsersFromDb: " + maxSearchDistance);
             DatabaseReference geoFireDatabaseReference = FirebaseDatabase.getInstance().getReference().child("Geofire");
             GeoFire geoFire = new GeoFire(geoFireDatabaseReference);

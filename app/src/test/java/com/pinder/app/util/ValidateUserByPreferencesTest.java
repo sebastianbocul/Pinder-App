@@ -77,7 +77,7 @@ class ValidateUserByPreferencesTest {
         assertEquals("#date ", card.getTags());
         assertEquals(Collections.singletonMap("date", true), card.getMutualTagsMap());
         assertEquals(290, card.getDistance(), 15);
-        assertTrue(card.isLikesMe());
+        assertTrue(card.getLikesMe());
     }
 
     @Test

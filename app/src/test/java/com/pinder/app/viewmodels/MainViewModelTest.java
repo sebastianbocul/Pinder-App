@@ -34,7 +34,7 @@ public class MainViewModelTest {
         System.out.println("DUpa");
     }
 
-    HashMap<Object, Object> tagsMap = new HashMap<Object, Object>(){
+    HashMap<String, Boolean> tagsMap = new HashMap<String, Boolean>(){
         {
             put("default", true);
             put("date", true);
