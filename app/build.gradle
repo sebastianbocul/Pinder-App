@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.plugin.parcelize'
 apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'com.google.dagger.hilt.android'
 apply plugin: 'com.google.gms.google-services'
@@ -34,15 +35,6 @@ android {
         unitTests.returnDefaultValues = true
         unitTests.all {
             useJUnitPlatform()
-        }
-    }
-    sourceSets {
-        String testUtils = 'src/testUtils/java'
-        test {
-            java.srcDir testUtils
-        }
-        androidTest {
-            java.srcDir testUtils
         }
     }
     packaging {

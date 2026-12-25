@@ -49,13 +49,10 @@ public class TagsFirebase implements TagsFirebaseDao {
                 for(int i=0;i<tagsList.size();i++){
                     if(tagsList.get(i).getTagName().equals(snapshot.getKey())){
                         String gender = snapshot.child("gender").getValue().toString();
-                        tagsList.get(i).setGender(gender);
                         String mAgeMax = snapshot.child("maxAge").getValue().toString();
-                        tagsList.get(i).setmAgeMax(mAgeMax);
                         String mAgeMin = snapshot.child("minAge").getValue().toString();
-                        tagsList.get(i).setmAgeMin(mAgeMin);
                         String mDistance = snapshot.child("maxDistance").getValue().toString();
-                        tagsList.get(i).setmDistance(mDistance);
+                        tagsList.set(i, new TagsObject(snapshot.getKey(), gender, mAgeMin, mAgeMax, mDistance));
                         result.postValue(Resource.success(tagsList));
                     }
                 }
@@ -96,9 +93,9 @@ public class TagsFirebase implements TagsFirebaseDao {
         String currentUserId = mAuth.getCurrentUser().getUid();
         DatabaseReference tagDb = FirebaseDatabase.getInstance().getReference().child("Users").child(currentUserId).child("tags").child(tag.getTagName());
         Map tagInfo = new HashMap<>();
-        tagInfo.put("minAge", tag.getmAgeMin());
-        tagInfo.put("maxAge", tag.getmAgeMax());
-        tagInfo.put("maxDistance", tag.getmDistance());
+        tagInfo.put("minAge", tag.getAgeMin());
+        tagInfo.put("maxAge", tag.getAgeMax());
+        tagInfo.put("maxDistance", tag.getDistance());
         tagInfo.put("gender", tag.getGender());
         tagDb.updateChildren(tagInfo);
         DatabaseReference tags = FirebaseDatabase.getInstance().getReference().child("Tags");

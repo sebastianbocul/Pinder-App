@@ -137,7 +137,7 @@ public class LocationActivity extends FragmentActivity implements OnMapReadyCall
         Glide.with(this).load(getPicture(user)).into(profileImage);
         MapUser me = mapViewModel.getCurrentUser().getValue();
         if (me != null && me.getUserId().equals(user.getUserId())) {
-            goToChat.setVisibility(user.showsLocation() ? View.VISIBLE : View.INVISIBLE);
+            goToChat.setVisibility(user.getShowsLocation() ? View.VISIBLE : View.INVISIBLE);
             goToChat.setEnabled(false);
             Glide.with(this).load(R.drawable.ghost_mode).into(goToChat);
         } else {

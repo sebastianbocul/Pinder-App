@@ -37,12 +37,12 @@ public class TagsAdapter extends RecyclerView.Adapter<TagsAdapter.TagsViewHolder
         TagsObject currentItem = mTagsManagerObject.get(position);
         holder.tagName.setText("#" + currentItem.getTagName());
         holder.gender.setText(currentItem.getGender());
-        if (currentItem.getmDistance().equals("100000")) {
+        if (currentItem.getDistance().equals("100000")) {
             holder.distance.setText("∞");
         } else {
-            holder.distance.setText(currentItem.getmDistance());
+            holder.distance.setText(currentItem.getDistance());
         }
-        holder.tagAge.setText(currentItem.getmAgeMin() + "-" + mTagsManagerObject.get(position).getmAgeMax());
+        holder.tagAge.setText(currentItem.getAgeMin() + "-" + mTagsManagerObject.get(position).getAgeMax());
     }
 
     @Override
